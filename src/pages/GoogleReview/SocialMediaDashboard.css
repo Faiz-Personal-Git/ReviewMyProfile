@@ -1,0 +1,48 @@
+.gr-social-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr); align-items: start; gap: 14px; }
+.gr-social-form { display: grid; gap: 17px; padding: 19px; }
+.gr-social-form .gr-panel-heading { margin: 0; }
+.gr-social-form .gr-panel-heading h2 { margin: 3px 0; color: #344138; font-size: 14px; }
+.gr-social-form .gr-panel-heading p:not(.gr-eyebrow) { margin: 4px 0 0; color: #929b94; font-size: 9px; }
+.gr-social-contact { display: grid; gap: 12px; }
+.gr-social-self { display: flex; align-items: center; gap: 10px; }
+.gr-social-avatar { display: grid; width: 42px; height: 42px; overflow: hidden; place-items: center; border-radius: 50%; background: #f0eafe; color: #7653c4; font-size: 15px; font-weight: 800; }
+.gr-social-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.gr-social-self b, .gr-social-self small { display: block; }
+.gr-social-self b { color: #354138; font-size: 10px; }
+.gr-social-self small { margin-top: 3px; color: #929b94; font-size: 8px; }
+.gr-social-contact > .gr-field { max-width: 460px; }
+.gr-social-bio { display: grid; gap: 6px; color: #59675e; font-size: 9px; font-weight: 650; }
+.gr-social-bio textarea { width: 100%; box-sizing: border-box; resize: vertical; padding: 10px 11px; border: 1px solid #dce4dd; border-radius: 8px; outline: none; color: #334138; font: inherit; font-size: 10px; line-height: 1.5; }
+.gr-social-bio textarea:focus { border-color: #8a73c7; box-shadow: 0 0 0 3px #eee8fb; }
+.gr-social-links-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 3px; border-top: 1px solid #edf1ed; }
+.gr-social-links-heading h3 { margin: 11px 0 3px; color: #36433a; font-size: 11px; }
+.gr-social-links-heading p { margin: 0; color: #929b94; font-size: 8px; }
+.gr-social-links-heading .gr-secondary-button { flex: 0 0 auto; }
+.gr-social-link-list { display: grid; gap: 10px; }
+.gr-social-link-row { display: grid; grid-template-columns: minmax(100px, .8fr) minmax(100px, .8fr) minmax(150px, 1.5fr) 28px; align-items: end; gap: 8px; padding: 10px; border: 1px solid #edf1ed; border-radius: 9px; background: #fcfdfc; }
+.gr-social-link-row label { display: grid; min-width: 0; gap: 5px; color: #59675e; font-size: 8px; font-weight: 650; }
+.gr-social-link-row select { width: 100%; height: 35px; padding: 0 8px; border: 1px solid #dfe7e0; border-radius: 7px; background: #fff; color: #344138; font: inherit; font-size: 9px; }
+.gr-social-link-row .gr-field { min-width: 0; }
+.gr-social-remove { width: 28px; height: 34px; border: 1px solid #efd8d3; border-radius: 7px; background: #fff7f5; color: #a44639; font-size: 17px; cursor: pointer; }
+.gr-social-empty-links { margin: 0; padding: 15px; border: 1px dashed #dfe7e0; border-radius: 8px; color: #929b94; font-size: 9px; text-align: center; }
+.gr-social-designs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gr-social-designs button { display: grid; justify-items: start; gap: 5px; min-width: 0; padding: 10px; border: 1px solid #e5ebe6; border-radius: 9px; background: var(--social-design); color: #344138; text-align: left; cursor: pointer; }
+.gr-social-designs button.is-selected { border-color: var(--social-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--social-accent), transparent 82%); }
+.gr-social-designs button > span { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: var(--social-accent); color: white; font-size: 13px; }
+.gr-social-designs button b { font-size: 9px; }
+.gr-social-designs button small { color: #79847b; font-size: 7px; line-height: 1.4; }
+.gr-social-form .gr-actions { margin-top: 0; }
+.gr-social-preview { text-align: center; }
+.gr-social-preview .gr-card-preview__business { margin-top: 6px; }
+.gr-social-preview .gr-card-preview__logo { overflow: hidden; }
+.gr-social-preview .gr-card-preview__logo img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.gr-social-preview__links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin: 7px auto; }
+.gr-social-preview__links span { padding: 4px 6px; border-radius: 99px; background: color-mix(in srgb, var(--card-accent), transparent 90%); color: var(--card-accent); font-size: 7px; }
+.gr-social-line { stroke: #7856c8; }
+.gr-social-click-line { stroke: #19834a; stroke-dasharray: 6 5; stroke-width: 2; fill: none; }
+.gr-pro-legend .legend-clicks { background: #19834a; }
+.gr-social-dot { fill: #7856c8; stroke: white; stroke-width: 2; }
+.gr-social-dashboard .gr-subscription-pill { color: #6c4caf; border-color: #e4dafa; background: #f7f3ff; }
+.gr-social-dashboard .gr-subscription-pill i { background: #8965ce; }
+@media (max-width: 960px) { .gr-social-grid { grid-template-columns: 1fr; }.gr-social-grid > .gr-side-column { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 650px) { .gr-social-form { padding: 14px; }.gr-social-link-row { grid-template-columns: minmax(0,1fr) 28px; }.gr-social-link-row > label, .gr-social-link-row > .gr-field { grid-column: 1; }.gr-social-link-row > button { grid-column: 2; grid-row: 1 / span 3; }.gr-social-grid > .gr-side-column { grid-template-columns: 1fr; }.gr-social-designs { gap: 5px; }.gr-social-designs button { padding: 8px; } }

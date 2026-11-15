@@ -1,0 +1,30 @@
+@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=Caveat:wght@500;600&display=swap");
+
+@import "tailwindcss";
+
+@import "./styles/variables.css";
+@import "./styles/main.css";
+@import "./styles/responsive.css";
+
+@theme {
+    --color-paper: #f7f1e8;
+    --color-ink: #101820;
+    --color-charcoal: #17232d;
+    --color-rust: #c94f2c;
+    --color-sand: #ead9c4;
+
+    --font-display: "Bodoni Moda", serif;
+    --font-body: "DM Sans", sans-serif;
+    --font-hand: "Caveat", cursive;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+}

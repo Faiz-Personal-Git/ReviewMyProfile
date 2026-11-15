@@ -1,0 +1,38 @@
+.admin-orders { min-height: calc(100vh - 76px); padding: 34px 18px 60px; background: #f3f6f3; }
+.admin-orders__wrap { width: min(100%, 1120px); margin: 0 auto; }
+.admin-orders__header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.admin-orders__header p { margin: 0 0 7px; color: #278052; font-size: 10px; font-weight: 850; letter-spacing: .1em; }
+.admin-orders__header h1 { margin: 0; color: #26362c; font-size: clamp(25px, 4vw, 36px); letter-spacing: -.04em; }
+.admin-orders__header span { display: block; margin-top: 7px; color: #758179; font-size: 12px; }
+.admin-orders__header > a, .admin-order__fields > button { padding: 10px 14px; border: 0; border-radius: 8px; background: #27664e; color: white; font-size: 11px; font-weight: 750; text-decoration: none; cursor: pointer; }
+.admin-orders__summary { display: flex; align-items: baseline; gap: 7px; margin-bottom: 12px; padding: 14px 17px; border: 1px solid #e2e9e3; border-radius: 11px; background: white; color: #758179; font-size: 11px; }
+.admin-orders__summary b { color: #27664e; font-size: 20px; }
+.admin-orders__summary small { color: #9aa39c; }
+.admin-orders__list { display: grid; gap: 13px; }
+.admin-order { overflow: hidden; border: 1px solid #e2e9e3; border-radius: 12px; background: white; box-shadow: 0 4px 18px #1b37200a; }
+.admin-order__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; padding: 16px 18px; border-bottom: 1px solid #edf1ed; }
+.admin-order__top p { margin: 0 0 6px; color: #26754a; font-size: 10px; font-weight: 800; }
+.admin-order__top p span { color: #929b94; font-weight: 500; }
+.admin-order__top h2 { margin: 0 0 5px; color: #344138; font-size: 14px; }
+.admin-order__top h2 small { color: #929b94; font-size: 10px; font-weight: 500; }
+.admin-order__customer { color: #7e8981; font-size: 9px; }
+.admin-order__top > b { color: #344138; font-size: 14px; white-space: nowrap; }
+.admin-order__body { display: grid; grid-template-columns: minmax(170px, .8fr) minmax(0, 2fr); gap: 20px; padding: 17px 18px; }
+.admin-order__address { display: grid; align-content: start; gap: 6px; color: #737f76; font-size: 10px; line-height: 1.5; }
+.admin-order__address b { margin-bottom: 2px; color: #344138; font-size: 10px; }
+.admin-order__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.admin-order__fields label { display: grid; gap: 5px; color: #58645b; font-size: 9px; font-weight: 700; }
+.admin-order__fields input, .admin-order__fields select { width: 100%; min-height: 36px; box-sizing: border-box; padding: 0 9px; border: 1px solid #dfe7e0; border-radius: 7px; outline: none; background: white; color: #344138; font: inherit; font-size: 10px; }
+.admin-order__fields input:focus, .admin-order__fields select:focus { border-color: #6fa888; box-shadow: 0 0 0 2px #d8eee0; }
+.admin-order__tracking { grid-column: 1 / -1; }
+.admin-order__fields > button { justify-self: start; font-size: 10px; }
+.admin-order__fields > button:disabled { opacity: .6; cursor: wait; }
+.admin-orders__alert, .admin-orders__empty, .admin-orders__denied, .admin-orders__loading { padding: 19px; border: 1px solid #e2e9e3; border-radius: 11px; background: white; color: #758179; font-size: 11px; }
+.admin-orders__alert { border-color: #cfe7d6; background: #f2faf4; color: #26754a; }
+.admin-orders__alert--error { border-color: #f0d7d2; background: #fff4f2; color: #a44639; }
+.admin-orders__denied { width: min(100%, 500px); margin: 10vh auto; }
+.admin-orders__denied h1 { color: #26362c; }
+.admin-orders__denied p { color: #758179; }
+.admin-orders__denied a { color: #26754a; }
+@media (max-width: 720px) { .admin-order__body { grid-template-columns: 1fr; gap: 16px; } }
+@media (max-width: 500px) { .admin-orders { padding-inline: 12px; }.admin-orders__header { align-items: flex-start; flex-direction: column; }.admin-order__top,.admin-order__body { padding: 14px; }.admin-order__fields { grid-template-columns: 1fr; }.admin-order__tracking { grid-column: auto; } }

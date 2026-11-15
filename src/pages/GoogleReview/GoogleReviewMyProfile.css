@@ -1,0 +1,35 @@
+.gr-profile-page { display: grid; gap: 14px; }
+.gr-profile-panel { padding: 20px; }
+.gr-profile-section-heading { display: flex; justify-content: space-between; margin-bottom: 18px; }
+.gr-profile-section-heading h3 { margin: 0; color: #344138; font-size: 12px; }
+.gr-profile-section-heading p { margin: 5px 0 0; color: #929b94; font-size: 9px; }
+.gr-profile-photo-form { display: flex; align-items: center; gap: 16px; }
+.gr-profile-photo-preview { display: grid; width: 72px; height: 72px; flex: 0 0 auto; overflow: hidden; place-items: center; border: 1px solid #e4ebe5; border-radius: 50%; background: #eef5ef; color: #247747; font-size: 24px; font-weight: 750; }
+.gr-profile-photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.gr-profile-photo-controls { display: grid; justify-items: start; gap: 6px; flex: 1; }
+.gr-profile-photo-controls small { color: #929b94; font-size: 8px; }
+.gr-profile-file-name { max-width: 240px; overflow: hidden; color: #58645b; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.gr-profile-upload-button { position: relative; display: inline-flex; overflow: hidden; align-items: center; padding: 8px 11px; border: 1px solid #dfe7e0; border-radius: 8px; background: #fff; color: #526056; font-size: 9px; font-weight: 750; cursor: pointer; }
+.gr-profile-upload-button input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.gr-profile-primary { justify-self: start; padding: 9px 14px; border: 0; border-radius: 8px; background: #27664e; color: #fff; font: inherit; font-size: 9px; font-weight: 750; cursor: pointer; }
+.gr-profile-primary:hover:not(:disabled) { background: #1e563f; }
+.gr-profile-primary:disabled { opacity: .55; cursor: not-allowed; }
+.gr-profile-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.gr-profile-field { display: grid; min-width: 0; gap: 6px; color: #59675e; font-size: 9px; font-weight: 650; }
+.gr-profile-field input { width: 100%; min-height: 40px; box-sizing: border-box; padding: 0 11px; border: 1px solid #dce4dd; border-radius: 8px; outline: none; background: #fff; color: #334138; font: inherit; font-size: 10px; }
+.gr-profile-field input:focus { border-color: #6fa888; box-shadow: 0 0 0 3px #d8eee0; }
+.gr-profile-form-actions { display: flex; grid-column: 1 / -1; align-items: center; justify-content: space-between; gap: 12px; }
+.gr-profile-form-actions p, .gr-profile-message, .gr-profile-error { margin: 0; font-size: 9px; line-height: 1.5; }
+.gr-profile-message { color: #247747; }
+.gr-profile-error { color: #a44639; }
+.gr-profile-password { position: relative; }
+.gr-profile-password input { padding-right: 52px; }
+.gr-profile-password button { position: absolute; top: 50%; right: 9px; transform: translateY(-50%); border: 0; background: transparent; color: #27704d; font: inherit; font-size: 8px; font-weight: 750; cursor: pointer; }
+@media (max-width: 650px) {
+  .gr-profile-panel { padding: 15px; }
+  .gr-profile-photo-form { flex-wrap: wrap; }
+  .gr-profile-photo-controls { min-width: calc(100% - 95px); }
+  .gr-profile-photo-form > .gr-profile-primary { margin-left: 88px; }
+  .gr-profile-form { grid-template-columns: 1fr; }
+  .gr-profile-form-actions { align-items: flex-start; flex-direction: column; }
+}
