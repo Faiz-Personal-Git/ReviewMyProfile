@@ -1,0 +1,37 @@
+.blinq-cart { min-height: 70vh; padding: 36px 20px 72px; background: var(--color-page, #f6f5ef); color: var(--color-ink, #202b27); }
+.blinq-cart__wrap { width: min(100%, 1120px); margin: 0 auto; }
+.blinq-cart__back { display: inline-flex; align-items: center; gap: 8px; color: #65736a; font-size: 13px; text-decoration: none; }
+.blinq-cart header { margin: 30px 0 26px; }
+.blinq-cart__eyebrow { margin: 0 0 7px; color: #728576; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.blinq-cart header h1 { margin: 0; font-family: var(--font-display, Georgia, serif); font-size: clamp(32px, 5vw, 48px); font-weight: 500; letter-spacing: -.04em; }
+.blinq-cart header > p:last-child { margin: 8px 0 0; color: #6c776e; font-size: 14px; }
+.blinq-cart__layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, .8fr); align-items: start; gap: 24px; }
+.blinq-cart__items { display: grid; gap: 10px; }
+.blinq-cart__item { display: grid; grid-template-columns: 105px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px; border: 1px solid #dedfd5; background: #fff; }
+.blinq-cart__item > img { width: 105px; height: 88px; background: #f0efe8; object-fit: cover; }
+.blinq-cart__item-info { display: grid; gap: 5px; }
+.blinq-cart__item-info h2 { margin: 0; font-size: 15px; }
+.blinq-cart__item-info p { margin: 0; color: #778178; font-size: 12px; }
+.blinq-cart__item-info b { font-size: 14px; }
+.blinq-cart__item-actions { display: grid; justify-items: end; gap: 9px; }
+.blinq-cart__quantity { display: inline-flex; min-height: 34px; align-items: center; gap: 14px; border: 1px solid #dedfd5; }
+.blinq-cart__quantity button { display: grid; width: 32px; height: 32px; place-items: center; border: 0; background: transparent; color: #536157; cursor: pointer; }
+.blinq-cart__quantity button:disabled { opacity: .35; cursor: default; }
+.blinq-cart__quantity span { min-width: 12px; font-size: 12px; text-align: center; }
+.blinq-cart__item-actions > b { font-size: 14px; }
+.blinq-cart__remove { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; color: #7d625e; font: inherit; font-size: 11px; cursor: pointer; }
+.blinq-cart__summary { position: sticky; top: 94px; display: grid; gap: 15px; padding: 22px; border: 1px solid #dedfd5; background: #fff; }
+.blinq-cart__summary h2 { margin: 0; font-family: var(--font-display, Georgia, serif); font-size: 22px; font-weight: 500; }
+.blinq-cart__summary > div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+.blinq-cart__summary > p, .blinq-cart__summary > small { margin: 0; color: #778178; font-size: 11px; line-height: 1.5; }
+.blinq-cart__summary > button, .blinq-cart__empty > a { display: flex; min-height: 48px; align-items: center; justify-content: space-between; padding: 0 15px; border: 0; background: #202b27; color: white; font: inherit; font-size: 12px; font-weight: 750; text-decoration: none; cursor: pointer; }
+.blinq-cart__summary > button:disabled { opacity: .6; cursor: wait; }
+.blinq-cart__empty { display: grid; justify-items: center; gap: 9px; padding: 54px 20px; border: 1px solid #dedfd5; background: #fff; text-align: center; }
+.blinq-cart__empty > span { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 50%; background: #edf1ec; color: #718574; font-size: 20px; }
+.blinq-cart__empty h2, .blinq-cart__empty p { margin: 0; }
+.blinq-cart__empty h2 { font-family: var(--font-display, Georgia, serif); font-weight: 500; }
+.blinq-cart__empty p { color: #778178; font-size: 13px; }
+.blinq-cart__empty > a { min-width: 170px; margin-top: 8px; justify-content: center; }
+.blinq-cart__error { padding: 12px 14px; border: 1px solid #e4c9c2; background: #fbf1ee; color: #9d4b3e; font-size: 13px; }
+@media (max-width: 760px) { .blinq-cart { padding: 26px 15px 48px; }.blinq-cart__layout { grid-template-columns: 1fr; }.blinq-cart__summary { position: static; } }
+@media (max-width: 500px) { .blinq-cart__item { grid-template-columns: 72px minmax(0, 1fr); gap: 11px; padding: 12px; }.blinq-cart__item > img { width: 72px; height: 72px; }.blinq-cart__item-actions { grid-column: 1 / -1; grid-template-columns: auto auto 1fr; justify-items: start; align-items: center; }.blinq-cart__item-actions > b { justify-self: end; }.blinq-cart__remove { justify-self: end; } }

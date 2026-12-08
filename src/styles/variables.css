@@ -1,22 +1,55 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&display=swap');
 
-@import "tailwindcss";
+:root {
+  /* Brand Colors */
+  --color-paper: #F3F0E7;
+  --color-paper-secondary: #DEDCD0;
+  --color-ink: #202B27;
+  --color-muted: #667067;
+  --color-accent: #798879;
+  --color-sage: #AEB5A5;
+  --color-dark: #202B27;
+  --color-chalk: #F3F0E7;
 
-@theme {
-  --font-primary: "Manrope", sans-serif;
-  --font-display: "DM Serif Display", serif;
+  /* Backgrounds */
+  --bg-primary: var(--color-paper);
+  --bg-secondary: var(--color-paper-secondary);
+  --bg-dark: var(--color-dark);
+  --bg-card: #EAE8DF;
 
-  --color-brand: #315B4C;
-  --color-brand-dark: #244638;
-  --color-brand-light: #E8F0EB;
+  /* Typography */
+  --font-primary: "Geist", Arial, sans-serif;
+  --font-display: "Newsreader", Georgia, serif;
 
-  --color-secondary: #C49B62;
+  /* Font Sizes */
+  --text-xs: 10px;
+  --text-sm: 12px;
+  --text-base: 14px;
+  --text-lg: 16px;
 
-  --color-background: #F7F5EF;
-  --color-surface: #FFFFFF;
-  --color-dark: #202724;
+  --heading-sm: 24px;
+  --heading-md: 36px;
+  --heading-lg: 48px;
+  --heading-xl: 64px;
 
-  --color-text-primary: #252A27;
-  --color-text-secondary: #727873;
-  --color-border: #E5E2DA;
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Borders */
+  --border-color: rgba(32, 43, 39, 0.14);
+  --border-radius: 3px;
+
+  /* Shadows */
+  --shadow-card: 0 18px 36px rgba(40, 35, 25, 0.11);
+
+  /* Layout */
+  --container-width: 1440px;
+  --page-gutter: clamp(20px, 5vw, 72px);
 }

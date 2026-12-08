@@ -1,0 +1,35 @@
+.safety-public { --safety-accent: #16834a; min-height: 78vh; display: grid; justify-items: center; align-content: start; padding: 42px 16px 70px; background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--safety-accent) 11%, white) 0, #f4f8f5 38%, #f5f8f6 100%); }
+.safety-public--responder .safety-public__card { border-top: 4px solid var(--safety-accent); }
+.safety-public--midnight { background: #19221c; }
+.safety-public--midnight .safety-public__card { border-color: #39483d; background: #222d25; }
+.safety-public--midnight .safety-public__identity h1, .safety-public--midnight .safety-public__details h2, .safety-public--midnight .safety-public__detail p { color: #edf3ed; }
+.safety-public--midnight .safety-public__detail { border-color: #3b493f; }
+.safety-public--midnight .safety-public__detail span, .safety-public--midnight .safety-public__card footer, .safety-public--midnight .safety-public__contact-caption { color: #aab8ad; }
+.safety-public__card { width: min(100%, 560px); box-sizing: border-box; padding: clamp(22px, 5vw, 38px); border: 1px solid #dfe9e1; border-radius: 22px; background: #fff; box-shadow: 0 20px 55px rgb(20 56 33 / 9%); }
+.safety-public__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #18824a; font-size: 12px; font-weight: 800; }
+.safety-public__brand i { color: #9aaba0; font-style: normal; }
+.safety-public__source { color: #8b978f; font-size: 9px; letter-spacing: .1em; }
+.safety-public__identity { display: grid; justify-items: center; margin: 29px 0 20px; text-align: center; }
+.safety-public__type { display: grid; width: 57px; height: 57px; margin-bottom: 13px; place-items: center; border-radius: 18px; background: var(--safety-accent); color: #fff; font-size: 28px; }
+.safety-public__type--pet { background: #e99a24; }.safety-public__type--vehicle { background: #4968d8; }.safety-public__type--luggage { background: #22a179; }
+.safety-public__photo { width: 94px; height: 94px; margin: 0 0 12px; border: 4px solid #fff; border-radius: 50%; object-fit: cover; box-shadow: 0 5px 20px rgb(20 56 33 / 12%); }
+.safety-public__eyebrow { margin: 0; color: var(--safety-accent); font-size: 9px; font-weight: 850; letter-spacing: .13em; }
+.safety-public__identity h1 { margin: 5px 0 0; color: #1e3024; font-size: clamp(23px, 6vw, 32px); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.safety-public__registration { margin: 7px 0 0; padding: 5px 12px; border-radius: 6px; background: #f0f4f1; color: #59665d; font-size: 12px; font-weight: 750; letter-spacing: .06em; }
+.safety-public__actions { display: grid; gap: 9px; }
+.safety-public__action { display: flex; min-height: 48px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 15px; border: 1px solid var(--safety-accent); border-radius: 10px; background: var(--safety-accent); color: #fff; font-size: 13px; font-weight: 750; text-decoration: none; }
+.safety-public__action:hover { background: #116d3c; }
+.safety-public__contact-caption { margin: 10px 0 0; color: #76837a; font-size: 11px; text-align: center; }
+.safety-public__details { margin-top: 26px; padding-top: 18px; border-top: 1px solid #e8eee9; }
+.safety-public__details h2 { margin: 0 0 11px; color: #304036; font-size: 14px; }
+.safety-public__detail { padding: 11px 0; border-top: 1px solid #f0f3f0; }
+.safety-public__detail span { display: block; margin-bottom: 4px; color: #7e8a81; font-size: 10px; font-weight: 750; }
+.safety-public__detail p, .safety-public__detail a { display: block; margin: 0; color: #344238; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
+.safety-public__detail a { color: var(--safety-accent); text-decoration: none; }
+.safety-public__card footer { margin-top: 23px; color: #8a968d; font-size: 10px; line-height: 1.5; text-align: center; }
+.safety-public__inactive { display: grid; justify-items: center; text-align: center; }
+.safety-public__inactive-icon { display: grid; width: 44px; height: 44px; margin-top: 34px; place-items: center; border-radius: 50%; background: #fff3e3; color: #c77a0b; font-weight: 850; }
+.safety-public__inactive .safety-public__eyebrow { margin-top: 16px; }
+.safety-public__inactive h1 { margin: 7px 0; color: #223329; font-size: 24px; }
+.safety-public__inactive > p:not(.safety-public__eyebrow) { max-width: 380px; color: #76837a; font-size: 13px; line-height: 1.6; }
+.safety-public__home { margin-top: 8px; color: #16834a; font-size: 13px; font-weight: 750; }

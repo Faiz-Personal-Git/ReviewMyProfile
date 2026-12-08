@@ -1,0 +1,1410 @@
+
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap");
+
+/* =========================================================
+   RESET + DEEP EMERALD THEME
+========================================================= */
+
+.sm-page,
+.sm-page * {
+  box-sizing: border-box;
+}
+
+.sm-page {
+  --sm-accent: #3f7565;
+  --sm-accent-dark: #2d5b4d;
+
+  --sm-bg: #d7e3de;
+  --sm-surface: #e3ebe7;
+  --sm-card: #f2f6f3;
+
+  --sm-text: #29352f;
+  --sm-muted: #6e7e76;
+  --sm-border: rgba(45, 91, 77, 0.15);
+
+  min-height: 100vh;
+  padding: 16px;
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+
+  background:
+    radial-gradient(circle at 15% 15%, #303432 0, transparent 27%),
+    radial-gradient(circle at 85% 85%, #242725 0, transparent 28%),
+    #151716;
+
+  font-family: "DM Sans", sans-serif;
+  color: var(--sm-text);
+}
+
+.sm-page button,
+.sm-page a {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* =========================================================
+   MAIN PROFILE CARD
+========================================================= */
+
+.sm-profile {
+  width: 100%;
+  max-width: 430px;
+  min-height: 770px;
+
+  position: relative;
+  overflow: hidden;
+
+  border-radius: 32px;
+
+  background:
+    linear-gradient(
+      180deg,
+      var(--sm-surface) 0%,
+      var(--sm-bg) 55%,
+      var(--sm-bg) 100%
+    );
+
+  box-shadow: 0 35px 90px rgba(0, 0, 0, 0.4);
+}
+
+/* =========================================================
+   TOPBAR
+========================================================= */
+
+.sm-topbar {
+  position: absolute;
+  z-index: 20;
+  top: 14px;
+  left: 15px;
+  right: 15px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sm-logo {
+  color: #f5f6ef;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  text-decoration: none;
+}
+
+.sm-logo span {
+  color: #9dc0a7;
+}
+
+.sm-top-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.sm-top-action {
+  width: 34px;
+  height: 34px;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+
+  background: rgba(230, 239, 233, 0.8);
+  color: #354d3c;
+
+  backdrop-filter: blur(12px);
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.sm-top-action:hover {
+  transform: translateY(-2px);
+  background: #fff;
+}
+
+.sm-top-action svg {
+  display: block;
+}
+
+/* =========================================================
+   HERO IMAGE
+========================================================= */
+
+.sm-hero {
+  position: relative;
+}
+
+.sm-cover {
+  width: 100%;
+  height: 330px;
+
+  position: relative;
+  overflow: hidden;
+
+  background: #15251c;
+}
+
+.sm-cover-image {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center top;
+}
+
+.sm-cover-placeholder {
+  width: 100%;
+  height: 100%;
+
+  display: grid;
+  place-items: center;
+
+  background:
+    radial-gradient(circle at 30% 20%, #54745b, transparent 45%),
+    linear-gradient(145deg, #14231a, #537760);
+
+  color: white;
+  font-family: "Playfair Display", serif;
+  font-size: 70px;
+}
+
+.sm-cover-overlay {
+  position: absolute;
+  inset: 0;
+
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(15, 20, 17, 0.1) 0%,
+      transparent 40%,
+      rgba(215, 227, 222, 0.2) 66%,
+      #d7e3de 100%
+    );
+}
+
+.sm-cover-meta {
+  position: absolute;
+  bottom: 58px;
+
+  color: rgba(244, 249, 245, 0.8);
+  font-size: 6px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.sm-cover-meta--left {
+  left: 14px;
+}
+
+.sm-cover-meta--right {
+  right: 14px;
+}
+
+/* =========================================================
+   PROFILE IDENTITY
+========================================================= */
+
+.sm-hero-content {
+  position: relative;
+  z-index: 2;
+
+  margin-top: -53px;
+  padding: 0 18px;
+
+  text-align: center;
+}
+
+.sm-identity-label {
+  color: #72907c;
+
+  font-family: monospace;
+  font-size: 6px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+}
+
+.sm-name {
+  margin: 5px 0 0;
+
+  color: #233e30;
+
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -2px;
+  line-height: 1.05;
+
+  overflow-wrap: anywhere;
+}
+
+.sm-name-accent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  margin-top: 4px;
+
+  color: #72947c;
+}
+
+.sm-name-accent span:first-child,
+.sm-name-accent span:last-child {
+  width: 16px;
+  height: 1px;
+  background: #9bb2a1;
+}
+
+.sm-name-accent span:nth-child(2) {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 9px;
+  font-style: italic;
+  letter-spacing: 1px;
+}
+
+.sm-bio {
+  max-width: 290px;
+  margin: 10px auto 0;
+
+  color: #5b7062;
+
+  font-size: 8.5px;
+  font-weight: 500;
+  line-height: 1.65;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   TOP FOUR SOCIAL BUTTONS
+========================================================= */
+
+.sm-quick-socials {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  margin-top: 15px;
+}
+
+.sm-quick-social {
+  min-height: 30px;
+  padding: 6px 9px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  border: 1px solid rgba(63, 117, 101, 0.12);
+  border-radius: 8px;
+
+  background: rgba(245, 249, 246, 0.45);
+
+  font-size: 7px;
+  font-weight: 600;
+  text-decoration: none;
+
+  transition: 0.2s ease;
+}
+
+.sm-quick-social:hover {
+  background: #f5faf6;
+  border-color: rgba(63, 117, 101, 0.3);
+  transform: translateY(-1px);
+}
+
+.sm-quick-social svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Social button colors */
+
+.sm-social--instagram {
+  color: #d84b91;
+}
+
+.sm-social--facebook {
+  color: #3579c9;
+}
+
+.sm-social--youtube {
+  color: #df4949;
+}
+
+.sm-social--x {
+  color: #171b19;
+}
+
+.sm-social--linkedin {
+  color: #347fb6;
+}
+
+.sm-social--whatsapp {
+  color: #26a76a;
+}
+
+.sm-social--telegram {
+  color: #3996c1;
+}
+
+.sm-social--tiktok {
+  color: #202522;
+}
+
+.sm-social--default {
+  color: #527361;
+}
+
+/* =========================================================
+   LINKS SECTION
+========================================================= */
+
+.sm-links-section {
+  margin-top: 28px;
+  padding: 0 11px;
+}
+
+.sm-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 2px 8px;
+
+  border-bottom: 1px solid rgba(80, 116, 91, 0.3);
+}
+
+.sm-section-heading span {
+  color: #65806c;
+
+  font-family: monospace;
+  font-size: 6px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+/* =========================================================
+   LINK LIST
+========================================================= */
+
+.sm-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  margin-top: 10px;
+}
+
+.sm-link {
+  min-height: 48px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 7px 9px;
+
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 12px;
+
+  background: #f0f5f1;
+
+  color: #27382c;
+  text-decoration: none;
+
+  box-shadow: 0 3px 10px rgba(40, 70, 50, 0.035);
+
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sm-link:hover {
+  transform: translateY(-2px);
+
+  background: #fbfdfc;
+
+  box-shadow: 0 8px 20px rgba(40, 70, 50, 0.08);
+}
+
+.sm-link:active {
+  transform: scale(0.985);
+}
+
+/* Number */
+
+.sm-link-number {
+  width: 17px;
+  flex-shrink: 0;
+
+  color: #76907d;
+
+  font-family: monospace;
+  font-size: 6px;
+  text-align: center;
+}
+
+/* Icon tile */
+
+.sm-link-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 9px;
+
+  background: #e0eae4;
+  color: #41644d;
+}
+
+.sm-link-icon svg {
+  display: block;
+}
+
+/* Icon colors */
+
+.sm-link-icon--instagram {
+  color: #d84b91;
+}
+
+.sm-link-icon--facebook {
+  color: #3579c9;
+}
+
+.sm-link-icon--youtube {
+  color: #df4949;
+}
+
+.sm-link-icon--x {
+  color: #171b19;
+}
+
+.sm-link-icon--whatsapp {
+  color: #26a76a;
+}
+
+.sm-link-icon--email {
+  color: #42725d;
+}
+
+.sm-link-icon--linkedin {
+  color: #347fb6;
+}
+
+.sm-link-icon--telegram {
+  color: #3996c1;
+}
+
+.sm-link-icon--tiktok {
+  color: #202522;
+}
+
+.sm-link-icon--default {
+  color: #527361;
+}
+
+/* Link content */
+
+.sm-link-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.sm-link-content strong {
+  display: block;
+
+  color: #273a2d;
+
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1.35;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sm-link-content small {
+  display: block;
+  margin-top: 3px;
+
+  color: #809187;
+
+  font-family: monospace;
+  font-size: 6px;
+  letter-spacing: 1px;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Arrow */
+
+.sm-link-arrow {
+  width: 18px;
+  flex-shrink: 0;
+
+  color: #63816b;
+
+  font-size: 10px;
+  text-align: center;
+}
+
+/* =========================================================
+   EMAIL EXPANDABLE CARD
+========================================================= */
+
+.sm-email-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.sm-email-trigger {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.sm-email-trigger:focus-visible {
+  outline: 2px solid #3f7565;
+  outline-offset: 2px;
+}
+
+.sm-email-expanded {
+  margin: -1px 10px 0;
+  padding: 12px 14px;
+
+  border: 1px solid rgba(63, 117, 101, 0.15);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+
+  background: #e5eee8;
+
+  animation: sm-email-expand 0.2s ease;
+}
+
+.sm-email-address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sm-email-value {
+  color: #345c47;
+  font-size: 9px;
+  font-weight: 600;
+  word-break: break-word;
+  text-decoration: none;
+}
+
+.sm-email-open {
+  color: #3f7565;
+  font-size: 8px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sm-email-open:hover,
+.sm-email-value:hover {
+  text-decoration: underline;
+}
+
+@keyframes sm-email-expand {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.sm-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin: 20px 11px 0;
+  padding: 0 0 12px;
+}
+
+.sm-footer-brand {
+  color: #345941;
+
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sm-footer-handle {
+  color: #77917e;
+
+  font-family: monospace;
+  font-size: 5.5px;
+  letter-spacing: 0.8px;
+}
+
+.sm-footer-line {
+  height: 1px;
+  flex: 1;
+
+  background: rgba(76, 111, 87, 0.28);
+}
+
+.sm-footer-year {
+  color: #829187;
+
+  font-family: monospace;
+  font-size: 6px;
+}
+
+/* =========================================================
+   SHARE MODAL
+========================================================= */
+
+.sm-share-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 15px;
+
+  background: rgba(12, 17, 14, 0.65);
+  backdrop-filter: blur(7px);
+}
+
+.sm-share-modal {
+  width: min(100%, 390px);
+  padding: 20px;
+
+  border-radius: 24px;
+
+  background: #edf3ee;
+
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.3);
+
+  animation: sm-share-in 0.24s ease;
+}
+
+@keyframes sm-share-in {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sm-share-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  margin-bottom: 17px;
+}
+
+.sm-share-modal-head small {
+  color: #68816d;
+
+  font-size: 6px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.sm-share-modal-head h2 {
+  margin: 4px 0 0;
+
+  color: #294031;
+
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.sm-share-close {
+  width: 34px;
+  height: 34px;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid #d2e0d5;
+  border-radius: 50%;
+
+  background: #dfeae2;
+  color: #385b43;
+
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Share URL */
+
+.sm-share-url {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 9px;
+
+  border: 1px solid #d9e4db;
+  border-radius: 12px;
+
+  background: #f7faf7;
+}
+
+.sm-share-url-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 8px;
+
+  background: #dce9df;
+  color: #3f7565;
+}
+
+.sm-share-url > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.sm-share-url small {
+  display: block;
+
+  color: #839287;
+  font-size: 6px;
+  letter-spacing: 1px;
+}
+
+.sm-share-url strong {
+  display: block;
+  margin-top: 3px;
+
+  color: #344b38;
+  font-size: 7.5px;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sm-share-url button {
+  padding: 9px 10px;
+
+  border: 0;
+  border-radius: 7px;
+
+  background: #3f7565;
+  color: white;
+
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+
+  cursor: pointer;
+}
+
+/* Share preview */
+
+.sm-share-preview {
+  min-height: 160px;
+
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  margin-top: 14px;
+  padding: 17px;
+
+  border-radius: 17px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #254737,
+      #3f7565,
+      #829e8d
+    );
+
+  color: #fff;
+}
+
+.sm-share-preview > img {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+
+  object-fit: cover;
+
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+}
+
+.sm-share-preview-info small {
+  color: #d0e0d4;
+
+  font-size: 6px;
+  letter-spacing: 1.3px;
+}
+
+.sm-share-preview-info h3 {
+  margin: 5px 0 0;
+
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.sm-share-preview-info span {
+  display: block;
+  margin-top: 6px;
+
+  color: #d5e4d8;
+  font-size: 8px;
+}
+
+/* Share CTA */
+
+.sm-share-main {
+  width: 100%;
+  min-height: 45px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  margin-top: 13px;
+
+  border: 0;
+  border-radius: 11px;
+
+  background: #3f7565;
+  color: #fff;
+
+  font-size: 9px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.sm-share-main:hover {
+  background: #2d5b4d;
+}
+
+.sm-share-main svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* =========================================================
+   PROFILE UNAVAILABLE
+========================================================= */
+
+.sm-unavailable {
+  width: min(100%, 380px);
+  margin: 50px auto;
+  padding: 28px 22px;
+
+  border: 1px solid #d5e2d7;
+  border-radius: 24px;
+
+  background: #e8f0e9;
+  text-align: center;
+}
+
+.sm-unavailable .sm-logo {
+  display: inline-block;
+  margin-bottom: 30px;
+  color: #24432e;
+}
+
+.sm-unavailable-icon {
+  width: 46px;
+  height: 46px;
+
+  display: grid;
+  place-items: center;
+
+  margin: 0 auto 15px;
+
+  border-radius: 50%;
+  background: #d5e4d8;
+  color: #41664b;
+  font-size: 20px;
+}
+
+.sm-overline {
+  color: #68816d;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.sm-unavailable h1 {
+  margin: 10px 0;
+
+  color: #263d2d;
+
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.sm-unavailable p {
+  color: #718275;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.sm-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+
+  margin-top: 15px;
+  padding: 11px 16px;
+
+  border-radius: 9px;
+
+  background: #315f48;
+  color: white;
+
+  font-size: 9px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.sm-page--loading {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+  .sm-page {
+    padding: 0;
+    min-height: 100svh;
+  }
+
+  .sm-profile {
+    max-width: 100%;
+    min-height: 100svh;
+
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .sm-cover {
+    height: 335px;
+  }
+
+  .sm-hero-content {
+    margin-top: -54px;
+  }
+
+  .sm-name {
+    font-size: 35px;
+  }
+
+  .sm-links-section {
+    margin-top: 27px;
+  }
+
+  .sm-link {
+    min-height: 48px;
+  }
+
+  .sm-share-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .sm-share-modal {
+    width: 100%;
+    padding: 18px 16px 24px;
+
+    border-radius: 25px 25px 0 0;
+  }
+}
+
+/* =========================================================
+   VERY SMALL MOBILE
+========================================================= */
+
+@media (max-width: 360px) {
+  .sm-cover {
+    height: 310px;
+  }
+
+  .sm-quick-socials {
+    gap: 6px;
+  }
+
+  .sm-quick-social {
+    padding: 6px 7px;
+    font-size: 6px;
+  }
+
+  .sm-link {
+    gap: 6px;
+    padding: 7px;
+  }
+
+  .sm-link-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .sm-name {
+    font-size: 32px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY / REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-link,
+  .sm-top-action,
+  .sm-share-main,
+  .sm-quick-social {
+    transition: none;
+  }
+
+  .sm-share-modal,
+  .sm-email-expanded {
+    animation: none;
+  }
+}
+
+
+/* =========================================================
+   BLINQ DYNAMIC PROFILE THEMES
+   Uses theme values supplied by SocialPublicProfile.jsx
+========================================================= */
+
+.sm-page {
+  background:
+    radial-gradient(
+      circle at 15% 15%,
+      color-mix(in srgb, var(--sm-accent) 22%, transparent),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 85% 85%,
+      color-mix(in srgb, var(--sm-accent) 16%, transparent),
+      transparent 32%
+    ),
+    #151716;
+}
+
+.sm-profile {
+  background: linear-gradient(
+    180deg,
+    var(--sm-surface) 0%,
+    var(--sm-bg) 55%,
+    var(--sm-bg) 100%
+  );
+  color: var(--sm-text);
+}
+
+/* Hero overlay */
+.sm-cover-overlay {
+  background: linear-gradient(
+    to bottom,
+    transparent 25%,
+    color-mix(in srgb, var(--sm-accent-dark) 12%, transparent) 60%,
+    var(--sm-bg) 100%
+  );
+}
+
+/* Hero fallback */
+.sm-cover-placeholder {
+  background:
+    radial-gradient(
+      circle at 30% 20%,
+      color-mix(in srgb, var(--sm-accent) 75%, white),
+      transparent 50%
+    ),
+    linear-gradient(
+      140deg,
+      var(--sm-accent-dark),
+      var(--sm-accent)
+    );
+}
+
+/* Profile name and text */
+.sm-name {
+  color: var(--sm-text);
+}
+
+.sm-bio {
+  color: var(--sm-muted);
+}
+
+.sm-identity-label,
+.sm-overline,
+.sm-section-heading span {
+  color: var(--sm-accent);
+}
+
+/* Name accent decoration */
+.sm-name-accent span:first-child,
+.sm-name-accent span:last-child,
+.sm-name-underline span {
+  background: var(--sm-accent);
+}
+
+/* Quick social buttons */
+.sm-quick-social {
+  color: var(--sm-text);
+  border-color: var(--sm-border);
+  background: var(--sm-surface);
+}
+
+.sm-quick-social:hover {
+  background: var(--sm-card);
+  border-color: var(--sm-accent);
+  color: var(--sm-accent-dark);
+}
+
+/* Links section */
+.sm-section-heading {
+  border-color: var(--sm-border);
+}
+
+.sm-links {
+  color: var(--sm-text);
+}
+
+.sm-link,
+.sm-email {
+  background: var(--sm-card);
+  border-color: var(--sm-border);
+  color: var(--sm-text);
+}
+
+.sm-link:hover,
+.sm-email:hover {
+  border-color: var(--sm-accent);
+  background: var(--sm-surface);
+}
+
+.sm-link-icon,
+.sm-email-icon {
+  background: color-mix(
+    in srgb,
+    var(--sm-accent) 12%,
+    var(--sm-card)
+  );
+  color: var(--sm-accent-dark);
+}
+
+.sm-link-content strong,
+.sm-email-content strong {
+  color: var(--sm-text);
+}
+
+.sm-link-content small,
+.sm-email-content small {
+  color: var(--sm-muted);
+}
+
+.sm-link-arrow,
+.sm-email-arrow {
+  color: var(--sm-accent);
+}
+
+/* Share action */
+.sm-share,
+.sm-share-main {
+  border-color: var(--sm-border);
+  background: var(--sm-accent);
+  color: #fff;
+}
+
+.sm-share:hover,
+.sm-share-main:hover {
+  background: var(--sm-accent-dark);
+}
+
+/* Footer */
+.sm-footer-brand {
+  color: var(--sm-text);
+}
+
+.sm-footer-brand span {
+  color: var(--sm-accent);
+}
+
+.sm-footer-line {
+  background: var(--sm-border);
+}
+
+.sm-footer-caption,
+.sm-footer-handle,
+.sm-footer-year {
+  color: var(--sm-muted);
+}
+
+/* Share modal */
+.sm-share-modal {
+  background: var(--sm-card);
+  color: var(--sm-text);
+  border-color: var(--sm-border);
+}
+
+.sm-share-modal-head h2,
+.sm-share-preview-info h3 {
+  color: var(--sm-text);
+}
+
+.sm-share-modal-head small,
+.sm-share-preview-info small,
+.sm-share-preview-info span {
+  color: var(--sm-muted);
+}
+
+.sm-share-url {
+  background: var(--sm-surface);
+  border-color: var(--sm-border);
+}
+
+.sm-share-url strong {
+  color: var(--sm-text);
+}
+
+.sm-share-close {
+  color: var(--sm-muted);
+  background: var(--sm-surface);
+}
+
+/* Email / action panels */
+.sm-email-expanded,
+.sm-email-panel {
+  background: var(--sm-card);
+  border-color: var(--sm-border);
+  color: var(--sm-text);
+}
+
+/* Unavailable profile */
+.sm-unavailable {
+  background: var(--sm-card);
+  border-color: var(--sm-border);
+}
+
+.sm-unavailable h1 {
+  color: var(--sm-text);
+}
+
+.sm-unavailable p {
+  color: var(--sm-muted);
+}
+
+.sm-home-btn {
+  background: var(--sm-accent);
+}
+
+.sm-home-btn:hover {
+  background: var(--sm-accent-dark);
+}
+.sm-name-accent {
+  color: var(--sm-accent);
+}
+
+.sm-social--instagram svg,
+.sm-link-icon--instagram svg {
+  color: #E1306C !important;
+}
+
+.sm-social--facebook svg,
+.sm-link-icon--facebook svg {
+  color: #1877F2 !important;
+}
+
+.sm-social--x svg,
+.sm-link-icon--x svg {
+  color: #000000 !important;
+}
+
+.sm-social--linkedin svg,
+.sm-link-icon--linkedin svg {
+  color: #0A66C2 !important;
+}
+
+.sm-social--youtube svg,
+.sm-link-icon--youtube svg {
+  color: #FF0000 !important;
+}
+
+.sm-social--whatsapp svg,
+.sm-link-icon--whatsapp svg {
+  color: #25D366 !important;
+}
+
+.sm-social--tiktok svg,
+.sm-link-icon--tiktok svg {
+  color: #000000 !important;
+}
+
+.sm-social--telegram svg,
+.sm-link-icon--telegram svg {
+  color: #229ED9 !important;
+}
+
+.sm-social--email svg,
+.sm-link-icon--email svg {
+  color: #64748B !important;
+}

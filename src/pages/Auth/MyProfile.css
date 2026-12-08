@@ -1,0 +1,488 @@
+
+/* =========================================
+   BLINQ — ACCOUNT PROFILE
+   Premium Editorial Workspace
+========================================= */
+
+.gr-profile-page {
+  --profile-paper: var(--bg-primary, #f3f0e7);
+  --profile-surface: #faf9f5;
+  --profile-card: var(--bg-card, #eae8df);
+  --profile-stone: var(--bg-secondary, #dedcd0);
+  --profile-ink: var(--color-ink, #202b27);
+  --profile-muted: var(--color-muted, #667067);
+  --profile-accent: var(--color-accent, #798879);
+  --profile-sage: var(--color-sage, #aeb5a5);
+  --profile-border: var(--border-color, rgba(32, 43, 39, 0.14));
+  --profile-display: var(--font-display, "Newsreader", Georgia, serif);
+  --profile-body: var(--font-primary, "Geist", Arial, sans-serif);
+
+  display: grid;
+  min-width: 0;
+  gap: 17px;
+  color: var(--profile-ink);
+  font-family: var(--profile-body);
+}
+
+.gr-profile-page *,
+.gr-profile-page *::before,
+.gr-profile-page *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   PAGE HEADING
+========================================= */
+
+.gr-profile-page .gr-analytics-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 5px;
+}
+
+.gr-profile-page .gr-analytics-heading h2 {
+  margin: 6px 0 8px;
+  color: var(--profile-ink);
+  font-family: var(--profile-display);
+  font-size: clamp(31px, 4vw, 39px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.gr-profile-page .gr-analytics-heading p:not(.gr-eyebrow) {
+  margin: 0;
+  color: var(--profile-muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   PROFILE PANELS
+========================================= */
+
+.gr-profile-page .gr-profile-panel {
+  display: grid;
+  gap: 21px;
+  min-width: 0;
+  padding: 25px;
+  border: 1px solid var(--profile-border);
+  border-radius: 3px;
+  background: var(--profile-surface);
+  box-shadow: none;
+}
+
+/* =========================================
+   SECTION HEADINGS
+========================================= */
+
+.gr-profile-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--profile-border);
+}
+
+.gr-profile-section-heading h3 {
+  margin: 0;
+  color: var(--profile-ink);
+  font-family: var(--profile-display);
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.gr-profile-section-heading p {
+  margin: 6px 0 0;
+  color: var(--profile-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   PROFILE PHOTO
+========================================= */
+
+.gr-profile-photo-form {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.gr-profile-photo-preview {
+  display: grid;
+  width: 88px;
+  height: 88px;
+  flex: 0 0 88px;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid var(--profile-border);
+  border-radius: 50%;
+  background: var(--profile-card);
+  color: var(--profile-ink);
+  font-family: var(--profile-display);
+  font-size: 34px;
+  font-weight: 500;
+}
+
+.gr-profile-photo-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gr-profile-photo-controls {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  justify-items: start;
+  gap: 10px;
+}
+
+.gr-profile-photo-controls > small {
+  color: var(--profile-muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   MEDIA PICKER
+========================================= */
+
+.gr-profile-photo-controls .media-picker {
+  max-width: 100%;
+}
+
+/* Generic MediaPicker button styling */
+.gr-profile-photo-controls button {
+  font-family: var(--profile-body);
+}
+
+.gr-profile-file-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--profile-muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gr-profile-upload-button {
+  position: relative;
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 13px;
+  border: 1px solid var(--profile-border);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--profile-ink);
+  font-family: var(--profile-body);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms ease;
+}
+
+.gr-profile-upload-button:hover {
+  background: var(--profile-card);
+}
+
+.gr-profile-upload-button input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* =========================================
+   PROFILE FORMS
+========================================= */
+
+.gr-profile-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 19px 20px;
+  min-width: 0;
+}
+
+.gr-profile-field {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  color: var(--profile-ink);
+  font-family: var(--profile-body);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.gr-profile-field > span {
+  color: var(--profile-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.gr-profile-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--profile-border);
+  border-radius: 2px;
+  outline: none;
+  background: #fff;
+  color: var(--profile-ink);
+  font-family: var(--profile-body);
+  font-size: 11px;
+  font-weight: 400;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.gr-profile-field input::placeholder {
+  color: #a0a69d;
+}
+
+.gr-profile-field input:focus {
+  border-color: var(--profile-accent);
+  box-shadow: 0 0 0 3px rgba(121, 136, 121, 0.12);
+}
+
+.gr-profile-field input:disabled {
+  background: var(--profile-card);
+  color: var(--profile-muted);
+  cursor: not-allowed;
+}
+
+/* =========================================
+   PASSWORD VISIBILITY
+========================================= */
+
+.gr-profile-password {
+  position: relative;
+  min-width: 0;
+}
+
+.gr-profile-password input {
+  padding-right: 59px;
+}
+
+.gr-profile-password button {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  padding: 5px 0;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--profile-accent);
+  font-family: var(--profile-body);
+  font-size: 9px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.gr-profile-password button:hover {
+  color: var(--profile-ink);
+}
+
+.gr-profile-password button:focus-visible {
+  outline: 2px solid var(--profile-accent);
+  outline-offset: 3px;
+}
+
+/* =========================================
+   FORM ACTIONS
+========================================= */
+
+.gr-profile-form-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  padding-top: 5px;
+}
+
+.gr-profile-primary {
+  display: inline-flex;
+  min-height: 43px;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  padding: 0 19px;
+  border: 1px solid var(--profile-ink);
+  border-radius: 2px;
+  background: var(--profile-ink);
+  color: var(--profile-paper);
+  font-family: var(--profile-body);
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    opacity 180ms ease;
+}
+
+.gr-profile-primary:hover:not(:disabled) {
+  background: transparent;
+  color: var(--profile-ink);
+}
+
+.gr-profile-primary:focus-visible {
+  outline: 2px solid var(--profile-accent);
+  outline-offset: 3px;
+}
+
+.gr-profile-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   SUCCESS AND ERROR MESSAGES
+========================================= */
+
+.gr-profile-message,
+.gr-profile-error {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.gr-profile-message {
+  color: #5c765f;
+}
+
+.gr-profile-error {
+  color: #a45f52;
+}
+
+/* =========================================
+   LOADING STATE
+========================================= */
+
+.gr-plan-loading {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  color: var(--color-muted, #667067);
+  font-family: var(--font-primary, "Geist", Arial, sans-serif);
+  font-size: 11px;
+}
+
+/* =========================================
+   RESPONSIVE — TABLET
+========================================= */
+
+@media (max-width: 800px) {
+  .gr-profile-page .gr-profile-panel {
+    padding: 21px;
+  }
+
+  .gr-profile-form {
+    gap: 16px;
+  }
+}
+
+/* =========================================
+   RESPONSIVE — MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  .gr-profile-page {
+    gap: 13px;
+  }
+
+  .gr-profile-page .gr-analytics-heading h2 {
+    font-size: 33px;
+  }
+
+  .gr-profile-page .gr-profile-panel {
+    gap: 18px;
+    padding: 17px;
+  }
+
+  .gr-profile-section-heading h3 {
+    font-size: 21px;
+  }
+
+  .gr-profile-photo-form {
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .gr-profile-photo-preview {
+    width: 68px;
+    height: 68px;
+    flex-basis: 68px;
+    font-size: 27px;
+  }
+
+  .gr-profile-photo-controls {
+    gap: 8px;
+  }
+
+  .gr-profile-photo-controls > small {
+    font-size: 9px;
+  }
+
+  .gr-profile-form {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .gr-profile-form-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .gr-profile-primary {
+    width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .gr-profile-page .gr-profile-panel {
+    padding: 14px;
+  }
+
+  .gr-profile-photo-form {
+    flex-direction: column;
+  }
+
+  .gr-profile-photo-controls {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-profile-page *,
+  .gr-profile-page *::before,
+  .gr-profile-page *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

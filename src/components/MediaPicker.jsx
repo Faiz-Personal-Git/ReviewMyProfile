@@ -1,3 +1,4 @@
+import { useNotificationMessage } from '../common/notifications.js';
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./MediaPicker.css";
 
@@ -72,7 +73,7 @@ function ImageEditor({ asset, onCancel, onApply }) {
 }
 
 export default function MediaPicker({ value = "", category = "profile", onApply, disabled = false, label = "Choose image", supportingText = "Recommended image size varies by placement.", compact = false }) {
-  const [open, setOpen] = useState(false); const [tab, setTab] = useState("upload"); const [asset, setAsset] = useState(null); const [link, setLink] = useState(""); const [visibleCount, setVisibleCount] = useState(8); const [dragging, setDragging] = useState(false); const [editing, setEditing] = useState(false); const [error, setError] = useState(""); const inputRef = useRef(null);
+  const [open, setOpen] = useState(false); const [tab, setTab] = useState("upload"); const [asset, setAsset] = useState(null); const [link, setLink] = useState(""); const [visibleCount, setVisibleCount] = useState(8); const [dragging, setDragging] = useState(false); const [editing, setEditing] = useState(false); const [error, setError] = useNotificationMessage('error'); const inputRef = useRef(null);
   const gallery = useMemo(() => Array.from({ length: gallerySizes[category] || 16 }, (_, index) => ({ index, url: illustration(category, index), name: `${titles[category] || "Image"} suggestion ${index + 1}` })), [category]);
   useEffect(() => { if (!open) return; const close = (event) => { if (event.key === "Escape") { setOpen(false); setEditing(false); } }; window.addEventListener("keydown", close); document.body.classList.add("mp-modal-open"); return () => { window.removeEventListener("keydown", close); document.body.classList.remove("mp-modal-open"); }; }, [open]);
   useEffect(() => { const preview = asset?.url; return () => { if (preview?.startsWith("blob:")) URL.revokeObjectURL(preview); }; }, [asset?.url]);

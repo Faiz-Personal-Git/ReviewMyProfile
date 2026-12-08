@@ -1,0 +1,795 @@
+
+/* =========================================
+   BLINQ — EMERALD CAFÉ EDITION
+   Mobile-first premium feedback experience
+========================================= */
+
+.emerald-review,
+.emerald-review * {
+  box-sizing: border-box;
+}
+
+.emerald-review {
+  --em-bg: #f5efe3;
+  --em-cream: #f8f2e8;
+  --em-cream-dark: #e8dcc8;
+  --em-green: #092f25;
+  --em-green-deep: #061f19;
+  --em-green-soft: #244b3b;
+  --em-text: #14382c;
+  --em-muted: #687168;
+  --em-gold: #c79a47;
+  --em-gold-light: #e6c77e;
+  --em-border: #d8c5a4;
+
+  width: 100%;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--em-text);
+  background: var(--em-cream);
+  font-family: "Manrope", sans-serif;
+  position: relative;
+}
+
+.emerald-review button,
+.emerald-review textarea {
+  font-family: inherit;
+}
+
+/* HEADER */
+
+.emerald-header {
+  height: 86px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+  background:
+    radial-gradient(
+      ellipse at 25% 20%,
+      rgba(95, 123, 87, 0.18),
+      transparent 55%
+    ),
+    var(--em-green-deep);
+}
+
+.emerald-brand {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.emerald-brand-logo {
+  display: block;
+  width: 39px;
+  height: 39px;
+  object-fit: contain;
+}
+
+.emerald-brand-word {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -1.6px;
+  color: #f8f1e3;
+}
+
+.emerald-google-badge {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border: 1px solid rgba(233, 220, 190, 0.55);
+  border-radius: 50px;
+  color: #f5efe4;
+  font-size: 11px;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.emerald-google-g {
+  font-family: Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  background: conic-gradient(
+    from -45deg,
+    #4285f4 0deg 90deg,
+    #34a853 90deg 180deg,
+    #fbbc05 180deg 270deg,
+    #ea4335 270deg 360deg
+  );
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+/* MAIN */
+
+.emerald-main {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 24px 34px;
+  position: relative;
+  background:
+    radial-gradient(
+      ellipse at 50% 10%,
+      rgba(255, 255, 255, 0.55),
+      transparent 55%
+    ),
+    var(--em-cream);
+}
+
+/* HERO */
+
+.emerald-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding-top: 0;
+}
+
+
+.emerald-hero-arch {
+  width: calc(100% + 48px);
+  height: 255px;
+  margin: 0 -24px;
+  overflow: hidden;
+  position: relative;
+  border-bottom: 3px solid var(--em-gold);
+  border-radius: 0 0 50% 50% / 0 0 12% 12%;
+  background:
+    radial-gradient(
+      circle at 22% 85%,
+      rgba(84, 119, 72, 0.5),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 75% 25%,
+      rgba(182, 125, 47, 0.18),
+      transparent 30%
+    ),
+    linear-gradient(
+      145deg,
+      #173a2d,
+      #071f19 65%,
+      #15382b
+    );
+}
+
+.emerald-hero-arch::before {
+  content: "";
+  position: absolute;
+  width: 80%;
+  height: 90%;
+  left: 10%;
+  top: 20%;
+  border: 2px solid rgba(207, 169, 95, 0.8);
+  border-bottom: 0;
+  border-radius: 48% 48% 0 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(17, 35, 25, 0.05),
+      rgba(5, 22, 15, 0.45)
+    );
+}
+
+.emerald-hero-arch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse at 50% 100%,
+      transparent 20%,
+      rgba(0, 0, 0, 0.15)
+    );
+  pointer-events: none;
+}
+
+.emerald-hero-scene {
+  position: absolute;
+  width: 76%;
+  height: 77%;
+  left: 12%;
+  bottom: 0;
+  overflow: hidden;
+  border-bottom: 0;
+  border-radius: 45% 45% 0 0;
+  background:
+    url("/src/assets/images/Cozy\ Golden-Hour\ Restaurant\ Interior.png") center 50% / cover;
+}
+
+.emerald-scene-light {
+  position: absolute;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(238, 187, 100, 0.12);
+  filter: blur(9px);
+}
+
+.emerald-scene-light--one {
+  top: 20%;
+  left: 30%;
+}
+
+.emerald-scene-light--two {
+  top: 40%;
+  right: 23%;
+}
+
+/* BUSINESS LOGO */
+
+.emerald-logo {
+  width: 106px;
+  height: 106px;
+  margin-top: -62px;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 27px;
+  border: 2px solid var(--em-gold);
+  background:
+    radial-gradient(
+      circle at 35% 25%,
+      #315340,
+      transparent 70%
+    ),
+    var(--em-green);
+  box-shadow:
+    0 0 0 5px var(--em-cream),
+    0 9px 24px rgba(22, 42, 30, 0.18);
+  color: var(--em-gold-light);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 46px;
+}
+
+.emerald-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* BUSINESS NAME */
+
+.emerald-business-name {
+  width: 100%;
+  margin-top: 16px;
+  text-align: center;
+  color: var(--em-green);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(23px, 7vw, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+  overflow-wrap: anywhere;
+}
+
+.emerald-business-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+  color: #687168;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.emerald-business-caption span {
+  width: 31px;
+  height: 1px;
+  background: var(--em-gold);
+}
+
+/* HEADING */
+
+.emerald-heading {
+  text-align: center;
+  text-align: center;
+}
+
+.emerald-heading h1 {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(42px, 11vw, 57px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  color: var(--em-green);
+}
+
+.emerald-heading h1 em {
+  display: inline-block;
+  margin-top: 2px;
+  color: #b88738;
+  font-weight: 500;
+}
+
+.emerald-heading-decoration {
+  width: 120px;
+  height: 10px;
+  margin: 15px auto 15px;
+  border-bottom: 2px solid var(--em-gold);
+  border-radius: 50%;
+  transform: rotate(-2deg);
+}
+
+.emerald-heading p {
+  margin: 0;
+  color: #626b63;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* RATING CARD */
+
+.emerald-rating {
+  position: relative;
+  padding: 22px 12px 19px;
+  border: 1.5px solid var(--em-gold);
+  border-radius: 24px;
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(58, 90, 65, 0.45),
+      transparent 70%
+    ),
+    linear-gradient(145deg, #0b2b21, #051d16);
+  box-shadow:
+    0 5px 0 rgba(183, 139, 61, 0.15),
+    0 12px 22px rgba(26, 44, 30, 0.12);
+}
+
+.emerald-rating::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(216, 179, 109, 0.15);
+  border-radius: 20px;
+  pointer-events: none;
+}
+
+.emerald-section-label {
+  margin-bottom: 15px;
+  color: #f2e6d1;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 500;
+  text-align: center;
+}
+
+.emerald-stars {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}
+
+.emerald-star {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  max-width: 59px;
+  height: 58px;
+  padding: 5px;
+  border: 0;
+  background: transparent;
+  color: rgba(225, 205, 158, 0.35);
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease,
+    filter 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.emerald-star svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.emerald-star svg path {
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.emerald-star.is-active {
+  color: #e3ad51;
+  filter: drop-shadow(0 2px 2px rgba(195, 139, 43, 0.25));
+}
+
+.emerald-star.is-active svg path {
+  fill: #e3ad51;
+  stroke: #bd8a35;
+}
+
+.emerald-star:active {
+  transform: scale(0.88);
+}
+
+.emerald-rating-message {
+  min-height: 18px;
+  margin-top: 11px;
+  text-align: center;
+  color: #b9c5b9;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* FEEDBACK */
+
+.emerald-feedback {
+  margin-top: 35px;
+}
+
+.emerald-feedback-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 14px;
+}
+
+.emerald-feedback-icon {
+  width: 36px;
+  height: 36px;
+  color: #b88738;
+  flex-shrink: 0;
+}
+
+.emerald-feedback-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.emerald-feedback-heading label {
+  color: var(--em-green);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.emerald-textarea-wrap {
+  position: relative;
+}
+
+.emerald-feedback textarea {
+  display: block;
+  width: 100%;
+  min-height: 160px;
+  padding: 19px 18px 42px;
+  border: 1px solid #d6c2a1;
+  border-radius: 19px;
+  outline: none;
+  resize: vertical;
+  background: rgba(255, 255, 255, 0.24);
+  color: var(--em-text);
+  font-size: 14px;
+  line-height: 1.7;
+  box-shadow:
+    inset 0 1px 3px rgba(91, 65, 30, 0.03),
+    0 2px 5px rgba(91, 65, 30, 0.04);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.emerald-feedback textarea::placeholder {
+  color: #888780;
+  font-style: italic;
+}
+
+.emerald-feedback textarea:focus {
+  border-color: #b78a45;
+  background: #fbf6ee;
+  box-shadow: 0 0 0 3px rgba(191, 151, 81, 0.1);
+}
+
+.emerald-character-count {
+  position: absolute;
+  right: 17px;
+  bottom: 13px;
+  color: #817d74;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+/* ERROR */
+
+.emerald-error {
+  margin-top: 13px;
+  padding: 12px 14px;
+  border: 1px solid rgba(180, 92, 78, 0.28);
+  border-radius: 10px;
+  background: rgba(180, 92, 78, 0.07);
+  color: #a04e45;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* SUBMIT */
+
+.emerald-submit {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  margin-top: 24px;
+  padding: 12px 48px 12px 20px;
+  border: 1.5px solid #c79a47;
+  border-radius: 21px;
+  background:
+    radial-gradient(
+      ellipse at 50% 0,
+      rgba(53, 86, 63, 0.5),
+      transparent 70%
+    ),
+    linear-gradient(140deg, #0b3024, #052219);
+  color: #f5efe4;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow:
+    0 4px 0 rgba(187, 142, 61, 0.24),
+    0 10px 19px rgba(20, 46, 29, 0.15);
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.emerald-submit .emerald-google-g {
+  font-size: 31px;
+  flex-shrink: 0;
+}
+
+.emerald-submit-arrow {
+  position: absolute;
+  right: 21px;
+  color: #d6a64e;
+  font-family: Arial, sans-serif;
+  font-size: 27px;
+  font-weight: 400;
+}
+
+.emerald-submit:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.emerald-submit:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* PRIVACY */
+
+.emerald-privacy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  margin: 24px 4px 0;
+  color: #5e675e;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.emerald-privacy-icon {
+  width: 35px;
+  height: 39px;
+  color: #bb8a38;
+  flex-shrink: 0;
+}
+
+.emerald-privacy-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* FOOTER */
+
+.emerald-footer {
+  width: 100%;
+  max-width: 480px;
+  min-height: 105px;
+  margin: 0 auto;
+  padding: 25px 24px 23px;
+  position: relative;
+  color: #f5efe4;
+  background:
+    radial-gradient(
+      ellipse at 50% 0,
+      rgba(55, 92, 65, 0.35),
+      transparent 70%
+    ),
+    var(--em-green-deep);
+}
+
+.emerald-footer::before {
+  content: "";
+  position: absolute;
+  top: -20px;
+  left: -5%;
+  width: 110%;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--em-green-deep);
+  border-top: 2px solid var(--em-gold);
+}
+
+.emerald-footer-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.emerald-footer-content > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.emerald-footer-powered {
+  color: #d3d7c9;
+  font-size: 10px;
+}
+
+.emerald-footer strong {
+  color: #f4e8d3;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -1px;
+}
+
+.emerald-footer-line {
+  width: 42px;
+  height: 1px;
+  background: var(--em-gold);
+}
+
+/* SMALL PHONES */
+
+@media (max-width: 380px) {
+  .emerald-header {
+    height: 76px;
+    padding: 0 17px;
+  }
+
+  .emerald-brand-logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .emerald-brand-word {
+    font-size: 27px;
+  }
+
+  .emerald-google-badge {
+    gap: 6px;
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .emerald-main {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .emerald-hero-arch {
+    width: calc(100% + 36px);
+    margin-left: -18px;
+    margin-right: -18px;
+    height: 220px;
+  }
+
+  .emerald-logo {
+    width: 92px;
+    height: 92px;
+    margin-top: -55px;
+    font-size: 40px;
+  }
+
+  .emerald-business-name {
+    font-size: 25px;
+  }
+
+  .emerald-heading {
+    margin-top: 34px;
+  }
+
+  .emerald-heading h1 {
+    font-size: 30px;
+  }
+
+  .emerald-heading p {
+    font-size: 12px;
+  }
+
+  .emerald-rating {
+    padding: 20px 8px 15px;
+  }
+
+  .emerald-section-label {
+    font-size: 16px;
+  }
+
+  .emerald-star {
+    height: 48px;
+    padding: 4px;
+  }
+
+  .emerald-feedback-heading label {
+    font-size: 19px;
+  }
+
+  .emerald-feedback textarea {
+    min-height: 145px;
+    padding: 16px 14px 40px;
+    font-size: 13px;
+  }
+
+  .emerald-submit {
+    min-height: 61px;
+    font-size: 17px;
+  }
+
+  .emerald-privacy {
+    font-size: 11px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .emerald-review *,
+  .emerald-review *::before,
+  .emerald-review *::after {
+    transition: none !important;
+  }
+}

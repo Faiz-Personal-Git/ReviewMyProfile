@@ -1,0 +1,316 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap");
+
+/* ---------- Page + per-type identity ---------- */
+.safety-public {
+  --page: #0d1829;
+  --surface: #ffffff;
+  --paper: #f4f6fa;
+  --text: #162033;
+  --muted: #5b6a80;
+  --line: #e1e6ee;
+  --danger: #d92d20;
+  --tone: #d6393f;
+  --tone-ink: #ffffff;
+  --cta: var(--safety-accent, var(--tone));
+  --display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  min-height: 100vh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: 0 16px 56px;
+  box-sizing: border-box;
+  font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(70% 38% at 50% 0%, color-mix(in srgb, var(--tone) 38%, transparent), transparent 72%),
+    radial-gradient(rgb(255 255 255 / 6%) 1px, transparent 1px) 0 0 / 22px 22px,
+    var(--page);
+}
+.safety-public *, .safety-public *::before, .safety-public *::after { box-sizing: border-box; }
+
+.safety-public[data-type="family"] { --tone: #d6393f; }
+.safety-public[data-type="pet"] { --tone: #f2a516; --tone-ink: #2b1a00; }
+.safety-public[data-type="vehicle"] { --tone: #2f64e8; }
+.safety-public[data-type="luggage"] { --tone: #0d8a7b; }
+.safety-public[data-type="inactive"], .safety-public[data-type="loading"] { --tone: #64748b; }
+
+/* ---------- Lanyard + hanging tag ---------- */
+.safety-public__lanyard {
+  position: relative;
+  z-index: 2;
+  width: 20px;
+  height: 64px;
+  border-radius: 0 0 6px 6px;
+  background: repeating-linear-gradient(180deg, var(--tone) 0 10px, color-mix(in srgb, var(--tone) 75%, #000) 10px 12px);
+}
+.safety-public__tag {
+  position: relative;
+  width: min(100%, 520px);
+  margin-top: -32px;
+  overflow: hidden;
+  border-radius: 30px;
+  background: var(--paper);
+  box-shadow: 0 34px 80px rgb(0 0 0 / 50%), 0 0 0 1px rgb(255 255 255 / 8%);
+  transform-origin: 50% 30px;
+  animation: safety-swing 1.6s cubic-bezier(.22, .7, .3, 1) both;
+}
+.safety-public__hole {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  z-index: 3;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-radius: 50%;
+  background: var(--page);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 50%), 0 0 0 4px color-mix(in srgb, var(--tone) 55%, #fff);
+}
+@keyframes safety-swing {
+  0% { transform: rotate(-6deg); }
+  35% { transform: rotate(3.5deg); }
+  65% { transform: rotate(-1.6deg); }
+  100% { transform: rotate(0); }
+}
+
+/* Responder theme: hazard band across the top */
+.safety-public--responder .safety-public__tag::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  height: 10px;
+  background: repeating-linear-gradient(45deg, #111 0 10px, #ffd400 10px 20px);
+}
+
+/* ---------- Hero ---------- */
+.safety-public__hero {
+  position: relative;
+  padding: 60px 26px 30px;
+  color: var(--tone-ink);
+  background:
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 5%) 0 2px, transparent 2px 14px),
+    linear-gradient(160deg, var(--tone), color-mix(in srgb, var(--tone) 62%, #000));
+}
+.safety-public__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.safety-public__brand { display: inline-flex; align-items: center; gap: 7px; font-family: var(--display); font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+.safety-public__source {
+  padding: 4px 11px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.safety-public__icon { flex: none; }
+
+.safety-public__identity { margin-top: 26px; }
+.safety-public__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.safety-public__media {
+  display: grid;
+  width: 84px;
+  height: 84px;
+  place-items: center;
+  overflow: hidden;
+  border: 3px solid color-mix(in srgb, currentColor 85%, transparent);
+  border-radius: 26px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.safety-public__photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.safety-public__blood {
+  position: relative;
+  display: grid;
+  width: 84px;
+  height: 84px;
+  place-items: center;
+  align-content: center;
+  color: var(--tone);
+  text-align: center;
+}
+.safety-public__blood .safety-public__icon { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff; stroke: #fff; filter: drop-shadow(0 8px 14px rgb(0 0 0 / 28%)); }
+.safety-public__blood strong { position: relative; margin-top: 12px; font-family: var(--display); font-size: 25px; font-weight: 800; line-height: 1; }
+.safety-public__blood small { position: relative; margin-top: 2px; font-size: 9px; font-weight: 700; line-height: 1; }
+
+.safety-public__eyebrow { margin: 22px 0 0; font-size: 14px; font-weight: 600; opacity: .85; }
+.safety-public__name {
+  margin: 4px 0 0;
+  font-family: var(--display);
+  font-size: clamp(32px, 9vw, 46px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.safety-public__hint { max-width: 36ch; margin: 12px 0 0; font-size: 15px; line-height: 1.5; opacity: .92; }
+
+/* Vehicle: the registration number becomes a number plate */
+.safety-public__name--plate {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 10px;
+  padding: 6px 18px 6px 0;
+  overflow: hidden;
+  border: 3px solid #111827;
+  border-radius: 12px;
+  background: #fff;
+  color: #111827;
+  font-size: clamp(26px, 8vw, 38px);
+  letter-spacing: .06em;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 28%);
+}
+.safety-public__name--plate::before {
+  content: "IND";
+  align-self: stretch;
+  display: grid;
+  width: 40px;
+  margin-right: 14px;
+  place-items: end center;
+  padding-bottom: 4px;
+  background: #1d4ed8;
+  color: #fff;
+  font-family: "Figtree", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+/* Quick facts */
+.safety-public__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
+.safety-public__chips li {
+  display: grid;
+  gap: 1px;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.safety-public__chips span { font-size: 11px; font-weight: 600; opacity: .8; }
+.safety-public__chips b { font-size: 15px; font-weight: 700; }
+
+/* Luggage: claim-tag barcode strip */
+.safety-public[data-type="luggage"] .safety-public__hero::after {
+  content: "";
+  display: block;
+  height: 26px;
+  margin-top: 22px;
+  border-radius: 4px;
+  opacity: .55;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px, currentColor 5px 6px, transparent 6px 11px, currentColor 11px 15px, transparent 15px 17px);
+}
+
+/* ---------- Perforation between hero and body ---------- */
+.safety-public__perforation { position: relative; height: 0; border-top: 2px dashed color-mix(in srgb, var(--muted) 45%, transparent); }
+.safety-public__perforation::before, .safety-public__perforation::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--page);
+}
+.safety-public__perforation::before { left: -12px; }
+.safety-public__perforation::after { right: -12px; }
+
+/* ---------- Body ---------- */
+.safety-public__body { padding: 28px 22px 26px; }
+.safety-public__actions { display: grid; gap: 12px; }
+.safety-public__action {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px 12px 12px;
+  border: 2px solid var(--cta);
+  border-radius: 20px;
+  background: var(--cta);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--cta) 38%, transparent);
+  transition: transform .15s ease, filter .15s ease;
+}
+.safety-public__action:hover { filter: brightness(1.08); }
+.safety-public__action:active { transform: scale(.985); }
+.safety-public__action:focus-visible, .safety-public__home:focus-visible, .safety-public__detail a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--cta); }
+.safety-public__action-icon { display: grid; flex: none; width: 44px; height: 44px; place-items: center; border-radius: 14px; background: rgb(255 255 255 / 20%); }
+.safety-public__action-text { display: grid; min-width: 0; flex: 1; gap: 1px; }
+.safety-public__action-text small { font-size: 12px; font-weight: 600; opacity: .88; }
+.safety-public__action-text strong { font-family: var(--display); font-size: 18px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.safety-public__action--secondary { background: var(--surface); color: var(--text); box-shadow: none; }
+.safety-public__action--secondary .safety-public__action-icon { background: color-mix(in srgb, var(--cta) 14%, transparent); color: var(--cta); }
+.safety-public__action--secondary:hover { filter: none; background: color-mix(in srgb, var(--cta) 6%, var(--surface)); }
+.safety-public__contact-caption { margin: 14px 2px 0; color: var(--muted); font-size: 13px; }
+
+/* ---------- Details ---------- */
+.safety-public__details { margin-top: 30px; }
+.safety-public__details h2 { margin: 0 0 14px; font-family: var(--display); font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.safety-public__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.safety-public__detail { padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+.safety-public__detail--wide { grid-column: 1 / -1; }
+.safety-public__detail--alert {
+  border-color: color-mix(in srgb, var(--danger) 32%, var(--line));
+  border-left: 6px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 6%, var(--surface));
+}
+.safety-public__detail span { display: block; margin-bottom: 5px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.safety-public__detail--alert span { color: var(--danger); }
+.safety-public__detail p, .safety-public__detail a { display: block; margin: 0; color: var(--text); font-size: 16px; font-weight: 500; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
+.safety-public__detail a { color: var(--cta); font-weight: 700; text-decoration: none; }
+
+.safety-public__body footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 2px dashed var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ---------- Loading + unavailable ---------- */
+.safety-public__loading { padding: 72px 22px; }
+.safety-public__hero--inactive { padding-bottom: 34px; }
+.safety-public__inactive-icon { display: grid; width: 60px; height: 60px; margin-top: 26px; place-items: center; border: 3px solid currentColor; border-radius: 50%; }
+.safety-public__hero--inactive .safety-public__name { font-size: clamp(26px, 7vw, 34px); margin-top: 16px; }
+.safety-public__message { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.safety-public__home {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  margin-top: 20px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--text);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------- Midnight theme ---------- */
+.safety-public--midnight {
+  --page: #060b14;
+  --paper: #121e33;
+  --surface: #192843;
+  --text: #eaf0fa;
+  --muted: #9fb0c9;
+  --line: #27385a;
+  --danger: #ff6b61;
+}
+.safety-public--midnight .safety-public__action--secondary { border-color: var(--line); }
+.safety-public--midnight .safety-public__home { background: #eaf0fa; color: #0d1829; }
+
+/* ---------- Motion + small screens ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .safety-public__tag { animation: none; }
+  .safety-public__action { transition: none; }
+}
+@media (max-width: 380px) {
+  .safety-public { padding-inline: 10px; }
+  .safety-public__hero { padding-inline: 20px; }
+  .safety-public__body { padding-inline: 16px; }
+}

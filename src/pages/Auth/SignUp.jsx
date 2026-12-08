@@ -1,55 +1,201 @@
+import { notifyError, notifySuccess } from '../../common/notifications.js';
+
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest } from "../../api/client.js";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import "./Auth.css";
 
+function AuthBrandPanel() {
+  return (
+    <aside className="auth-aside">
+      <div className="auth-aside__top">
+        <Link to="/" className="auth-brand" aria-label="Blinq home">
+          blinq<span>.</span>
+        </Link>
+        <span className="auth-aside__label">YOUR DIGITAL IDENTITY</span>
+      </div>
+
+      <div className="auth-aside__content">
+        <span className="auth-kicker">
+          <span className="auth-kicker__line" />
+          CONNECT. SHARE. GROW.
+        </span>
+
+        <h2>
+          One identity.
+          <br />
+          <em>More possibilities.</em>
+        </h2>
+
+        <p>
+          Bring your cards, connections and digital presence together.
+          Everything you need, in one place.
+        </p>
+
+        <div className="auth-visual" aria-hidden="true">
+          <div className="auth-visual__back">
+            <span className="auth-visual__back-mark">b.</span>
+            <span className="auth-visual__back-line" />
+            <span className="auth-visual__back-caption">DIGITAL IDENTITY</span>
+          </div>
+
+          <div className="auth-visual__card">
+            <div className="auth-visual__card-top">
+              <span className="auth-visual__logo">blinq.</span>
+              <span className="auth-visual__chip">NFC</span>
+            </div>
+            <div className="auth-visual__card-bottom">
+              <span>MAKE EVERY CONNECTION COUNT.</span>
+              <span className="auth-visual__card-mark">↗</span>
+            </div>
+          </div>
+
+          <span className="auth-visual__dot auth-visual__dot--one" />
+          <span className="auth-visual__dot auth-visual__dot--two" />
+        </div>
+      </div>
+
+      <div className="auth-aside__footer">
+        <span>DESIGNED FOR REAL CONNECTIONS</span>
+        <span>© BLINQ</span>
+      </div>
+    </aside>
+  );
+}
+
+function PasswordField({
+  id,
+  value,
+  onChange,
+  visible,
+  onToggle,
+  disabled,
+}) {
+  return (
+    <div className="auth-password-control">
+      <input
+        id={id}
+        type={visible ? "text" : "password"}
+        autoComplete="new-password"
+        value={value}
+        onChange={onChange}
+        minLength={8}
+        required
+        disabled={disabled}
+      />
+
+      <button
+        className="auth-password-toggle"
+        type="button"
+        onClick={onToggle}
+        aria-label={visible ? "Hide password" : "Show password"}
+        aria-pressed={visible}
+        disabled={disabled}
+      >
+        {visible ? (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A10.9 10.9 0 0112 5c5.2 0 8.8 4.6 9.8 6.2a1.5 1.5 0 010 1.6 16 16 0 01-3.1 3.4M6.2 6.2A16.5 16.5 0 002.2 11.2a1.5 1.5 0 000 1.6C3.2 14.4 6.8 19 12 19c1 0 2-.2 2.9-.5" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2.2 12s3.6-7 9.8-7 9.8 7 9.8 7-3.6 7-9.8 7-9.8-7-9.8-7z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        )}
+      </button>
+    </div>
+  );
+}
+
 export default function SignUp() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
   const navigate = useNavigate();
+  const location = useLocation();
+  const purchaseToken = new URLSearchParams(location.search).get("purchaseToken") || "";
+  const purchaseSource = new URLSearchParams(location.search).get("source") || "";
+  const paymentPath = purchaseToken ? `/payment?purchaseToken=${encodeURIComponent(purchaseToken)}${purchaseSource === "cart" ? "&source=cart" : ""}` : "/dashboard";
   const { session, setSession } = useAuth();
 
   useEffect(() => {
-    if (session) navigate("/dashboard", { replace: true });
-  }, [session, navigate]);
+    if (!session) return;
+    if (!purchaseToken) {
+      navigate("/dashboard", { replace: true });
+      return;
+    }
+    let cancelled = false;
+    apiRequest("/catalog/purchase-intents/claim", {
+      method: "POST",
+      token: session.accessToken,
+      body: { token: purchaseToken },
+    }).then(() => {
+      if (!cancelled) navigate(paymentPath, { replace: true });
+    }).catch((claimError) => {
+      if (!cancelled) navigate("/dashboard", { replace: true, state: { purchaseError: claimError.message } });
+    });
+    return () => { cancelled = true; };
+  }, [session, purchaseToken, paymentPath, navigate]);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setError("");
-
     const normalizedName = name.trim();
     const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedName || !normalizedEmail) {
-      setError("Enter your name and email address.");
+    const normalizedPhone = phone.trim();
+    const digitsOnlyPhone = normalizedPhone.replace(/[\s().-]/g, "");
+
+    if (!normalizedName || !normalizedEmail || !normalizedPhone) {
+      notifyError("Enter your name, email address and phone number.");
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      notifyError("Enter a valid email address.");
+      return;
+    }
+    if (!/^\+?\d{7,15}$/.test(digitsOnlyPhone)) {
+      notifyError("Enter a valid phone number with 7 to 15 digits.");
+      return;
+    }
+
     if (password.length < 8) {
-      setError("Your password must be at least 8 characters.");
+      notifyError("Your password must be at least 8 characters.");
       return;
     }
+
     if (password !== confirmPassword) {
-      setError("Your passwords do not match.");
+      notifyError("Your passwords do not match.");
       return;
     }
 
     setIsSubmitting(true);
+
     try {
       await apiRequest("/users/signup", {
         method: "POST",
-        body: { name: normalizedName, email: normalizedEmail, password },
+        body: {
+          name: normalizedName,
+          email: normalizedEmail,
+          phone: normalizedPhone,
+          password,
+          ...(purchaseToken ? { purchaseToken } : {}),
+        },
       });
+      notifySuccess("Your account was created successfully.");
 
       try {
         const result = await apiRequest("/auth/signin", {
           method: "POST",
-          body: { email: normalizedEmail, password },
+          body: {
+            identifier: normalizedEmail,
+            password,
+          },
         });
 
         if (!result?.data?.accessToken || !result?.data?.user) {
@@ -57,19 +203,21 @@ export default function SignUp() {
         }
 
         setSession(result.data);
-        navigate("/dashboard", { replace: true });
+        navigate(paymentPath, { replace: true });
       } catch {
         navigate("/signin", {
           replace: true,
           state: {
             notice: "Your account was created. Sign in to continue.",
             email: normalizedEmail,
-            from: { pathname: "/dashboard" },
+            from: { pathname: paymentPath },
           },
         });
       }
     } catch (requestError) {
-      setError(requestError.message || "Account creation failed. Please try again.");
+      notifyError(
+        requestError.message || "Account creation failed. Please try again."
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -77,46 +225,119 @@ export default function SignUp() {
 
   return (
     <main className="auth-page">
-      <section className="auth-card" aria-labelledby="signup-title">
-        <p className="auth-card__eyebrow">Create your account</p>
-        <h1>Get started</h1>
-        <p className="auth-card__intro">Create one account to keep your cards, orders, and eligible product features together.</p>
-        {error && <p className="auth-message auth-message--error" role="alert">{error}</p>}
+      <div className="auth-layout">
+        <AuthBrandPanel />
 
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <div className="auth-field">
-            <label htmlFor="signup-name">Full name</label>
-            <input id="signup-name" type="text" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required maxLength={100} disabled={isSubmitting} />
-          </div>
-          <div className="auth-field">
-            <label htmlFor="signup-email">Email address</label>
-            <input id="signup-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required disabled={isSubmitting} />
-          </div>
-          <div className="auth-field">
-            <label htmlFor="signup-password">Password <span>(at least 8 characters)</span></label>
-            <div className="auth-password-control">
-              <input id="signup-password" type={showPassword ? "text" : "password"} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={8} required disabled={isSubmitting} />
-              <button className="auth-password-toggle" type="button" onClick={() => setShowPassword((current) => !current)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} disabled={isSubmitting}>
-                {showPassword ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A10.9 10.9 0 0112 5c5.2 0 8.8 4.6 9.8 6.2a1.5 1.5 0 010 1.6 16 16 0 01-3.1 3.4M6.2 6.2A16.5 16.5 0 012.2 11.2a1.5 1.5 0 000 1.6C3.2 14.4 6.8 19 12 19c1 0 2-.2 2.9-.5" /></svg> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.6-7 9.8-7 9.8 7 9.8 7-3.6 7-9.8 7-9.8-7-9.8-7z" /><circle cx="12" cy="12" r="3" /></svg>}
+        <section className="auth-main" aria-labelledby="signup-title">
+          <div className="auth-card">
+            <div className="auth-card__heading">
+              <span className="auth-card__eyebrow">START WITH BLINQ</span>
+              <h1 id="signup-title">Create your account<span>.</span></h1>
+              <p className="auth-card__intro">
+                One account for your cards, orders and eligible product
+                features. Let's get you started.
+              </p>
+            </div>
+
+            <form className="auth-form" noValidate onSubmit={handleSubmit}>
+              <div className="auth-field">
+                <label htmlFor="signup-name">Full name</label>
+                <input
+                  id="signup-name"
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Enter your full name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  required
+                  maxLength={100}
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div className="auth-field">
+                <label htmlFor="signup-email">Email address</label>
+                <input
+                  id="signup-email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  required
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div className="auth-field">
+                <label htmlFor="signup-phone">Phone number</label>
+                <input
+                  id="signup-phone"
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  placeholder="Enter your phone number"
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value)}
+                  required
+                  maxLength={30}
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div className="auth-field">
+                <label htmlFor="signup-password">
+                  Password <span>At least 8 characters</span>
+                </label>
+                <PasswordField
+                  id="signup-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  visible={showPassword}
+                  onToggle={() => setShowPassword((current) => !current)}
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div className="auth-field">
+                <label htmlFor="signup-confirm-password">
+                  Confirm password
+                </label>
+                <PasswordField
+                  id="signup-confirm-password"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  visible={showConfirmPassword}
+                  onToggle={() =>
+                    setShowConfirmPassword((current) => !current)
+                  }
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <button
+                className="auth-submit"
+                type="submit"
+                disabled={isSubmitting}
+              >
+                <span>
+                  {isSubmitting ? "Creating account..." : "Create account"}
+                </span>
+                {!isSubmitting && <span aria-hidden="true">↗</span>}
               </button>
+            </form>
+
+            <p className="auth-card__switch">
+              Already have an account? <Link to={purchaseToken ? `/signin?purchaseToken=${encodeURIComponent(purchaseToken)}${purchaseSource === "cart" ? "&source=cart" : ""}` : "/signin"}>Sign in</Link>
+            </p>
+
+            <div className="auth-card__bottom">
+              <span>SECURE ACCOUNT ACCESS</span>
+              <span>BLINQ.</span>
             </div>
           </div>
-          <div className="auth-field">
-            <label htmlFor="signup-confirm-password">Confirm password</label>
-            <div className="auth-password-control">
-              <input id="signup-confirm-password" type={showConfirmPassword ? "text" : "password"} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={8} required disabled={isSubmitting} />
-              <button className="auth-password-toggle" type="button" onClick={() => setShowConfirmPassword((current) => !current)} aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"} aria-pressed={showConfirmPassword} disabled={isSubmitting}>
-                {showConfirmPassword ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A10.9 10.9 0 0112 5c5.2 0 8.8 4.6 9.8 6.2a1.5 1.5 0 010 1.6 16 16 0 01-3.1 3.4M6.2 6.2A16.5 16.5 0 012.2 11.2a1.5 1.5 0 000 1.6C3.2 14.4 6.8 19 12 19c1 0 2-.2 2.9-.5" /></svg> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.6-7 9.8-7 9.8 7 9.8 7-3.6 7-9.8 7-9.8-7-9.8-7z" /><circle cx="12" cy="12" r="3" /></svg>}
-              </button>
-            </div>
-          </div>
-          <button className="auth-submit" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Creating account..." : "Create account"}
-          </button>
-        </form>
-
-        <p className="auth-card__switch">Already have an account? <Link to="/signin">Sign in</Link></p>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }

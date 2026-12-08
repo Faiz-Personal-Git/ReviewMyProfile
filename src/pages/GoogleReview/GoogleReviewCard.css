@@ -1,0 +1,177 @@
+/* =========================================
+   BLINQ — GOOGLE REVIEW CARD
+   Shared Vehicle Product Page Design System
+========================================= */
+
+.google-review-card-page {
+    --vp-paper: var(--bg-primary);
+    --vp-soft: var(--bg-secondary);
+    --vp-card: var(--bg-card);
+    --vp-ink: var(--color-ink);
+    --vp-muted: var(--color-muted);
+    --vp-sage: var(--color-sage);
+    --vp-accent: var(--color-accent);
+    --vp-dark: var(--color-dark);
+    --vp-line: var(--border-color);
+
+    width: 100%;
+    color: var(--vp-ink);
+    background: var(--vp-paper);
+    font-family: var(--font-primary);
+    overflow: hidden;
+}
+
+.google-review-card-page *,
+.google-review-card-page *::before,
+.google-review-card-page *::after {
+    box-sizing: border-box;
+}
+
+.google-review-card-page button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.google-review-card-page img {
+    display: block;
+    max-width: 100%;
+}
+
+/* =========================================
+   PRODUCT OVERVIEW
+   Same pd-product / pd-gallery / pd-buy
+========================================= */
+
+.google-review-card-page .vp-overview {
+    scroll-margin-top: 100px;
+}
+
+.google-review-card-page .pd-gallery__main img {
+    object-fit: contain;
+}
+
+.google-review-card-page .pd-gallery__thumbs img {
+    object-fit: contain;
+}
+
+/* =========================================
+   PRODUCT DETAILS
+   Same vp-details accordion
+========================================= */
+
+.google-review-card-page .vp-details {
+    padding-top: 0;
+    padding-bottom: 70px;
+}
+
+.google-review-card-page .vp-details-content ul,
+.google-review-card-page .vp-details-content ol {
+    padding-left: 19px;
+    margin-top: 15px;
+}
+
+.google-review-card-page .vp-details-content li {
+    margin-bottom: 9px;
+    line-height: 1.8;
+}
+
+/* =========================================
+   STORY
+========================================= */
+
+.google-review-card-page .vp-story {
+    padding-top: 80px;
+    padding-bottom: 80px;
+}
+
+.google-review-card-page .vp-story-card-image img {
+    object-fit: cover;
+}
+
+/* =========================================
+   BRAND STRIP
+========================================= */
+
+.google-review-card-page .vp-brands {
+    overflow: hidden;
+}
+
+/* =========================================
+   SETUP
+========================================= */
+
+.google-review-card-page .vp-setup-card img {
+    object-fit: contain;
+}
+
+/* =========================================
+   FEATURES
+========================================= */
+
+.google-review-card-page .vp-feature-image img {
+    object-fit: contain;
+}
+
+/* =========================================
+   RELATED PRODUCTS
+========================================= */
+
+.google-review-card-page .vp-related-card__image img {
+    object-fit: contain;
+}
+
+/* =========================================
+   FINAL CTA
+========================================= */
+
+.google-review-card-page .vp-profile-cta__visual img {
+    object-fit: contain;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1024px) {
+    .google-review-card-page .vp-details {
+        padding-bottom: 55px;
+    }
+
+    .google-review-card-page .vp-story {
+        padding-top: 65px;
+        padding-bottom: 65px;
+    }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 700px) {
+    .google-review-card-page .vp-details {
+        padding-bottom: 42px;
+    }
+
+    .google-review-card-page .vp-story {
+        padding-top: 48px;
+        padding-bottom: 48px;
+    }
+
+    .google-review-card-page .pd-gallery__main > img {
+        object-fit: contain;
+    }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .google-review-card-page *,
+    .google-review-card-page *::before,
+    .google-review-card-page *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+        animation: none !important;
+    }
+}

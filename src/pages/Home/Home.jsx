@@ -1,198 +1,991 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useNotificationMessage } from '../../common/notifications.js';
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Nfc,
+  UserRound,
+  Globe,
+  CarFront,
+  PawPrint,
+  Luggage,
+  Users,
+  Store,
+  Package,
+  Truck,
+  BookOpen
+} from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { useCatalogProducts } from "../../common/useCatalogProducts.js";
+import { apiRequest } from "../../api/client.js";
+import Loader from "../../components/common/Loader.jsx";
 import { useAuth } from "../../auth/AuthContext.jsx";
+import SEO from "../../components/common/SEO.jsx";
 import "./Home.css";
 
-const categories = [
-  { id: "google-review", name: "Google Review Cards", shortName: "Google Reviews", icon: "✦", tone: "green", status: "Available now", description: "Make it easy for customers to leave feedback and find your Google Review page." },
-  { id: "business", name: "Business Cards", shortName: "Business", icon: "▣", tone: "blue", status: "Coming soon", description: "Share your business details, services, and contact links with one tap or scan." },
-  { id: "personal", name: "Personal Cards", shortName: "Personal", icon: "◉", tone: "peach", status: "Coming soon", description: "Bring your profile, experience, and important links together in one place." },
-  { id: "creator", name: "Creator Cards", shortName: "Creators", icon: "✳", tone: "violet", status: "Coming soon", description: "A profile for your content, channels, and audience, with creator insights." },
-  { id: "social", name: "Social Media Cards", shortName: "Social Media", icon: "◎", tone: "pink", status: "Available now", description: "Put the social profiles you choose on one easy-to-share page." },
-  { id: "safety", name: "Safety Tags", shortName: "Safety Tags", icon: "⌁", tone: "yellow", status: "Coming soon", description: "Purpose-built QR tags for vehicles, children, pets, and luggage." },
+const identities = [
+  {
+    title: "Business identity",
+    description: "NFC visiting cards, lead capture, and Google reviews for professionals and teams.",
+    image: "/src/assets/images/Blinq Scan to Review Desk Display.png",
+    icon: Store,
+    link: "/business-profile"
+  },
+  {
+    title: "Professionals",
+    description: "Tap or scan to share your professional profile in seconds, always up to date.",
+    image: "/src/assets/images/Professional Blinq NFC Card Close-Up.png",
+    icon: UserRound,
+    link: "/professional-profile"
+  },
+  {
+    title: "Creator identity",
+    description: "A link-in-bio that taps to share, with every link and social in one place.",
+    image: "/src/assets/images/digital-business-card-for-freelancer.webp",
+    icon: Globe,
+    link: "/creator-profile"
+  },
+  {
+    title: "Vehicle profile",
+    description: "A windshield QR so people can reach you about your parked car.",
+    image: "/src/assets/images/Vehicle/carSticker.png",
+    icon: CarFront,
+    link: "/vehicle-profile"
+  },
+  {
+    title: "Pet ID profile",
+    description: "A scannable tag that helps a lost pet get home fast.",
+    image: "/src/assets/images/petDog.png",
+    icon: PawPrint,
+    link: "/pet-profile"
+  },
+  {
+    title: "Travel profile",
+    description: "Smart luggage tags so your bags find their way back to you.",
+    image: "/src/assets/images/blinq_luggage_logo_replaced.png",
+    icon: Luggage,
+    link: "/travel-profile"
+  },
+  {
+    title: "Family safety profile",
+    description: "Emergency-ready QR tags for kids and loved ones.",
+    image: "/src/assets/images/blinq_qr_keychain_logo_replaced.png",
+    icon: Users,
+    link: "/family-safety"
+  }
 ];
 
-const reviewProducts = [
-  { id: "review-card", name: "Google Review Card", subtitle: "A simple tap or scan to your review experience.", kind: "card", badge: "CUSTOMIZABLE" },
-  { id: "review-stand", name: "Google Review Standee", subtitle: "A countertop stand for your shop, cafe, or clinic.", kind: "stand", badge: "FOR YOUR COUNTER" },
-  { id: "review-set", name: "Review Card + Standee", subtitle: "A card and countertop stand for more ways to connect.", kind: "set", badge: "CARD + STANDEE" },
+const useCases = [
+  {
+    number: "01",
+    title: "Retail & cafés",
+    text: "At checkout, pickup or the point of service."
+  },
+  {
+    number: "02",
+    title: "Clinics & studios",
+    text: "At reception or after an appointment."
+  },
+  {
+    number: "03",
+    title: "Service businesses",
+    text: "After a successful visit or completed job."
+  }
 ];
 
-const safetyTypes = ["Vehicle", "Child & Family", "Pet", "Luggage"];
+const blogPosts = [
+  {
+    category: "BUSINESS GROWTH",
+    title: "How NFC Business Cards Are Changing Professional Networking",
+    excerpt: "A smarter way to share your contact details and make every introduction count.",
+    date: "5 min read",
+    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=85",
+    link: "/blog/nfc-business-cards"
+  },
+  {
+    category: "GOOGLE REVIEWS",
+    title: "Why Customer Reviews Matter for Local Businesses",
+    excerpt: "Build trust, improve your online presence and make it easier for customers to share feedback.",
+    date: "4 min read",
+    image: "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=85",
+    link: "/blog/customer-reviews"
+  },
+  {
+    category: "DIGITAL IDENTITY",
+    title: "Your Digital Profile Is More Than Just a Visiting Card",
+    excerpt: "Bring your professional details, social links and online presence together in one place.",
+    date: "6 min read",
+    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=85",
+    link: "/blog/digital-profile"
+  }
+];
 
-function Arrow({ diagonal = false }) {
-  return <span aria-hidden="true" className="store-arrow">{diagonal ? "↗" : "→"}</span>;
+const comparisonFeatures = [
+  {
+    name: "Updated live, no reprinting",
+    values: ["yes", "no", "yes", "yes"]
+  },
+  {
+    name: "NFC tap + QR + link sharing",
+    values: ["yes", "no", "no", "partial"]
+  },
+  {
+    name: "Multiple profile types",
+    values: ["yes", "no", "no", "partial"]
+  },
+  {
+    name: "Multi-language profile",
+    values: ["yes", "no", "partial", "no"]
+  },
+  {
+    name: "Lead capture",
+    values: ["yes", "no", "no", "no"]
+  },
+  {
+    name: "Team / multi-user dashboard",
+    values: ["yes", "no", "partial", "partial"]
+  },
+  {
+    name: "Real-time analytics",
+    values: ["yes", "no", "yes", "yes"]
+  },
+  {
+    name: "One-time payment, no subscription",
+    values: ["partial", "no", "yes", "yes"]
+  }
+];
+
+function ComparisonValue({ value }) {
+  if (value === "yes") {
+    return <span className="rp-compare-check">✓</span>;
+  }
+
+  if (value === "partial") {
+    return <span className="rp-compare-partial">Partially</span>;
+  }
+
+  return <span className="rp-compare-cross">×</span>;
 }
 
-function ProductArtwork({ kind }) {
+function WhyBlinq() {
   return (
-    <div className={`product-art product-art--${kind}`} aria-hidden="true">
-      <div className="product-art__halo" />
-      {kind === "stand" || kind === "set" ? (
-        <div className="review-stand">
-          <div className="review-stand__face">
-            <span className="review-stand__brand">R<span>.</span></span>
-            <span className="review-stand__label">SCAN OR TAP</span>
-            <div className="fake-qr"><i /><i /><i /><i /></div>
-            <span className="review-stand__stars">★★★★★</span>
-          </div>
-          <div className="review-stand__base">TAP TO CONNECT</div>
+    <section className="rp-why">
+      <div className="rp-why__container">
+        <div className="rp-why__heading">
+          <span className="rp-eyebrow">THE BLINQ DIFFERENCE</span>
+          <h2>Why Blinq</h2>
+          <p>
+            More than a paper card or a link page: Blinq is an NFC
+            digital identity platform for India's small businesses,
+            professionals and families.
+          </p>
         </div>
-      ) : null}
-      {kind === "card" || kind === "set" ? (
-        <div className="review-card-mock">
-          <div className="review-card-mock__top"><span className="review-card-mock__brand">R.</span><span className="nfc-mark">)))</span></div>
-          <span className="review-card-mock__title">Your Google<br />Review page</span>
-          <span className="review-card-mock__stars">★★★★★</span>
-          <div className="fake-qr fake-qr--small"><i /><i /><i /><i /></div>
-          <span className="review-card-mock__bottom">TAP OR SCAN</span>
+
+        <div className="rp-compare-wrap">
+          <table className="rp-compare">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th className="rp-compare-featured">
+                  <span className="rp-compare-brand">◉ Blinq</span>
+                  <small>All-in-One</small>
+                </th>
+                <th>
+                  Paper Card
+                  <small>Printed</small>
+                </th>
+                <th>
+                  Link-in-Bio
+                  <small>Linktree</small>
+                </th>
+                <th>
+                  Other NFC Apps
+                  <small>Bling, Popl, etc.</small>
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {comparisonFeatures.map((feature) => (
+                <tr key={feature.name}>
+                  <td>{feature.name}</td>
+
+                  {feature.values.map((value, index) => (
+                    <td
+                      key={`${feature.name}-${index}`}
+                      className={index === 0 ? "rp-compare-featured" : ""}
+                    >
+                      <ComparisonValue value={value} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      ) : null}
-      {kind === "card" && <span className="art-caption">A better way to collect feedback</span>}
-    </div>
-  );
-}
-
-function CategoryCard({ category, selected, onSelect }) {
-  return (
-    <button
-      type="button"
-      className={`category-card ${selected ? "category-card--selected" : ""}`}
-      onClick={() => onSelect(category.id)}
-      aria-pressed={selected}
-    >
-      <span className={`category-card__icon category-card__icon--${category.tone}`} aria-hidden="true">{category.icon}</span>
-      <span className="category-card__content">
-        <span className="category-card__name">{category.name}</span>
-        <span className="category-card__description">{category.description}</span>
-      </span>
-      <span className={`category-card__status ${category.status === "Available now" ? "is-live" : ""}`}>{category.status}</span>
-      <span className="category-card__arrow" aria-hidden="true">↗</span>
-    </button>
-  );
-}
-
-function ProductCard({ product }) {
-  return (
-    <article className="shop-product">
-      <div className="shop-product__media">
-        <span className="shop-product__badge">{product.badge}</span>
-        <ProductArtwork kind={product.kind} />
       </div>
-      <div className="shop-product__body">
-        <div className="shop-product__eyebrow">GOOGLE REVIEW COLLECTION</div>
-        <h3>{product.name}</h3>
-        <p>{product.subtitle}</p>
-        <div className="shop-product__bottom">
-          <span className="shop-product__price">Pricing to be announced</span>
-          <Link to="#contact" className="shop-product__link">Explore <Arrow /></Link>
+    </section>
+  );
+}
+
+function BlinqCTA() {
+  return (
+    <section className="rp-identity-cta">
+      <div className="rp-identity-cta__inner">
+        <div className="rp-identity-cta__content">
+          <span className="rp-eyebrow">YOUR IDENTITY, REIMAGINED</span>
+
+          <h2>Your whole identity, one tap away</h2>
+
+          <p>
+            Create your Blinq profile and start sharing in minutes.
+            One smart card. A complete digital identity.
+          </p>
+
+          <div className="rp-identity-cta__actions">
+            <Link
+              to="/products"
+              className="rp-cta-button rp-cta-button--light"
+            >
+              Explore products <ArrowRight size={16} />
+            </Link>
+
+            <Link
+              to="/products"
+              className="rp-cta-button rp-cta-button--outline"
+            >
+              Get an NFC card
+            </Link>
+          </div>
+
+          <div className="rp-identity-cta__note">
+            Built for India <span>·</span> GST invoicing <span>·</span>
+            Multi-language support
+          </div>
         </div>
+
+        <div className="rp-identity-cta__visual">
+          <img
+            src="/src/assets/images/digital-business-card-for-freelancer.webp"
+            alt="Blinq digital identity profile"
+            loading="lazy"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const faqs = [
+  {
+    question: "What is Blinq?",
+    answer:
+      "Blinq is a digital identity platform that combines NFC cards, QR sharing and digital profiles. It helps businesses and professionals share their information with a simple tap or scan."
+  },
+  {
+    question: "Is Blinq a digital business card app?",
+    answer:
+      "Yes. Blinq lets you share your digital business profile using an NFC card, QR code or shareable link."
+  },
+  {
+    question: "How much does Blinq cost?",
+    answer:
+      "Pricing depends on the product and design you choose. Visit our products page to explore available cards, stands and other products."
+  },
+  {
+    question: "Do I need an app to share or receive a Blinq profile?",
+    answer:
+      "No. The recipient can open your profile through their phone browser using NFC or a QR code. No app installation is required."
+  },
+  {
+    question: "What profile types can a single Blinq account hold?",
+    answer:
+      "Blinq is designed to support different identity types, including business, professional, creator and personal profiles. Availability depends on the product and plan."
+  },
+  {
+    question: "Does Blinq work in multiple languages?",
+    answer:
+      "Blinq is designed with multi-language profile support so you can make your information accessible to a wider audience."
+  },
+  {
+    question: "How does an NFC card work with Blinq?",
+    answer:
+      "Simply bring an NFC-enabled smartphone close to your card. The phone opens your digital profile in its browser. You can also share the same profile using its QR code."
+  },
+  {
+    question: "Can I update my profile after I've shared it?",
+    answer:
+      "Yes. You can update your profile information from your account. Your existing NFC card and QR code continue to open the same profile link."
+  }
+];
+
+function FAQSection() {
+  return (
+    <section className="rp-faq" id="faqs">
+      <div className="rp-faq__container">
+        <div className="rp-faq__heading">
+          <span className="rp-eyebrow">NEED TO KNOW MORE?</span>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+
+        <div className="rp-faq__list">
+          {faqs.map((faq) => (
+            <details className="rp-faq__item" key={faq.question}>
+              <summary>
+                <span>{faq.question}</span>
+                <span className="rp-faq__arrow">⌄</span>
+              </summary>
+
+              <div className="rp-faq__answer">
+                {faq.answer}
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const formatPrice = (value) =>
+  `₹${Number(value || 0).toLocaleString("en-IN")}`;
+
+/* PRODUCT CARD */
+function ProductCard({ product }) {
+  const activeImage = product.images?.[0] || product.image;
+
+  const discount = product.originalPrice
+    ? Math.round(
+      ((product.originalPrice - product.price) / product.originalPrice) * 100
+    )
+    : 0;
+
+  const productUrl = `/products/${product.slug}`;
+
+  return (
+    <article className="catalog-product">
+      <Link
+        to={productUrl}
+        className="catalog-product__image"
+        aria-label={`View ${product.name}`}
+      >
+        <img
+          src={activeImage}
+          alt={`${product.name} by Blinq`}
+          loading="lazy"
+          decoding="async"
+        />
+
+        <span className="catalog-product__discount">
+          SAVE {discount}%
+        </span>
+      </Link>
+
+      <div className="catalog-product__info">
+        <h3>
+          <Link to={productUrl}>
+            {product.name}
+          </Link>
+        </h3>
+
+        <div className="catalog-product__price">
+          <strong>{formatPrice(product.price)}</strong>
+          <del>{formatPrice(product.originalPrice)}</del>
+        </div>
+
+        <div className="catalog-product__saving">
+          Save {formatPrice(product.saving)}
+        </div>
+
       </div>
     </article>
   );
 }
 
-function ComingSoon({ category, hasSession }) {
-  const isSocialMedia = category.id === "social";
-  const paymentPath = "/payment?product=social-media-card";
+/* PRODUCT CATALOGUE */
+function ProductCatalogue() {
+  const { products, loading } = useCatalogProducts();
   return (
-    <div className="collection-preview">
-      <div className={`collection-preview__icon category-card__icon--${category.tone}`} aria-hidden="true">{category.icon}</div>
-      <div>
-        <span className="eyebrow">A NEW WAY TO CONNECT</span>
-        <h3>{isSocialMedia ? "Your social profile, one tap away." : `${category.name} are on the way.`}</h3>
-        <p>{category.description}{isSocialMedia ? " Add your links, choose a card design, and share one profile page." : " We are shaping this collection around the details and tools that matter for this card type."}</p>
-        {category.id === "safety" && (
-          <div className="safety-chips">{safetyTypes.map((type) => <span key={type}>{type}</span>)}</div>
-        )}
-        {isSocialMedia ? <Link className="text-link" to={hasSession ? paymentPath : "/signup"} state={hasSession ? undefined : { from: { pathname: paymentPath } }}>Choose Social Media Card · ₹149/month <Arrow diagonal /></Link> : <Link className="text-link" to="#contact">Ask us about this collection <Arrow diagonal /></Link>}
+    <section className="rp-catalogue" id="products">
+      <div className="rp-catalogue__container">
+        <div className="rp-catalogue__header">
+          <div>
+            <span className="rp-eyebrow">
+              THE BLINQ STORE
+            </span>
+
+            <h2>Pick Your NFC & QR Products</h2>
+
+            <p>
+              Business cards, review cards and smart safety tags.
+              Every product connects the physical and digital world.
+            </p>
+          </div>
+
+          <span className="rp-catalogue__count">
+            {products.length} PRODUCTS
+          </span>
+        </div>
+
+        {loading ? <Loader variant="compact" label="Loading products" /> : <div className="rp-catalogue__grid">
+          {products.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+            />
+          ))}
+        </div>}
       </div>
-      <div className="collection-preview__note"><span>{isSocialMedia ? "₹149 / MONTH" : "COMING SOON"}</span><small>{isSocialMedia ? "Subscription includes your digital profile, dashboard, insights, QR, and NFC." : "Product options and pricing will be announced as this collection is prepared."}</small></div>
-    </div>
+    </section>
   );
 }
 
-export default function Home() {
-  const [selectedCategory, setSelectedCategory] = useState("google-review");
+function PlansSection() {
+  const navigate = useNavigate();
   const { session } = useAuth();
-  const activeCategory = categories.find((category) => category.id === selectedCategory) ?? categories[0];
+  const [plans, setPlans] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useNotificationMessage('error');
+  const [purchaseError, setPurchaseError] = useNotificationMessage('error');
+  const [plansLoadFailed, setPlansLoadFailed] = useState(false);
+  const [startingPlan, setStartingPlan] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    apiRequest("/catalog")
+      .then(({ data = [] }) => {
+        const availablePlans = data.flatMap((product) => (product.plans || [])
+          .filter((plan) => product.isActive && plan.isActive && plan.billingType === "recurring" && plan.billingInterval === "monthly" && plan.recurringPrice === 99)
+          .map((plan) => ({ ...product, plan })));
+        if (!cancelled) setPlans(availablePlans);
+      })
+      .catch((requestError) => {
+        if (!cancelled) { setPlansLoadFailed(true); setError(requestError.message || "Plans are temporarily unavailable."); }
+      })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  async function beginPurchase(plan) {
+    setPurchaseError("");
+    setStartingPlan(plan._id);
+    try {
+      const created = await apiRequest("/catalog/purchase-intents", { method: "POST", body: { planId: plan._id } });
+      const token = created.data.token;
+      if (session?.accessToken) {
+        await apiRequest("/catalog/purchase-intents/claim", { method: "POST", token: session.accessToken, body: { token } });
+        navigate(`/payment?purchaseToken=${encodeURIComponent(token)}`);
+      } else {
+        navigate(`/signup?purchaseToken=${encodeURIComponent(token)}`);
+      }
+    } catch (requestError) {
+      setPurchaseError(requestError.message || "Could not start this purchase. Please try again.");
+    } finally {
+      setStartingPlan("");
+    }
+  }
 
   return (
-    <main className="storefront">
-      <section className="store-hero">
-        <div className="store-hero__grain" aria-hidden="true" />
-        <div className="store-hero__inner">
-          <div className="store-hero__copy">
-            <div className="store-eyebrow"><span /> QR + NFC PRODUCTS FOR EVERYDAY CONNECTION</div>
-            <h1>One tap can make<br /><em>more possible.</em></h1>
-            <p>Explore thoughtfully designed cards and tags that help people discover your business, profile, or the right way to reach you.</p>
-            <div className="store-hero__actions">
-              <Link className="button button--dark" to="#categories">Shop all cards <Arrow /></Link>
-              <Link className="button button--quiet" to="#how-it-works">How it works <Arrow diagonal /></Link>
-            </div>
-            <div className="store-hero__proof"><span>01</span> Tap or scan <i /> <span>02</span> Open a useful profile <i /> <span>03</span> Connect</div>
+    <section className="rp-plans" id="plans">
+      <div className="rp-plans__container">
+        <div className="rp-plans__heading">
+          <div>
+            <span className="rp-eyebrow">BLINQ PLANS & PACKAGES</span>
+            <h2>Choose the tools that fit</h2>
+            <p>Every package has its own workspace for the profile, card and insights it supports.</p>
           </div>
-          <div className="store-hero__visual" aria-label="Illustration of a digital review card and profile">
-            <div className="hero-orbit hero-orbit--one" /><div className="hero-orbit hero-orbit--two" />
-            <div className="hero-note hero-note--top">PHYSICAL CARD <b>+</b> DIGITAL PROFILE</div>
-            <div className="hero-review-card">
-              <div className="hero-review-card__top"><span>R.</span><span className="nfc-mark">)))</span></div>
-              <div className="hero-review-card__title">Make every<br />review count.</div>
-              <div className="hero-review-card__stars">★★★★★</div>
-              <div className="fake-qr"><i /><i /><i /><i /></div>
-              <div className="hero-review-card__foot">TAP OR SCAN</div>
-            </div>
-            <div className="hero-profile">
-              <div className="hero-profile__top"><span className="hero-profile__avatar">R</span><span className="hero-profile__dot" /></div>
-              <b>Your profile</b><small>All the right details<br />in one place.</small>
-              <div className="hero-profile__line" /><div className="hero-profile__line" /><div className="hero-profile__button">Connect</div>
-            </div>
-            <div className="hero-note hero-note--bottom"><span className="hero-note__spark">✳</span><div><b>Ready when you are.</b><small>No app needed to scan.</small></div></div>
-          </div>
+          <Link to="/products" className="rp-plans__all">Explore physical cards <ArrowUpRight size={15} /></Link>
         </div>
-      </section>
 
-      <div className="store-benefits" aria-label="Store benefits">
-        <div><span>01</span><p>Easy to use<br /><small>Tap or scan with a phone</small></p></div>
-        <div><span>02</span><p>Made for your needs<br /><small>Different cards, different uses</small></p></div>
-        <div><span>03</span><p>One account<br /><small>Keep your purchases together</small></p></div>
+        {loading ? <Loader variant="inline" label="Loading available plans..." />
+          : plansLoadFailed ? <p className="rp-plans__state">Plans could not be loaded. Please try again shortly.</p>
+            : plans.length ? <div className="rp-plans__grid">
+              {plans.map((item) => (
+                <article className="rp-plan-card" key={item.plan._id}>
+                  <p className="rp-plan-card__type">{item.productType?.replaceAll("_", " ") || "BLINQ PACKAGE"}</p>
+                  <h3>{item.plan.planName || item.name}</h3>
+                  <p className="rp-plan-card__description">{item.description}</p>
+                  <p className="rp-plan-card__price">₹{Number(item.plan.billingType === "recurring" ? item.plan.recurringPrice : item.plan.setupPrice).toLocaleString("en-IN")}<span>{item.plan.billingType === "recurring" ? ` / ${item.plan.billingInterval === "yearly" ? "year" : "month"}` : " · one time"}</span></p>
+                  <ul>{(item.plan.features || []).map((feature) => <li key={feature}>{feature}</li>)}</ul>
+                  <button className="rp-plan-card__action" type="button" onClick={() => beginPurchase(item.plan)} disabled={Boolean(startingPlan)}>{startingPlan === item.plan._id ? "Preparing checkout…" : "Get started"} <ArrowRight size={15} /></button>
+                </article>
+              ))}
+            </div> : <p className="rp-plans__state">Plans will appear here as soon as they are available.</p>}
+        {purchaseError && <p className="rp-plans__state" role="alert">{purchaseError}</p>}
       </div>
+    </section>
+  );
+}
 
-      <section className="store-section category-section" id="categories">
-        <div className="section-topline"><span className="eyebrow">FIND YOUR CARD</span><span className="section-count">01 / 06 COLLECTIONS</span></div>
-        <div className="section-heading-row"><div><h2>Shop by category</h2><p>Start with what you want to share. More collections are on the way.</p></div><Link className="text-link" to="#shop">Browse available products <Arrow /></Link></div>
-        <div className="category-grid">
-          {categories.map((category) => (
-            <CategoryCard key={category.id} category={category} selected={selectedCategory === category.id} onSelect={setSelectedCategory} />
+/* IDENTITY CARD */
+function IdentityCard({ identity }) {
+  const Icon = identity.icon;
+
+  return (
+    <article className="rp-identity-card">
+      <Link
+        to={identity.link}
+        className="rp-identity-card__image"
+        aria-label={`Explore ${identity.title}`}
+      >
+        <img
+          src={identity.image}
+          alt={`${identity.title} digital identity solution by Blinq`}
+          loading="lazy"
+          decoding="async"
+        />
+      </Link>
+
+      <div className="rp-identity-card__content">
+        <div className="rp-identity-card__title">
+          <span className="rp-identity-card__icon">
+            <Icon size={16} strokeWidth={1.8} />
+          </span>
+
+          <h3>{identity.title}</h3>
+        </div>
+
+        <p>{identity.description}</p>
+
+        <Link
+          to={identity.link}
+          className="rp-identity-card__link"
+        >
+          Explore <ArrowRight size={14} />
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+/* IDENTITY SECTION */
+function IdentitySection() {
+  return (
+    <section className="rp-identities" id="identities">
+      <div className="rp-identities__container">
+        <div className="rp-identities__heading">
+          <span className="rp-eyebrow rp-eyebrow--green">
+            <span className="rp-eyebrow__dot" />
+            ONE PLATFORM, EVERY IDENTITY
+          </span>
+
+          <h2>Find your Blinq</h2>
+
+          <p>
+            Whoever you are, pick your identity and set it up
+            in the digital profile builder in a few minutes.
+          </p>
+        </div>
+
+        <div className="rp-identity-grid">
+          {identities.map((identity) => (
+            <IdentityCard
+              key={identity.title}
+              identity={identity}
+            />
           ))}
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      <section className="shop-section" id="shop">
-        <div className="store-section shop-section__inner">
-          <div className="section-topline"><span className="eyebrow">THE FIRST COLLECTION</span><span className="section-count">COLLECTION 01</span></div>
-          <div className="section-heading-row shop-heading-row"><div><h2>{activeCategory.name}</h2><p>{activeCategory.id === "google-review" ? "A simple way to invite feedback and help customers reach your Google Review page." : activeCategory.description}</p></div><span className={`availability-pill ${activeCategory.id === "google-review" ? "availability-pill--live" : ""}`}>{activeCategory.status}</span></div>
-          {activeCategory.id === "google-review" ? (
-            <div className="product-grid">{reviewProducts.map((product) => <ProductCard key={product.id} product={product} />)}</div>
-          ) : <ComingSoon category={activeCategory} hasSession={Boolean(session)} />}
-          <div className="purchase-note"><span className="purchase-note__icon">i</span><p>Purchase options will be one-time or subscription based, depending on the product. Final product options, plans, and pricing are still being prepared.</p></div>
+/* EARLY TRACTION */
+function EarlyTraction() {
+  const sectionRef = useRef(null);
+  const [started, setStarted] = useState(false);
+  const [counts, setCounts] = useState([0, 0, 0]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !started) {
+          setStarted(true);
+        }
+      },
+      { threshold: 0.35 }
+    );
+
+    const element = sectionRef.current;
+
+    if (element) {
+      observer.observe(element);
+    }
+
+    return () => observer.disconnect();
+  }, [started]);
+
+  useEffect(() => {
+    if (!started) return;
+
+    const duration = 1800;
+    const startTime = performance.now();
+    let frame;
+
+    const animate = (now) => {
+      const progress = Math.min(
+        (now - startTime) / duration,
+        1
+      );
+
+      const eased = 1 - Math.pow(1 - progress, 3);
+
+      setCounts([
+        Math.round(1000 * eased),
+        Math.round(750 * eased),
+        Math.round(7 * eased)
+      ]);
+
+      if (progress < 1) {
+        frame = requestAnimationFrame(animate);
+      }
+    };
+
+    frame = requestAnimationFrame(animate);
+
+    return () => cancelAnimationFrame(frame);
+  }, [started]);
+
+  const milestones = [
+    {
+      icon: UserRound,
+      value: `${counts[0].toLocaleString("en-IN")}+`,
+      label: "Identities created",
+      note: "As of Nov 2026"
+    },
+    {
+      icon: Package,
+      value: `${counts[1].toLocaleString("en-IN")}+`,
+      label: "Products shipped",
+      note: "As of Nov 2026"
+    },
+    {
+      icon: Truck,
+      value: `${counts[2]}–10`,
+      label: "Days to deliver",
+      note: "Order to doorstep"
+    }
+  ];
+
+  return (
+    <section
+      className={`rp-traction ${started ? "is-active" : ""}`}
+      ref={sectionRef}
+    >
+      <div className="rp-traction__container">
+        <div className="rp-traction__heading">
+          <span className="rp-eyebrow">
+            OUR JOURNEY SO FAR
+          </span>
+
+          <h2>Early Traction</h2>
+
+          <p>Small steps. Meaningful connections.</p>
         </div>
-      </section>
 
-      <section className="how-section" id="how-it-works">
-        <div className="store-section">
-          <div className="how-section__intro"><span className="eyebrow">SIMPLE FROM THE START</span><h2>From your order<br />to a real connection.</h2><p>Choose a card, tell us what it should share, and get it ready for the moments that matter.</p></div>
-          <div className="how-steps">
-            <article><span>01</span><h3>Choose your card</h3><p>Find a product for your business, profile, reviews, or safety needs.</p></article>
-            <article><span>02</span><h3>Set it up your way</h3><p>Use a guided setup to add your details, card information, and shipping address.</p></article>
-            <article><span>03</span><h3>Tap, scan, connect</h3><p>Your card opens a useful digital experience in a phone browser. No visitor app required.</p></article>
+        <div className="rp-traction__timeline">
+          <div className="rp-traction__track" />
+          <div className="rp-traction__progress" />
+
+          {milestones.map((item, index) => {
+            const Icon = item.icon;
+
+            return (
+              <article
+                className={`rp-traction__item rp-traction__item--${index + 1}`}
+                key={item.label}
+              >
+                <div className="rp-traction__icon">
+                  <Icon size={23} strokeWidth={1.8} />
+                </div>
+
+                <strong>{item.value}</strong>
+                <h3>{item.label}</h3>
+                <p>{item.note}</p>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* BLOG SECTION */
+function BlogSection() {
+  return (
+    <section className="rp-blog" id="blogs">
+      <div className="rp-blog__container">
+        <div className="rp-blog__header">
+          <div>
+            <span className="rp-eyebrow">
+              IDEAS, INSIGHTS & UPDATES
+            </span>
+
+            <h2>From the Blog</h2>
+
+            <p>
+              Useful insights to help you build a smarter digital presence.
+            </p>
           </div>
-        </div>
-      </section>
 
-      <section className="store-cta" id="contact">
-        <div className="store-cta__inner"><div><span className="eyebrow">WE'RE BUILDING SOMETHING USEFUL</span><h2>Have a card in mind?</h2><p>Tell us what you need and we will help you find the right direction.</p></div><a className="button button--dark" href="mailto:hello@reviewmyprofile.com">Talk to our team <Arrow diagonal /></a></div>
-      </section>
-    </main>
+          <a href="/blog" className="rp-blog__all">
+            View all articles <ArrowUpRight size={15} />
+          </a>
+        </div>
+
+        <div className="rp-blog__grid">
+          {blogPosts.map((post) => (
+            <article className="rp-blog-card" key={post.title}>
+              <a href={post.link} className="rp-blog-card__image">
+                <img
+                  src={post.image}
+                  alt={post.title}
+                  loading="lazy"
+                  decoding="async"
+                />
+
+                <span>{post.category}</span>
+              </a>
+
+              <div className="rp-blog-card__content">
+                <div className="rp-blog-card__meta">
+                  <BookOpen size={13} />
+                  {post.date}
+                </div>
+
+                <h3>
+                  <a href={post.link}>
+                    {post.title}
+                  </a>
+                </h3>
+
+                <p>{post.excerpt}</p>
+
+                <a href={post.link} className="rp-blog-card__link">
+                  Read article <ArrowUpRight size={15} />
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* HOME PAGE */
+export default function Home() {
+  const homeSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${import.meta.env.VITE_SITE_URL || window.location.origin}/#organization`,
+        name: "Blinq",
+        url: import.meta.env.VITE_SITE_URL || window.location.origin,
+        description:
+          "Smart NFC cards, QR products and digital identity solutions."
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${import.meta.env.VITE_SITE_URL || window.location.origin}/#website`,
+        name: "Blinq",
+        url: import.meta.env.VITE_SITE_URL || window.location.origin,
+        publisher: {
+          "@id": `${import.meta.env.VITE_SITE_URL || window.location.origin}/#organization`
+        }
+      }
+    ]
+  };
+
+  return (
+    <>
+      <SEO
+        title="Smart NFC Business Cards & Google Review Cards"
+        description="Discover premium NFC business cards, Google review cards, QR stands and digital profiles with Blinq. Share your business information with one simple tap or scan."
+        path="/"
+        image="/src/assets/images/Gold Blinq Card on Concrete.png"
+        structuredData={homeSchema}
+      />
+
+      <main className="rp-home">
+        {/* HERO */}
+        <section className="rp-hero">
+          <div className="rp-hero__copy">
+            <div className="rp-eyebrow">
+              <span className="rp-eyebrow__dot" />
+              NFC & QR PRODUCTS FOR BUSINESS
+            </div>
+
+            <h1>
+              Make every
+              <br />
+              <em>connection</em> count.
+            </h1>
+
+            <p>
+              Smart cards and digital profiles that help customers
+              connect, review and discover more about your business.
+            </p>
+
+            <div className="rp-hero__actions">
+
+              <Link to="/products" className="rp-button rp-button--dark">
+                Explore products <ArrowRight size={16} />
+              </Link>
+
+
+              <a className="rp-button rp-button--outline" href="#identities">
+                Explore profiles
+              </a>
+            </div>
+
+            <div className="rp-hero__footnote">
+              <Nfc size={15} />
+              TAP OR SCAN. NO APP REQUIRED.
+            </div>
+          </div>
+
+          <div className="rp-hero__visual">
+            <img
+              src="/src/assets/images/Gold Blinq Card on Concrete.png"
+              alt="Gold metal NFC business card by Blinq"
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+            />
+
+            <div className="rp-hero__image-note">
+              <span>SMART CARDS. SIMPLE CONNECTIONS.</span>
+              <b>Simple by design.</b>
+            </div>
+          </div>
+        </section>
+
+        {/* INTRO STRIP */}
+        <section className="rp-intro-strip">
+          <div>
+            <span className="rp-eyebrow">
+              MADE FOR EVERYDAY BUSINESS
+            </span>
+
+            <p>
+              Physical products.
+              <br />
+              <em>Useful digital experiences.</em>
+            </p>
+          </div>
+
+          <div className="rp-intro-strip__right">
+            <span>01</span>
+            <i />
+            <span>02</span>
+            <i />
+            <span>03</span>
+            <small>TAP · OPEN · CONNECT</small>
+          </div>
+        </section>
+
+        {/* PRODUCT CATALOGUE */}
+        <ProductCatalogue />
+
+        {/* IDENTITY SECTION */}
+        <IdentitySection />
+
+        {/* EARLY TRACTION */}
+        <EarlyTraction />
+
+        {/* REAL WORLD USE */}
+        <section className="rp-use">
+          <div className="rp-use__photo">
+            <img
+              src="/src/assets/images/Blinq Scan to Review Desk Display.png"
+              alt="NFC review standee"
+              loading="lazy"
+            />
+          </div>
+
+          <div className="rp-use__content">
+            <span className="rp-eyebrow">
+              DESIGNED FOR REAL-WORLD USE
+            </span>
+
+            <h2>
+              Fits naturally
+              <br />
+              into your <em>business.</em>
+            </h2>
+
+            <p>
+              Use a review card wherever a good customer experience
+              happens — at the counter, at reception or after a service.
+            </p>
+
+            <div className="rp-use__list">
+              {useCases.map((item) => (
+                <div key={item.number}>
+                  <span>{item.number}</span>
+                  <b>{item.title}</b>
+                  <small>{item.text}</small>
+                </div>
+              ))}
+            </div>
+
+            <a
+              className="rp-text-link"
+              href="mailto:hello@blinq.com"
+            >
+              Find your setup <ArrowUpRight size={15} />
+            </a>
+          </div>
+        </section>
+
+        {/* BLOG */}
+        <BlogSection />
+
+        {/* WHY BLINQ COMPARISON */}
+        <WhyBlinq />
+
+        <PlansSection />
+
+        {/* DIGITAL IDENTITY CTA */}
+        <BlinqCTA />
+
+        {/* FREQUENTLY ASKED QUESTIONS */}
+        <FAQSection />
+
+        {/* CONTACT */}
+        <section className="rp-contact" id="contact">
+          <div className="rp-contact__inner">
+            <div>
+              <span className="rp-eyebrow">
+                HAVE A QUESTION?
+              </span>
+
+              <h2>
+                Let's find the right
+                <br />
+                <em>card for you.</em>
+              </h2>
+            </div>
+
+            <div className="rp-contact__action">
+              <p>
+                Tell us a little about your business and how you want
+                to use your card.
+              </p>
+
+              <a
+                className="rp-button rp-button--light"
+                href="mailto:hello@blinq.com"
+              >
+                Contact our team <ArrowUpRight size={16} />
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </>
   );
 }

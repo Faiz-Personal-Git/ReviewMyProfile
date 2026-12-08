@@ -1,74 +1,227 @@
 
-import { useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { AuthProvider } from "./auth/AuthContext.jsx";
-import { Header, Footer, Home } from "./common";
-import SignIn from "./pages/Auth/SignIn.jsx";
-import SignUp from "./pages/Auth/SignUp.jsx";
-import PaymentPage from "./pages/Payment/PaymentPage.jsx";
-import GoogleReviewDashboard from "./pages/GoogleReview/GoogleReviewDashboard.jsx";
-import PublicFeedbackPage from "./pages/GoogleReview/PublicFeedbackPage.jsx";
-import ThankYouPage from "./pages/GoogleReview/ThankYouPage.jsx";
-import AdminOrders from "./pages/Admin/AdminOrders.jsx";
-import SocialMediaDashboard from "./pages/GoogleReview/SocialMediaDashboard.jsx";
-import SocialPublicProfile from "./pages/GoogleReview/SocialPublicProfile.jsx";
-import DashboardEntry from "./pages/Auth/DashboardEntry.jsx";
-import SafetyTagDashboard from "./pages/GoogleReview/SafetyTagDashboard.jsx";
-import SafetyPublicPage from "./pages/GoogleReview/SafetyPublicPage.jsx";
-import AccountProfile from "./pages/Auth/AccountProfile.jsx";
-import DigitalProfileDashboard from "./pages/DigitalProfiles/DigitalProfileDashboard.jsx";
-import PublicDigitalProfile from "./pages/DigitalProfiles/PublicDigitalProfile.jsx";
+import { useEffect,Suspense } from "react";
+import {
+  Routes,
+  Route,
+  useLocation,
+  Navigate
+} from "react-router-dom";
 
-function RouteScrollManager() {
-    const { pathname, hash } = useLocation();
+import {
+  // Providers
+  AuthProvider,
+  CartProvider,
+  NotificationProvider,
 
-    useEffect(() => {
-        if (hash) {
-            const targetId = decodeURIComponent(hash.slice(1));
-            requestAnimationFrame(() => {
-                document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
-            });
-            return;
-        }
+  // Layout
+  Header,
+  Footer,
 
-        window.scrollTo(0, 0);
-    }, [pathname, hash]);
+  // Home
+  Home,
 
-    return null;
+  // Authentication
+  SignIn,
+  SignUp,
+  MasterDashboard,
+  AccountProfile,
+
+  // Payment
+  PaymentPage,
+
+  // Products
+  Products,
+  ProductDetail,
+  CartPage,
+
+  // Vehicle
+  VehicleProfile,
+  CarSamparkTag,
+
+  // Dashboards
+  GoogleReviewDashboard,
+  SocialMediaDashboard,
+  CreatorDashboard,
+  ProfessionalDashboard,
+  BusinessDashboard,
+  FamilySafetyDashboard,
+  PetSafetyDashboard,
+  VehicleSafetyDashboard,
+  LuggageSafetyDashboard,
+  SuperAdminDashboard,
+
+  // Public Profiles
+  SocialMediaPublicProfile,
+  FamilySafetyPublicProfile,
+  PetSafetyPublicProfile,
+  VehicleSafetyPublicProfile,
+  LuggageSafetyPublicProfile,
+  GoogleReviewPublicProfile,
+  GoogleReviewThankYou,
+  PublicProfileEntry,
+  ProfessionalPublicProfile,
+  BusinessPublicProfile,
+
+  ScrollToTopButton,
+
+  Loader,
+
+} from "./common";
+
+function isPublicProfileRoute(pathname) {
+  const path = pathname.replace(/\/+$/, "") || "/";
+
+  // Fixed public profile routes
+  if (
+    /^\/(social|family|pet|vehicle|luggage|digital|review|profile|safety)\/[^/]+$/.test(path)
+  ) {
+    return true;
+  }
+
+  // Business public profiles: /businessSlug/profileSlug
+  if (/^\/[^/]+\/[^/]+$/.test(path)) {
+    if (
+      path.startsWith("/products/") ||
+      path.startsWith("/dashboard/") ||
+      path.startsWith("/admin/")
+    ) {
+      return false;
+    }
+
+    return true;
+  }
+
+  // Dynamic single-slug public profiles
+  const reservedRoutes = [
+    "/",
+    "/signin",
+    "/signup",
+    "/payment",
+    "/cart",
+    "/products",
+    "/dashboard",
+    "/vehicle-profile",
+    "/car-sampark-tag",
+    "/thank-you",
+    "/unauthorized",
+    "/admin/orders",
+  ];
+
+  if (reservedRoutes.includes(path)) return false;
+
+  if (/^\/[^/]+$/.test(path)) {
+    return true;
+  }
+
+  return false;
 }
 
+function RouteScrollManager() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const targetId = decodeURIComponent(hash.slice(1));
+
+      requestAnimationFrame(() => {
+        document.getElementById(targetId)?.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      });
+
+      return;
+    }
+
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
+  return null;
+}
+
+
 function App() {
-    return (
-        <BrowserRouter>
-            <AuthProvider>
-                <RouteScrollManager />
-                <Header />
+  const location = useLocation();
+  const isPublicProfile = isPublicProfileRoute(location.pathname);
 
-                <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/signin" element={<SignIn />} />
-                    <Route path="/signup" element={<SignUp />} />
-                    <Route path="/payment" element={<PaymentPage />} />
-                    <Route path="/dashboard" element={<DashboardEntry />} />
-                    <Route path="/dashboard/profile" element={<AccountProfile />} />
-                    <Route path="/dashboard/google-review" element={<GoogleReviewDashboard />} />
-                    <Route path="/dashboard/social-media" element={<SocialMediaDashboard />} />
-                    <Route path="/dashboard/safety-tags/:tagType" element={<SafetyTagDashboard />} />
-                    <Route path="/dashboard/creator" element={<DigitalProfileDashboard />} />
-                    <Route path="/dashboard/professional" element={<DigitalProfileDashboard />} />
-                    <Route path="/dashboard/business" element={<DigitalProfileDashboard />} />
-                    <Route path="/digital/:slug" element={<PublicDigitalProfile />} />
-                    <Route path="/review/:publicCode" element={<PublicFeedbackPage />} />
-                    <Route path="/profile/:publicCode" element={<SocialPublicProfile />} />
-                    <Route path="/safety/:publicCode" element={<SafetyPublicPage />} />
-                    <Route path="/thank-you" element={<ThankYouPage />} />
-                    <Route path="/admin/orders" element={<AdminOrders />} />
-                </Routes>
+  return (
+    <>
+      <NotificationProvider />
 
-                <Footer />
-            </AuthProvider>
-        </BrowserRouter>
-    );
+      <CartProvider>
+        <AuthProvider>
+
+          <RouteScrollManager />
+
+          {!isPublicProfile && <Header />}
+
+          <Suspense fallback={<Loader />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+
+              <Route path="/signin" element={<SignIn />} />
+              <Route path="/signup" element={<SignUp />} />
+              <Route path="/payment" element={<PaymentPage />} />
+              <Route path="/cart" element={<CartPage />} />
+
+              {/* Dashboards */}
+              <Route path="/dashboard" element={<MasterDashboard />} />
+              <Route path="/dashboard/superadmin" element={<SuperAdminDashboard />} />
+              <Route path="/dashboard/profile" element={<AccountProfile />} />
+              <Route path="/dashboard/google-review" element={<GoogleReviewDashboard />} />
+              <Route path="/dashboard/social-media" element={<SocialMediaDashboard />} />
+
+              <Route path="/dashboard/safety-tags/family" element={<FamilySafetyDashboard />} />
+              <Route path="/dashboard/safety-tags/pet" element={<PetSafetyDashboard />} />
+              <Route path="/dashboard/safety-tags/vehicle" element={<VehicleSafetyDashboard />} />
+              <Route path="/dashboard/safety-tags/luggage" element={<LuggageSafetyDashboard />} />
+
+              <Route path="/dashboard/creator" element={<CreatorDashboard />} />
+              <Route path="/dashboard/professional" element={<ProfessionalDashboard />} />
+              <Route path="/dashboard/business" element={<BusinessDashboard />} />
+
+              {/* Public Profiles */}
+              <Route path="/social/:slug" element={<SocialMediaPublicProfile />} />
+              <Route path="/family/:slug" element={<FamilySafetyPublicProfile />} />
+              <Route path="/pet/:slug" element={<PetSafetyPublicProfile />} />
+              <Route path="/vehicle/:slug" element={<VehicleSafetyPublicProfile />} />
+              <Route path="/luggage/:slug" element={<LuggageSafetyPublicProfile />} />
+              <Route path="/digital/:slug" element={<ProfessionalPublicProfile />} />
+              <Route path="/:businessSlug/:slug" element={<BusinessPublicProfile />} />
+
+              <Route path="/review/:publicCode" element={<GoogleReviewPublicProfile />} />
+              <Route path="/profile/:publicCode" element={<SocialMediaPublicProfile />} />
+              <Route path="/safety/:publicCode" element={<FamilySafetyPublicProfile />} />
+              <Route path="/thank-you" element={<GoogleReviewThankYou />} />
+
+              {/* Admin */}
+              <Route
+                path="/admin/orders"
+                element={<Navigate to="/dashboard" replace />}
+              />
+
+              {/* Vehicle Pages */}
+              <Route path="/vehicle-profile" element={<VehicleProfile />} />
+              <Route path="/car-sampark-tag" element={<CarSamparkTag />} />
+
+              {/* Products */}
+              <Route path="/products" element={<Products />} />
+              <Route path="/products/:slug" element={<ProductDetail />} />
+
+              {/* Dynamic Public Profile */}
+              <Route path="/:slug" element={<PublicProfileEntry />} />
+
+            </Routes>
+          </Suspense>
+
+          <ScrollToTopButton />
+
+          {!isPublicProfile && <Footer />}
+
+        </AuthProvider>
+      </CartProvider>
+    </>
+  );
 }
 
 export default App;

@@ -1,0 +1,23 @@
+@media (max-width: 700px) {
+  :root {
+    --page-gutter: 16px;
+    --heading-xl: 42px;
+    --heading-lg: 34px;
+    --heading-md: 28px;
+  }
+
+  .btn {
+    min-height: 43px;
+    padding-inline: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

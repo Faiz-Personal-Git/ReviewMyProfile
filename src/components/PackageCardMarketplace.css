@@ -1,0 +1,19 @@
+.package-card-marketplace { display: grid; gap: 13px; padding: 18px; border: 1px solid var(--color-border, #e5e9e5); border-radius: 12px; background: var(--color-surface, #fff); }
+.package-card-marketplace__heading h2 { margin: 3px 0 4px; color: var(--color-ink, #25332b); font-size: 18px; }
+.package-card-marketplace__heading p:last-child { margin: 0; color: var(--color-muted, #748078); font-size: 11px; line-height: 1.5; }
+.package-card-marketplace__tabs { display: flex; gap: 7px; border-bottom: 1px solid var(--color-border, #e5e9e5); }
+.package-card-marketplace__tabs button { display: inline-flex; align-items: center; gap: 6px; min-height: 35px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--color-muted, #748078); font: inherit; font-size: 10px; cursor: pointer; }
+.package-card-marketplace__tabs button[aria-selected="true"] { border-bottom-color: var(--color-ink, #25332b); color: var(--color-ink, #25332b); font-weight: 700; }
+.package-card-marketplace__tabs span { color: inherit; font-size: 9px; }
+.package-card-marketplace__grid { display: grid; gap: 8px; }
+.package-card-marketplace__item { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px; border: 1px solid var(--color-border, #e5e9e5); border-radius: 9px; }
+.package-card-marketplace__item > img, .package-card-marketplace__item > span { display: grid; width: 48px; height: 42px; place-items: center; border-radius: 6px; background: #f0f3f0; color: var(--color-accent, #28724e); object-fit: cover; font-size: 20px; }
+.package-card-marketplace__item > div { display: grid; min-width: 0; gap: 4px; }
+.package-card-marketplace__item b { overflow: hidden; color: var(--color-ink, #25332b); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.package-card-marketplace__item small { color: var(--color-muted, #748078); font-size: 9px; }
+.package-card-marketplace__item button { min-height: 33px; padding: 0 10px; border: 0; border-radius: 7px; background: var(--color-ink, #25332b); color: #fff; font: inherit; font-size: 9px; font-weight: 700; cursor: pointer; }
+.package-card-marketplace__item button:disabled { opacity: .65; cursor: wait; }
+.package-card-marketplace__paid { justify-self: end; width: auto !important; height: auto !important; background: transparent !important; color: var(--color-accent, #28724e) !important; font-size: 9px !important; font-weight: 700; }
+.package-card-marketplace__empty, .package-card-marketplace__error { margin: 0; color: var(--color-muted, #748078); font-size: 11px; line-height: 1.5; }
+.package-card-marketplace__error { color: #a3423b; }
+@media (max-width: 420px) { .package-card-marketplace { padding: 14px; }.package-card-marketplace__item { grid-template-columns: 40px minmax(0, 1fr); }.package-card-marketplace__item > img, .package-card-marketplace__item > span { width: 40px; }.package-card-marketplace__item button { grid-column: 1 / -1; width: 100%; } }

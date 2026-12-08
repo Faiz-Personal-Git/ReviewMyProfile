@@ -1,0 +1,212 @@
+/* Shared Blinq loading system */
+.blinq-loader {
+  --loader-paper: var(--color-paper, #F3F0E7);
+  --loader-ink: var(--color-ink, #202B27);
+  --loader-muted: var(--color-muted, #667067);
+  --loader-sage: var(--color-accent, #798879);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--loader-ink);
+  font-family: var(--font-primary, "Geist", Arial, sans-serif);
+}
+
+.blinq-loader__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 17px;
+}
+
+.blinq-loader__mark {
+  position: relative;
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+}
+
+.blinq-loader__logo { width: 28px; height: 28px; object-fit: contain; }
+
+.blinq-loader__orbit {
+  position: absolute;
+  display: block;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  animation: blinq-loader-rotate 1.8s linear infinite;
+}
+
+.blinq-loader__orbit--outer {
+  inset: 2px;
+  border-top-color: var(--loader-sage);
+  border-right-color: color-mix(in srgb, var(--loader-sage), transparent 72%);
+  animation-duration: 2.2s;
+}
+
+.blinq-loader__orbit--inner {
+  inset: 9px;
+  border-bottom-color: var(--loader-ink);
+  border-left-color: color-mix(in srgb, var(--loader-ink), transparent 78%);
+  animation-direction: reverse;
+  animation-duration: 1.5s;
+}
+
+.blinq-loader__core {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  background: var(--loader-ink);
+  color: var(--loader-paper);
+  font-family: var(--font-display, "Newsreader", Georgia, serif);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+  animation: blinq-loader-breathe 2s ease-in-out infinite;
+}
+
+.blinq-loader__copy {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+
+.blinq-loader__wordmark {
+  color: var(--loader-ink);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .2em;
+}
+
+.blinq-loader__label {
+  color: var(--loader-muted);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .015em;
+}
+
+.blinq-loader--page {
+  min-height: 280px;
+  width: 100%;
+  padding: 35px 20px;
+  background: var(--loader-paper);
+}
+
+.blinq-loader--page .blinq-loader__mark {
+  width: 64px;
+  height: 64px;
+}
+
+.blinq-loader--inline {
+  min-height: 150px;
+  width: 100%;
+  padding: 24px 16px;
+  background: transparent;
+}
+
+.blinq-loader--inline .blinq-loader__content {
+  gap: 11px;
+}
+
+.blinq-loader--inline .blinq-loader__mark {
+  width: 42px;
+  height: 42px;
+}
+
+.blinq-loader--inline .blinq-loader__orbit--inner {
+  inset: 7px;
+}
+
+.blinq-loader--inline .blinq-loader__core {
+  width: 21px;
+  height: 21px;
+  font-size: 14px;
+}
+
+.blinq-loader--inline .blinq-loader__wordmark {
+  font-size: 8px;
+}
+
+.blinq-loader--inline .blinq-loader__label {
+  font-size: 9px;
+}
+
+.blinq-loader--overlay {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  min-height: 100dvh;
+  padding: 24px;
+  background: color-mix(in srgb, var(--loader-paper), transparent 8%);
+  backdrop-filter: blur(5px);
+}
+
+.blinq-loader--overlay .blinq-loader__content {
+  padding: 35px 48px;
+  border: 1px solid color-mix(in srgb, var(--loader-ink), transparent 86%);
+  background: var(--loader-paper);
+}
+
+.blinq-loader--compact {
+  min-height: 72px;
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+}
+
+.blinq-loader--compact .blinq-loader__content {
+  flex-direction: row;
+  gap: 10px;
+}
+
+.blinq-loader--compact .blinq-loader__mark {
+  width: 32px;
+  height: 32px;
+}
+
+.blinq-loader--compact .blinq-loader__orbit--inner { inset: 5px; }
+.blinq-loader--compact .blinq-loader__logo { width: 20px; height: 20px; }
+.blinq-loader--compact .blinq-loader__copy { justify-items: start; }
+.blinq-loader--compact .blinq-loader__wordmark { font-size: 8px; }
+.blinq-loader--compact .blinq-loader__label { font-size: 10px; }
+
+.blinq-loader--button {
+  display: inline-flex;
+  min-height: 0;
+  width: auto;
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  vertical-align: middle;
+}
+
+.blinq-loader--button .blinq-loader__mark { width: 18px; height: 18px; }
+.blinq-loader--button .blinq-loader__orbit--outer { inset: 0; }
+.blinq-loader--button .blinq-loader__orbit--inner { inset: 3px; }
+.blinq-loader--button .blinq-loader__logo { width: 12px; height: 12px; }
+.blinq-loader--button .blinq-loader__label { color: inherit; font-size: inherit; }
+
+@keyframes blinq-loader-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes blinq-loader-breathe {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: .76;
+    transform: scale(.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blinq-loader__orbit,
+  .blinq-loader__core {
+    animation: none;
+  }
+}

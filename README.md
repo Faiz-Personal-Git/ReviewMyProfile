@@ -32,3 +32,9 @@ Each saved card gets a public `/review/:code` destination and a generated QR ima
 ## API configuration
 
 Set `VITE_API_BASE_URL` to the API base path, including `/api/v1`. Vite embeds this value at build time, so set the production API URL before building the frontend for deployment.
+
+## Contact data encryption
+
+The backend encrypts saved email addresses and phone numbers with AES-256-GCM. Set `CONTACT_DATA_ENCRYPTION_KEY` in `backend/.env` and in the production backend environment. Generate a 32-byte key with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. Keep the same key backed up securely: existing encrypted values cannot be decrypted after the key is lost or changed.
+
+Before deploying this change to a database that already contains customer data, set the key and run `npm run encrypt:contact-data` from `backend` once. The migration encrypts existing email and phone fields, including nested profile contact data and order shipping snapshots, and builds the email and phone lookup indexes needed for sign-in and duplicate-account checks. It checks for duplicate account emails and phone numbers before changing records. Back up the database before running it.

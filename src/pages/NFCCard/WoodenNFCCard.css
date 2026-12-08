@@ -1,0 +1,369 @@
+/* =========================================
+   BLINQ — WOODEN NFC BUSINESS CARD
+   Shared Vehicle Product Page System
+========================================= */
+
+.wooden-nfc-business-card {
+    --vp-paper: var(--bg-primary);
+    --vp-soft: var(--bg-secondary);
+    --vp-card: var(--bg-card);
+    --vp-ink: var(--color-ink);
+    --vp-muted: var(--color-muted);
+    --vp-sage: var(--color-sage);
+    --vp-accent: var(--color-accent);
+    --vp-dark: var(--color-dark);
+    --vp-line: var(--border-color);
+
+    width: 100%;
+    color: var(--vp-ink);
+    background: var(--vp-paper);
+    font-family: var(--font-primary);
+    overflow: hidden;
+}
+
+.wooden-nfc-business-card *,
+.wooden-nfc-business-card *::before,
+.wooden-nfc-business-card *::after {
+    box-sizing: border-box;
+}
+
+.wooden-nfc-business-card button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.wooden-nfc-business-card img {
+    display: block;
+    max-width: 100%;
+}
+
+/* =========================================
+   PRODUCT OVERVIEW
+========================================= */
+
+.wooden-nfc-business-card .vp-overview {
+    scroll-margin-top: 100px;
+}
+
+.wooden-nfc-business-card .pd-gallery__main img {
+    object-fit: contain;
+}
+
+.wooden-nfc-business-card .pd-gallery__thumbs img {
+    object-fit: contain;
+}
+
+.wooden-nfc-business-card .pd-gallery__thumbs button {
+    overflow: hidden;
+}
+
+.wooden-nfc-business-card .pd-gallery__thumbs button img {
+    width: 100%;
+    height: 100%;
+}
+
+/* =========================================
+   PRODUCT DETAILS
+========================================= */
+
+.wooden-nfc-business-card .vp-details {
+    padding-top: 0;
+    padding-bottom: 70px;
+}
+
+.wooden-nfc-business-card .vp-details-content ul,
+.wooden-nfc-business-card .vp-details-content ol {
+    padding-left: 19px;
+    margin-top: 15px;
+}
+
+.wooden-nfc-business-card .vp-details-content li {
+    margin-bottom: 9px;
+    line-height: 1.8;
+}
+
+/* =========================================
+   STORY
+========================================= */
+
+.wooden-nfc-business-card .vp-story {
+    padding-top: 80px;
+    padding-bottom: 80px;
+}
+
+.wooden-nfc-business-card .vp-story-card-image img {
+    object-fit: cover;
+}
+
+/* =========================================
+   BRANDS
+========================================= */
+
+.wooden-nfc-business-card .vp-brands {
+    overflow: hidden;
+}
+
+/* =========================================
+   SETUP
+========================================= */
+
+.wooden-nfc-business-card .vp-setup-card img {
+    object-fit: contain;
+}
+
+/* =========================================
+   FEATURES
+========================================= */
+
+.wooden-nfc-business-card .vp-feature-image img {
+    object-fit: contain;
+}
+
+/* =========================================
+   ECO SECTION
+========================================= */
+
+.wooden-eco {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 65px;
+    padding-top: 90px;
+    padding-bottom: 90px;
+}
+
+.wooden-eco__visual {
+    overflow: hidden;
+    border-radius: 4px;
+}
+
+.wooden-eco__visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.wooden-eco__content {
+    max-width: 560px;
+}
+
+.wooden-eco__content h2 {
+    margin: 14px 0 18px;
+}
+
+.wooden-eco__content > p {
+    color: var(--vp-muted);
+    line-height: 1.8;
+}
+
+.wooden-eco__points {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.wooden-eco__points > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--vp-line);
+    border-radius: 4px;
+}
+
+.wooden-eco__points svg {
+    flex-shrink: 0;
+    color: var(--vp-sage);
+}
+
+.wooden-eco__points span {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* =========================================
+   WOODEN TRACTION / BENEFITS
+========================================= */
+
+.wooden-traction .vp-traction__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.wooden-traction .vp-traction__heading {
+    max-width: 620px;
+}
+
+.wooden-traction__points {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 50px;
+    border-top: 1px solid var(--vp-line);
+    border-bottom: 1px solid var(--vp-line);
+}
+
+.wooden-traction__points > div {
+    padding: 30px 28px;
+    border-right: 1px solid var(--vp-line);
+}
+
+.wooden-traction__points > div:last-child {
+    border-right: 0;
+}
+
+.wooden-traction__points span {
+    display: block;
+    margin-bottom: 22px;
+    color: var(--vp-muted);
+    font-size: 12px;
+}
+
+.wooden-traction__points strong {
+    display: block;
+    font-size: 28px;
+    font-weight: 500;
+}
+
+.wooden-traction__points p {
+    color: var(--vp-muted);
+    font-size: 14px;
+    line-height: 1.7;
+    margin-top: 10px;
+}
+
+/* =========================================
+   FAQ
+========================================= */
+
+.wooden-nfc-business-card .vp-faq {
+    padding-top: 80px;
+    padding-bottom: 80px;
+}
+
+/* =========================================
+   RELATED PRODUCTS
+========================================= */
+
+.wooden-nfc-business-card .vp-related-card__image img {
+    object-fit: contain;
+}
+
+/* =========================================
+   CTA
+========================================= */
+
+.wooden-nfc-business-card .vp-profile-cta__visual img {
+    object-fit: contain;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1024px) {
+    .wooden-eco {
+        gap: 35px;
+        padding-top: 65px;
+        padding-bottom: 65px;
+    }
+
+    .wooden-traction__points > div {
+        padding: 25px 20px;
+    }
+
+    .wooden-nfc-business-card .vp-details {
+        padding-bottom: 55px;
+    }
+
+    .wooden-nfc-business-card .vp-story {
+        padding-top: 65px;
+        padding-bottom: 65px;
+    }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 700px) {
+    .wooden-eco {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding-top: 48px;
+        padding-bottom: 48px;
+    }
+
+    .wooden-eco__content {
+        max-width: 100%;
+    }
+
+    .wooden-eco__points {
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    .wooden-eco__points > div {
+        padding: 12px;
+        gap: 9px;
+    }
+
+    .wooden-eco__points span {
+        font-size: 12px;
+    }
+
+    .wooden-traction__points {
+        grid-template-columns: 1fr;
+        margin-top: 30px;
+    }
+
+    .wooden-traction__points > div {
+        padding: 22px 18px;
+        border-right: 0;
+        border-bottom: 1px solid var(--vp-line);
+    }
+
+    .wooden-traction__points > div:last-child {
+        border-bottom: 0;
+    }
+
+    .wooden-traction__points span {
+        margin-bottom: 12px;
+    }
+
+    .wooden-traction__points strong {
+        font-size: 24px;
+    }
+
+    .wooden-nfc-business-card .vp-details {
+        padding-bottom: 42px;
+    }
+
+    .wooden-nfc-business-card .vp-story {
+        padding-top: 48px;
+        padding-bottom: 48px;
+    }
+
+    .wooden-nfc-business-card .vp-faq {
+        padding-top: 48px;
+        padding-bottom: 48px;
+    }
+
+    .wooden-nfc-business-card .pd-gallery__main > img {
+        object-fit: contain;
+    }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .wooden-nfc-business-card *,
+    .wooden-nfc-business-card *::before,
+    .wooden-nfc-business-card *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+        animation: none !important;
+    }
+}
