@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../../api/client.js";
 import { notifyError, notifySuccess } from "../../common/notifications.js";
+import TurnstileWidget from "../../components/TurnstileWidget.jsx";
+import PhoneNumberInput from "../../components/common/PhoneNumberInput.jsx";
 import "./LeadCapturePopup.css";
 
-const emptyLead = { name: "", phone: "", email: "", message: "" };
+const emptyLead = { name: "", phone: "", phoneCountryCode: "+91", email: "", message: "" };
 
 export default function LeadCapturePopup({ slug, profileName }) {
   const [step, setStep] = useState("waiting");
   const [lead, setLead] = useState(emptyLead);
   const [submitting, setSubmitting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   useEffect(() => {
     if (step !== "waiting") return undefined;
@@ -36,16 +40,24 @@ export default function LeadCapturePopup({ slug, profileName }) {
       notifyError("Enter a valid email address.");
       return;
     }
+    if (!captchaToken) {
+      notifyError("Please complete the human verification check.");
+      return;
+    }
     setSubmitting(true);
     try {
       const result = await apiRequest(`/public/digital-profile/${encodeURIComponent(slug)}/lead`, {
         method: "POST",
-        body: normalizedLead,
+        body: { ...normalizedLead, turnstileToken: captchaToken },
       });
       notifySuccess(result.message || "Thanks! Your details have been sent.");
       setLead(emptyLead);
-    } catch (error) {
-      notifyError(error.message || "We could not send your details. Please try again.");
+      setCaptchaToken("");
+      setCaptchaReset((key) => key + 1);
+    } catch {
+      // apiRequest already displays the shared error notification.
+      setCaptchaToken("");
+      setCaptchaReset((key) => key + 1);
     } finally {
       setSubmitting(false);
     }
@@ -71,10 +83,11 @@ export default function LeadCapturePopup({ slug, profileName }) {
             <h2 id="lead-popup-title">Get in touch</h2>
             <form className="lead-popup-form" noValidate onSubmit={submitLead}>
               <label>Name<input autoFocus required maxLength={120} autoComplete="name" value={lead.name} onChange={(event) => setLead({ ...lead, name: event.target.value })} /></label>
-              <label>Phone<input required type="tel" maxLength={30} autoComplete="tel" value={lead.phone} onChange={(event) => setLead({ ...lead, phone: event.target.value })} /></label>
+              <label>Phone<PhoneNumberInput value={lead.phone} countryCode={lead.phoneCountryCode} onValueChange={(phone) => setLead((current) => ({ ...current, phone }))} onCountryCodeChange={(phoneCountryCode) => setLead((current) => ({ ...current, phoneCountryCode }))} required autoComplete="tel-national" disabled={submitting} /></label>
               <label>Email<input required type="email" maxLength={254} autoComplete="email" value={lead.email} onChange={(event) => setLead({ ...lead, email: event.target.value })} /></label>
               <label>Message<textarea required maxLength={2000} rows={3} value={lead.message} onChange={(event) => setLead({ ...lead, message: event.target.value })} /></label>
-              <button className="lead-popup-primary" type="submit" disabled={submitting}>{submitting ? "Sending…" : "Submit enquiry"}</button>
+              <TurnstileWidget key={captchaReset} onToken={setCaptchaToken} resetKey={captchaReset} />
+              <button className="lead-popup-primary" type="submit" disabled={submitting || !captchaToken}>{submitting ? "Sending…" : "Submit enquiry"}</button>
             </form>
           </>
         )}

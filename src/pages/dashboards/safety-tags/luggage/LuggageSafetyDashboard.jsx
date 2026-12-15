@@ -10,11 +10,13 @@ import { useAuth } from "../../../../auth/AuthContext.jsx";
 import Loader from "../../../../components/common/Loader.jsx";
 import SEO from "../../../../components/common/SEO.jsx";
 import MediaPicker from "../../../../components/MediaPicker.jsx";
+import PhoneNumberInput from "../../../../components/common/PhoneNumberInput.jsx";
 
 import PackageCardMarketplace from "../../../../components/PackageCardMarketplace.jsx";
 
 
 import "./LuggageSafetyDashboard.css";
+import DashboardHome from "../../DashboardHome.jsx";
 
 const productConfig = {
   luggage: {
@@ -47,7 +49,7 @@ const productConfig = {
   },
 };
 
-function Field({ descriptor, value, onChange }) {
+function Field({ descriptor, value, countryCode, onChange }) {
   const [label, name, type = "text", required = false, options] = descriptor;
 
   return (
@@ -90,6 +92,8 @@ function Field({ descriptor, value, onChange }) {
             </option>
           ))}
         </select>
+      ) : type === "tel" ? (
+        <PhoneNumberInput value={value} countryCode={countryCode} onValueChange={(next) => onChange(name, next)} onCountryCodeChange={(next) => onChange(`${name}CountryCode`, next)} required={required} />
       ) : (
         <input
           type={type}
@@ -120,7 +124,7 @@ export default function LuggageSafetyDashboard() {
 
   const [error, setError] = useNotificationMessage('error');
   const [notice, setNotice] = useNotificationMessage('success');
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState("home");
 
   const productSlug = `${tagType}-safety-tag`;
   const [slugAvailability, setSlugAvailability] = useState({ status: "empty", suggestion: "" });
@@ -353,7 +357,7 @@ export default function LuggageSafetyDashboard() {
           <aside className="gr-sidebar safety-tag-sidebar">
             <p className="gr-sidebar__label">WORKSPACE</p>
             <nav className="gr-side-nav" aria-label="Dashboard sections">
-              {[["overview", "▦", "Overview"], ["insights", "▤", "Analytics"], ["plan", "₹", "Plan details"]].map(([id, icon, label]) => (
+              {[["home", "⌂", "Home"], ["overview", "▦", "Overview"], ["insights", "▤", "Analytics"], ["plan", "₹", "Plan details"]].map(([id, icon, label]) => (
                 <button type="button" key={id} onClick={() => setActiveTab(id)} className={`gr-sidebar__item ${activeTab === id ? "gr-sidebar__item--active" : ""}`} aria-current={activeTab === id ? "page" : undefined}>
                   <span aria-hidden="true">{icon}</span>{label}
                 </button>
@@ -407,7 +411,7 @@ export default function LuggageSafetyDashboard() {
                 aria-label="Safety tag dashboard sections"
               >
                 {[
-                  ["overview", "▦", "Overview"],
+                  ["home", "⌂", "Home"], ["overview", "▦", "Overview"],
                   ["insights", "▤", "Analytics"],
                   ["plan", "₹", "Plan details"],
                 ].map(([id, icon, label]) => (
@@ -424,7 +428,8 @@ export default function LuggageSafetyDashboard() {
                 ))}
               </nav>
 
-              {activeTab === "overview" && (
+              {activeTab === "home" && <DashboardHome />}
+            {activeTab === "overview" && (
                 <div className="safety-tag-layout">
                   <div className="safety-tag-forms">
                     <section className="gr-panel safety-tag-panel">
@@ -499,6 +504,7 @@ export default function LuggageSafetyDashboard() {
                                 key={descriptor[1]}
                                 descriptor={descriptor}
                                 value={profile[descriptor[1]]}
+                                countryCode={profile[`${descriptor[1]}CountryCode`]}
                                 onChange={updateProfile}
                               />
                             ))}

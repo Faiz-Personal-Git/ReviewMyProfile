@@ -1,4 +1,5 @@
 import { useNotificationMessage } from '../../../../common/notifications.js';
+import { toInternationalPhone } from '../../../../common/phoneCountries.js';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiAssetUrl, apiRequest } from '../../../../api/client.js';
@@ -263,11 +264,12 @@ export function SafetyIcon({ name, className = '' }) {
   );
 }
 
-function PhoneAction({ number, label, mode }) {
+function PhoneAction({ number, countryCode, label, mode }) {
   if (!number) return null;
 
-  const digits = number.replace(/[^\d+]/g, '');
-  const whatsappNumber = number.replace(/\D/g, '');
+  const internationalNumber = toInternationalPhone(number, countryCode);
+  const digits = internationalNumber.replace(/[^\d+]/g, '');
+  const whatsappNumber = internationalNumber.replace(/\D/g, '');
 
   const href =
     mode === 'whatsapp'
@@ -508,6 +510,13 @@ useEffect(() => {
           ? 'Contact vehicle owner'
           : `Contact ${profile.ownerName || 'owner'}`;
 
+  const primaryContactCountryCode =
+    data.type === 'family' || data.type === 'vehicle'
+      ? profile.emergencyContactNumberCountryCode
+      : data.type === 'pet'
+        ? profile.ownerContactNumberCountryCode
+        : profile.contactNumberCountryCode;
+
   const contactMode =
     data.type === 'vehicle'
       ? profile.preferredContactMethod
@@ -519,6 +528,11 @@ useEffect(() => {
       : data.type === 'pet' || data.type === 'luggage'
         ? profile.secondaryContactNumber
         : '';
+
+  const secondaryContactCountryCode =
+    data.type === 'family'
+      ? profile.secondaryEmergencyContactNumberCountryCode
+      : profile.secondaryContactNumberCountryCode;
 
   const secondaryLabel =
     data.type === 'family'
@@ -620,13 +634,13 @@ useEffect(() => {
 
           <section className="pet-public__contact-actions">
             {primaryContact && (
-              <PhoneAction number={primaryContact} label="Call Owner" mode="call" />
+              <PhoneAction number={primaryContact} countryCode={primaryContactCountryCode} label="Call Owner" mode="call" />
             )}
             {primaryContact && (
-              <PhoneAction number={primaryContact} label="WhatsApp" mode="whatsapp" />
+              <PhoneAction number={primaryContact} countryCode={primaryContactCountryCode} label="WhatsApp" mode="whatsapp" />
             )}
             {primaryContact && (
-              <PhoneAction number={primaryContact} label="Send SMS" mode="sms" />
+              <PhoneAction number={primaryContact} countryCode={primaryContactCountryCode} label="Send SMS" mode="sms" />
             )}
           </section>
 
@@ -667,7 +681,7 @@ useEffect(() => {
 
                   <div>
                     <span className="pet-public__person-label">{secondaryLabel}</span>
-                    <a href={`tel:${secondaryNumber.replace(/[^\d+]/g, '')}`}>
+                    <a href={`tel:${toInternationalPhone(secondaryNumber, secondaryContactCountryCode)}`}>
                       {secondaryNumber}
                     </a>
                   </div>

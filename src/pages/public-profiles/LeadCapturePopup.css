@@ -47,4 +47,5 @@
 .lead-popup-form input, .lead-popup-form textarea { width: 100%; border: 1px solid var(--pdp-border, #d5d8d1); border-radius: 7px; padding: 11px 12px; background: var(--pdp-paper, white); color: var(--pdp-ink, #202b27); font: inherit; font-size: 15px; }
 .lead-popup-form textarea { resize: vertical; }
 .lead-popup-form input:focus, .lead-popup-form textarea:focus { outline: 2px solid var(--pdp-accent, #667b69); outline-offset: 1px; }
+.lead-popup-form .turnstile-field { min-height: 65px; }
 @media (max-width: 520px) { .lead-popup { padding: 30px 22px 24px; } }

@@ -12,6 +12,7 @@ import PackageCardMarketplace from "../../../components/PackageCardMarketplace.j
 
 
 import "./SocialMediaDashboard.css";
+import DashboardHome from "../DashboardHome.jsx";
 
 
 const platforms = [
@@ -40,7 +41,7 @@ const themes = [
 ];
 
 const dashboardTabs = [
-  ["overview", "▦", "Overview"],
+  ["home", "⌂", "Home"], ["overview", "▦", "Overview"],
   ["insights", "▤", "Insights"],
   ["plan", "₹", "Plan details"],
 ];
@@ -1532,7 +1533,7 @@ export default function SocialMediaDashboard() {
     bio: "",
     links: [],
   });
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState("home");
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -1869,7 +1870,8 @@ export default function SocialMediaDashboard() {
                 </p>
               )}
 
-              {activeTab === "overview" && (
+              {activeTab === "home" && <DashboardHome />}
+            {activeTab === "overview" && (
                 <>
                   <div className="gr-stats">
                     <article className="gr-stat">

@@ -1,12 +1,14 @@
-import { notifyError, notifySuccess } from '../../common/notifications.js';
+import { notifyError, notifyInfo, notifySuccess } from '../../common/notifications.js';
 
 import { useEffect, useState } from "react";
+import { LockKeyhole, Mail, Phone, Smartphone } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest } from "../../api/client.js";
 import { useAuth } from "../../auth/AuthContext.jsx";
+import PhoneNumberInput from "../../components/common/PhoneNumberInput.jsx";
 import "./Auth.css";
 
-function AuthBrandPanel() {
+export function AuthBrandPanel() {
   return (
     <aside className="auth-aside">
       <div className="auth-aside__top">
@@ -110,6 +112,12 @@ function PasswordField({
 
 export default function SignIn() {
   const [identifier, setIdentifier] = useState("");
+  const [identifierType, setIdentifierType] = useState("email");
+  const [phoneCountryCode, setPhoneCountryCode] = useState("+91");
+  const [signInMethod, setSignInMethod] = useState("password");
+  const [otpRequested, setOtpRequested] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [resendSeconds, setResendSeconds] = useState(0);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -140,6 +148,12 @@ export default function SignIn() {
       setIdentifier(location.state.email);
     }
   }, [location.state?.email]);
+
+  useEffect(() => {
+    if (resendSeconds <= 0) return undefined;
+    const timer = window.setTimeout(() => setResendSeconds((seconds) => Math.max(0, seconds - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendSeconds]);
 
   useEffect(() => {
     if (!session?.accessToken) return;
@@ -215,29 +229,54 @@ export default function SignIn() {
   async function handleSubmit(event) {
     event.preventDefault();
     const normalizedIdentifier = identifier.trim();
-    const isEmail = normalizedIdentifier.includes("@");
-    const normalizedPhone = normalizedIdentifier.replace(/[\s().-]/g, "");
+    const isEmail = identifierType === "email";
+    const normalizedPhone = `${phoneCountryCode}${normalizedIdentifier.replace(/\D/g, "")}`;
 
-    if (!normalizedIdentifier || !password) {
-      notifyError("Enter your email or phone number and password.");
+    if (!normalizedIdentifier) {
+      notifyError("Enter your email address or phone number.");
+      return;
+    }
+    if (signInMethod === "password" && !password) {
+      notifyError("Enter your password.");
+      return;
+    }
+    if (signInMethod === "otp" && otpRequested && !/^\d{6}$/.test(otpCode)) {
+      notifyError("Enter the six-digit code from your email.");
       return;
     }
     if (isEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedIdentifier.toLowerCase())) {
       notifyError("Enter a valid email address or phone number.");
       return;
     }
-    if (!isEmail && !/^\+?\d{7,15}$/.test(normalizedPhone)) {
+    if (!isEmail && !/^\+\d{7,15}$/.test(normalizedPhone)) {
       notifyError("Enter a valid email address or phone number.");
       return;
     }
 
     setIsSubmitting(true);
-
     try {
-      const result = await apiRequest("/auth/signin", {
-        method: "POST",
-        body: { identifier: isEmail ? normalizedIdentifier.toLowerCase() : normalizedPhone, password },
-      });
+      const signInIdentifier = isEmail ? normalizedIdentifier.toLowerCase() : normalizedPhone;
+      if (signInMethod === "otp" && !otpRequested) {
+        const result = await apiRequest("/auth/signin/otp/request", {
+          method: "POST",
+          body: { identifier: signInIdentifier },
+        });
+        setOtpRequested(true);
+        setOtpCode("");
+        setResendSeconds(60);
+        notifyInfo(result.message || "A one-time sign-in code was sent to your email.");
+        return;
+      }
+
+      const result = signInMethod === "otp"
+        ? await apiRequest("/auth/signin/otp/verify", {
+            method: "POST",
+            body: { identifier: signInIdentifier, code: otpCode },
+          })
+        : await apiRequest("/auth/signin", {
+            method: "POST",
+            body: { identifier: signInIdentifier, password },
+          });
 
       if (!result?.data?.accessToken || !result?.data?.user) {
         throw new Error(
@@ -248,7 +287,27 @@ export default function SignIn() {
       notifySuccess("Signed in successfully.");
       setSession(result.data);
     } catch (requestError) {
-      notifyError(requestError.message || "Sign-in failed. Please try again.");
+      if (!requestError.notificationShown) notifyError(requestError.message || "Sign-in failed. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function resendSignInCode() {
+    if (resendSeconds > 0 || isSubmitting) return;
+    const signInIdentifier = identifierType === "email"
+      ? identifier.trim().toLowerCase()
+      : `${phoneCountryCode}${identifier.replace(/\D/g, "")}`;
+    setIsSubmitting(true);
+    try {
+      const result = await apiRequest("/auth/signin/otp/request", {
+        method: "POST",
+        body: { identifier: signInIdentifier },
+      });
+      setResendSeconds(60);
+      notifyInfo(result.message || "A one-time sign-in code was sent to your email.");
+    } catch (requestError) {
+      if (!requestError.notificationShown) notifyError(requestError.message || "Could not resend the sign-in code.");
     } finally {
       setIsSubmitting(false);
     }
@@ -271,39 +330,102 @@ export default function SignIn() {
             </div>
 
             <form className="auth-form" noValidate onSubmit={handleSubmit}>
-              <div className="auth-field">
-                <label htmlFor="signin-email">Email address or phone number</label>
-                <input
-                  id="signin-email"
-                  type="text"
-                  autoComplete="username"
-                  inputMode="text"
-                  placeholder="you@example.com or +91 98765 43210"
-                  value={identifier}
-                  onChange={(event) => setIdentifier(event.target.value)}
-                  required
-                  disabled={isSubmitting}
-                />
+              <div className="auth-method-toggle" role="group" aria-label="Sign-in method">
+                <button type="button" aria-pressed={signInMethod === "password"} onClick={() => { setSignInMethod("password"); setOtpRequested(false); setOtpCode(""); setResendSeconds(0); }} disabled={isSubmitting}>
+                  <LockKeyhole size={17} aria-hidden="true" /><span>Password</span>
+                </button>
+                <button type="button" aria-pressed={signInMethod === "otp"} onClick={() => { setSignInMethod("otp"); setIdentifierType("email"); setIdentifier(""); setOtpRequested(false); setOtpCode(""); setResendSeconds(0); }} disabled={isSubmitting}>
+                  <Smartphone size={17} aria-hidden="true" /><span>One-time password</span>
+                </button>
               </div>
 
               <div className="auth-field">
-                <label htmlFor="signin-password">Password</label>
-                <PasswordField
-                  id="signin-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  visible={showPassword}
-                  onToggle={() => setShowPassword((current) => !current)}
-                  disabled={isSubmitting}
-                />
+                {signInMethod === "password" && <div className="auth-signin-method" role="group" aria-label="Sign in using">
+                  <span className="auth-signin-method__label">Sign in with</span>
+                  <div className="auth-signin-method__options">
+                    <button type="button" aria-pressed={identifierType === "email"} onClick={() => { setIdentifierType("email"); setIdentifier(""); setOtpRequested(false); setOtpCode(""); setResendSeconds(0); }} disabled={isSubmitting}><Mail size={15} aria-hidden="true" />Email</button>
+                    <button type="button" aria-pressed={identifierType === "phone"} onClick={() => { setIdentifierType("phone"); setIdentifier(""); setOtpRequested(false); setOtpCode(""); setResendSeconds(0); }} disabled={isSubmitting}><Phone size={15} aria-hidden="true" />Phone</button>
+                  </div>
+                </div>}
+                {identifierType === "email" ? (
+                  <>
+                    <label htmlFor="signin-email">Email address</label>
+                    <input
+                      id="signin-email"
+                      type="email"
+                      autoComplete="username"
+                      inputMode="email"
+                      placeholder="you@example.com"
+                      value={identifier}
+                      onChange={(event) => { setIdentifier(event.target.value); setOtpRequested(false); setOtpCode(""); setResendSeconds(0); }}
+                      required
+                      disabled={isSubmitting}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <label htmlFor="signin-phone">Phone number</label>
+                    <PhoneNumberInput
+                      id="signin-phone"
+                      value={identifier}
+                      countryCode={phoneCountryCode}
+                      onValueChange={(value) => { setIdentifier(value); setOtpRequested(false); setOtpCode(""); setResendSeconds(0); }}
+                      onCountryCodeChange={setPhoneCountryCode}
+                      required
+                      disabled={isSubmitting}
+                    />
+                  </>
+                )}
               </div>
+
+              {signInMethod === "password" ? (
+                <div className="auth-field">
+                  <label htmlFor="signin-password">Password</label>
+                  <PasswordField
+                    id="signin-password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    visible={showPassword}
+                    onToggle={() => setShowPassword((current) => !current)}
+                    disabled={isSubmitting}
+                  />
+                </div>
+              ) : (
+                <div className="auth-field">
+                  {otpRequested ? (
+                    <>
+                      <label htmlFor="signin-otp">One-time password</label>
+                      <input
+                        id="signin-otp"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        autoComplete="one-time-code"
+                        maxLength={6}
+                        placeholder="Enter 6-digit code"
+                        value={otpCode}
+                        onChange={(event) => setOtpCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                        disabled={isSubmitting}
+                      />
+                      <p className="auth-otp-help">A one-time code was sent to your email. It expires in 10 minutes.</p>
+                      <button className="auth-otp-resend" type="button" onClick={resendSignInCode} disabled={isSubmitting || resendSeconds > 0}>
+                        {resendSeconds > 0 ? `Resend code in ${resendSeconds}s` : "Resend code"}
+                      </button>
+                    </>
+                  ) : (
+                    <p className="auth-otp-help">We’ll email a one-time code to the address registered with your account.</p>
+                  )}
+                </div>
+              )}
+
+              {signInMethod === "password" && <div className="auth-forgot-link"><Link to="/forgot-password">Forgot password?</Link></div>}
 
               <button
                 className="auth-submit"
                 type="submit"
                 disabled={isSubmitting}
               >
-                <span>{isSubmitting ? "Signing in..." : "Sign in"}</span>
+                <span>{isSubmitting ? (signInMethod === "otp" && !otpRequested ? "Sending code..." : "Signing in...") : signInMethod === "password" ? "Sign in" : otpRequested ? "Verify & sign in" : "Send one-time code"}</span>
                 {!isSubmitting && <span aria-hidden="true">↗</span>}
               </button>
             </form>

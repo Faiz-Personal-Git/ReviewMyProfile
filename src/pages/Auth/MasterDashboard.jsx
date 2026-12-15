@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiAssetUrl, apiRequest } from "../../api/client.js";
 import Loader from "../../components/common/Loader.jsx";
+import PhoneNumberInput from "../../components/common/PhoneNumberInput.jsx";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import "./MasterDashboard.css";
 
@@ -21,7 +22,7 @@ function ProductIcon({ slug }) {
 }
 
 const emptyShipping = {
-  fullName: "", phone: "", email: "", alternatePhone: "",
+  fullName: "", phone: "", phoneCountryCode: "+91", email: "", alternatePhone: "", alternatePhoneCountryCode: "+91",
   addressLine1: "", addressLine2: "", city: "", state: "",
   postalCode: "", country: "India",
 };
@@ -125,7 +126,7 @@ export default function MasterDashboard() {
         {shippingNotice && <p className="master-shipping-panel__notice" role="status">{shippingNotice}</p>}
         {shippingLoading ? <Loader variant="compact" label="Loading saved details..." /> : <form className="master-shipping-form" onSubmit={saveShipping}>
           <label><span>Recipient name *</span><input autoComplete="shipping name" required maxLength={100} value={shipping.fullName} onChange={(event) => setShipping({ ...shipping, fullName: event.target.value })} /></label>
-          <label><span>Mobile number *</span><input type="tel" autoComplete="shipping tel" required maxLength={30} value={shipping.phone} onChange={(event) => setShipping({ ...shipping, phone: event.target.value })} /></label>
+          <label><span>Mobile number *</span><PhoneNumberInput value={shipping.phone} countryCode={shipping.phoneCountryCode} onValueChange={(phone) => setShipping((current) => ({ ...current, phone }))} onCountryCodeChange={(phoneCountryCode) => setShipping((current) => ({ ...current, phoneCountryCode }))} autoComplete="shipping tel-national" required /></label>
           <label><span>Email address <small>(optional)</small></span><input type="email" autoComplete="shipping email" maxLength={254} value={shipping.email} onChange={(event) => setShipping({ ...shipping, email: event.target.value })} /></label>
           <label className="master-shipping-form__wide"><span>Address line 1 *</span><input autoComplete="shipping address-line1" required maxLength={200} value={shipping.addressLine1} onChange={(event) => setShipping({ ...shipping, addressLine1: event.target.value })} /></label>
           <label className="master-shipping-form__wide"><span>Address line 2</span><input autoComplete="shipping address-line2" maxLength={200} value={shipping.addressLine2} onChange={(event) => setShipping({ ...shipping, addressLine2: event.target.value })} /></label>

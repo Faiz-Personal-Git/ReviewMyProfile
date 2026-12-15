@@ -1,4 +1,5 @@
 import { useNotificationMessage } from '../../../../common/notifications.js';
+import { toInternationalPhone } from '../../../../common/phoneCountries.js';
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { apiAssetUrl, apiRequest } from "../../../../api/client.js";
@@ -110,11 +111,12 @@ function getScanSessionId() {
 
 const actionVerb = { call: "Call now", whatsapp: "Message on WhatsApp", sms: "Send a text" };
 
-function PhoneAction({ number, label, mode = "call", secondary = false }) {
+function PhoneAction({ number, countryCode, label, mode = "call", secondary = false }) {
   if (!number) return null;
-  const digits = number.replace(/[^\d+]/g, "");
+  const internationalNumber = toInternationalPhone(number, countryCode);
+  const digits = internationalNumber.replace(/[^\d+]/g, "");
   const safeMode = actionVerb[mode] ? mode : "call";
-  const href = safeMode === "whatsapp" ? `https://wa.me/${number.replace(/\D/g, "")}` : safeMode === "sms" ? `sms:${digits}` : `tel:${digits}`;
+  const href = safeMode === "whatsapp" ? `https://wa.me/${internationalNumber.replace(/\D/g, "")}` : safeMode === "sms" ? `sms:${digits}` : `tel:${digits}`;
   return (
     <a className={`safety-public__action${secondary ? " safety-public__action--secondary" : ""}`} href={href} target={safeMode === "whatsapp" ? "_blank" : undefined} rel={safeMode === "whatsapp" ? "noreferrer" : undefined}>
       <span className="safety-public__action-icon"><Icon name={safeMode} /></span>
@@ -182,9 +184,11 @@ export default function SafetyPublicPage() {
   const profile = data.profile || {};
   const photo = apiAssetUrl(profile.profilePhoto);
   const primaryContact = type === "family" ? profile.emergencyContactNumber : type === "pet" ? profile.ownerContactNumber : type === "vehicle" ? profile.emergencyContactNumber : profile.contactNumber;
+  const primaryContactCountryCode = type === "family" ? profile.emergencyContactNumberCountryCode : type === "pet" ? profile.ownerContactNumberCountryCode : type === "vehicle" ? profile.emergencyContactNumberCountryCode : profile.contactNumberCountryCode;
   const primaryContactLabel = type === "family" ? (profile.emergencyContactName || "Emergency contact") : type === "pet" ? `Call ${profile.ownerName || "owner"}` : type === "vehicle" ? "Contact vehicle owner" : `Contact ${profile.ownerName || "owner"}`;
   const contactMode = type === "vehicle" ? profile.preferredContactMethod : "call";
   const secondaryNumber = type === "family" ? profile.secondaryEmergencyContactNumber : type === "pet" || type === "luggage" ? profile.secondaryContactNumber : "";
+  const secondaryContactCountryCode = type === "family" ? profile.secondaryEmergencyContactNumberCountryCode : profile.secondaryContactCountryCode;
   const secondaryLabel = type === "family" ? (profile.secondaryEmergencyContactName || "Secondary emergency contact") : "Secondary contact";
 
   const validTheme = ["#16834a", "#a3423b", "#425f93", "#827b70"].includes(data.themeColor);
@@ -230,8 +234,8 @@ export default function SafetyPublicPage() {
 
       <div className="safety-public__body">
         <div className="safety-public__actions">
-          <PhoneAction number={primaryContact} label={primaryContactLabel} mode={contactMode} />
-          {secondaryNumber && <PhoneAction number={secondaryNumber} label={secondaryLabel} secondary />}
+          <PhoneAction number={primaryContact} countryCode={primaryContactCountryCode} label={primaryContactLabel} mode={contactMode} />
+          {secondaryNumber && <PhoneAction number={secondaryNumber} countryCode={secondaryContactCountryCode} label={secondaryLabel} secondary />}
           {type === "luggage" && profile.emailAddress && (
             <a className="safety-public__action safety-public__action--secondary" href={`mailto:${profile.emailAddress}`}>
               <span className="safety-public__action-icon"><Icon name="mail" /></span>

@@ -1,4 +1,4 @@
-import { useNotificationMessage } from '../../common/notifications.js';
+import { notifyError, notifySuccess, useNotificationMessage } from '../../common/notifications.js';
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -29,7 +29,7 @@ const identities = [
     description: "NFC visiting cards, lead capture, and Google reviews for professionals and teams.",
     image: "/src/assets/images/Blinq Scan to Review Desk Display.png",
     icon: Store,
-    link: "/business-profile"
+    link: "/business-identity"
   },
   {
     title: "Professionals",
@@ -43,7 +43,7 @@ const identities = [
     description: "A link-in-bio that taps to share, with every link and social in one place.",
     image: "/src/assets/images/digital-business-card-for-freelancer.webp",
     icon: Globe,
-    link: "/creator-profile"
+    link: "/creator-identity"
   },
   {
     title: "Vehicle profile",
@@ -71,7 +71,14 @@ const identities = [
     description: "Emergency-ready QR tags for kids and loved ones.",
     image: "/src/assets/images/blinq_qr_keychain_logo_replaced.png",
     icon: Users,
-    link: "/family-safety"
+    link: "/family-profile"
+  },
+  {
+    title: "Collections",
+    description: "Emergency-ready QR tags for kids and loved ones.",
+    image: "/src/assets/images/Blinq NFC Product Collection Showcase.png",
+    icon: Users,
+    link: "/collections"
   }
 ];
 
@@ -774,8 +781,110 @@ function BlogSection() {
   );
 }
 
+
+
+/* START WHERE YOU NEED IT */
+function StartWhereYouNeedIt() {
+  const startingPoints = [
+    {
+      number: "01",
+      eyebrow: "NETWORKING",
+      title: "NFC Business Cards",
+      description: "Share your details with one simple tap.",
+      to: "/products",
+      featured: true
+    },
+    {
+      number: "02",
+      eyebrow: "CUSTOMER REVIEWS",
+      title: "Google Review Cards",
+      description: "Make it easier for customers to leave a review.",
+      to: "/products"
+    },
+    {
+      number: "03",
+      eyebrow: "FOR BUSINESSES",
+      title: "Bulk & Team Orders",
+      description: "Bring your people and brand together.",
+      to: "/business-identity"
+    },
+    {
+      number: "04",
+      eyebrow: "EVERYDAY SAFETY",
+      title: "QR Safety Tags",
+      description: "Explore pet, vehicle, travel and family tags.",
+      to: "/collections"
+    },
+    {
+      number: "05",
+      eyebrow: "YOUR DIGITAL IDENTITY",
+      title: "Create Your Blinq Profile",
+      description: "Build your profile and start sharing.",
+      to: "/signup"
+    }
+  ];
+
+  return (
+    <section className="rp-start" id="start-here">
+      <div className="rp-start__inner">
+        <div className="rp-start__heading">
+          <span className="rp-eyebrow">
+            <span className="rp-eyebrow__dot" />
+            START HERE
+          </span>
+
+          <h2>
+            Start Where
+            <br />
+            <em>You Need It.</em>
+          </h2>
+
+          <p>
+            Every business and every person has a different first step.
+            Choose the Blinq solution that fits what you want to do today.
+          </p>
+
+          <span className="rp-start__note">
+            ONE PLATFORM <i /> MANY WAYS TO CONNECT
+          </span>
+        </div>
+
+        <div className="rp-start__tags" aria-label="Explore Blinq solutions">
+          {startingPoints.map((item) => (
+            <Link
+              key={item.number}
+              to={item.to}
+              className={`rp-start__tag ${item.featured ? "rp-start__tag--featured" : ""}`}
+            >
+              <span className="rp-start__tag-number">{item.number}</span>
+
+              <span className="rp-start__tag-copy">
+                <small>{item.eyebrow}</small>
+                <strong>{item.title}</strong>
+                <span>{item.description}</span>
+              </span>
+
+              <span className="rp-start__tag-arrow" aria-hidden="true">
+                <ArrowUpRight size={16} strokeWidth={1.8} />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      <div className="rp-start__bottom">
+        <span>01 / 05</span>
+        <div className="rp-start__bottom-line" />
+        <p>Pick a path. We’ll take it from there.</p>
+      </div>
+    </section>
+  );
+}
+
 /* HOME PAGE */
 export default function Home() {
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterSubmitting, setNewsletterSubmitting] = useState(false);
   const homeSchema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -798,6 +907,18 @@ export default function Home() {
       }
     ]
   };
+
+  async function subscribeToNewsletter(event) {
+    event.preventDefault();
+    setNewsletterSubmitting(true);
+    try {
+      const result = await apiRequest("/newsletter/subscribe", { method: "POST", body: { email: newsletterEmail } });
+      notifySuccess(result.message || "You’re subscribed to the Blinq newsletter.");
+      setNewsletterEmail("");
+    } catch (error) {
+      if (!error.notificationShown) notifyError(error.message || "We could not save your email. Please try again.");
+    } finally { setNewsletterSubmitting(false); }
+  }
 
   return (
     <>
@@ -954,6 +1075,18 @@ export default function Home() {
 
         {/* FREQUENTLY ASKED QUESTIONS */}
         <FAQSection />
+
+        {/* START WHERE YOU NEED IT */}
+        <StartWhereYouNeedIt />
+
+        <section className="rp-newsletter" aria-labelledby="rp-newsletter-title">
+          <div className="rp-newsletter__copy"><span className="rp-eyebrow">THE BLINQ LETTER</span><h2 id="rp-newsletter-title">A little more <em>signal.</em></h2><p>Get product news, useful ideas and updates from Blinq in your inbox.</p></div>
+          <form className="rp-newsletter__form" onSubmit={subscribeToNewsletter}>
+            <label htmlFor="rp-newsletter-email">Email address</label>
+            <div><input id="rp-newsletter-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required maxLength={254} value={newsletterEmail} onChange={(event) => setNewsletterEmail(event.target.value)} /><button type="submit" disabled={newsletterSubmitting}>{newsletterSubmitting ? "Joining…" : "Subscribe"}<ArrowRight size={16} /></button></div>
+            <small>Occasional updates. Every email includes an unsubscribe link.</small>
+          </form>
+        </section>
 
         {/* CONTACT */}
         <section className="rp-contact" id="contact">

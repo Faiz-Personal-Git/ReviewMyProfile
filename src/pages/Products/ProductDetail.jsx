@@ -9,6 +9,7 @@ import { useCart } from "../../cart/useCart.js";
 
 import { useCatalogProducts } from "../../common/useCatalogProducts.js";
 import Loader from "../../components/common/Loader.jsx";
+
 import VehicleSafetyTags from "../SafetyTags/VehicleSafetyTags.jsx";
 import ChildSafetyTags from "../SafetyTags/ChildSafetyTags.jsx";
 import PetSafetyTags from "../SafetyTags/PetSafetyTags.jsx";
@@ -17,7 +18,9 @@ import GoogleReviewCard from "../GoogleReview/GoogleReviewCard.jsx";
 import GoogleReviewStandee from "../GoogleReview/GoogleReviewStandee.jsx";
 import GoogleReviewCombo from "../GoogleReview/GoogleReviewCombo.jsx";
 import MetalTeamPack from "../NFCCard/MetalTeamPack.jsx";
+import MetalNFCCard from "../NFCCard/MetalNFCCard.jsx";
 import WoodenNFCCard from "../NFCCard/WoodenNFCCard.jsx";
+import PVCNFCBusinessCard from "../NFCCard/PVCNFCBusinessCard.jsx";
 
 import "./ProductDetail.css";
 
@@ -30,7 +33,10 @@ const productComponentMap = {
   "google-review-standee": GoogleReviewStandee,
   "google-review-standee-combo": GoogleReviewCombo,
   "metal-nfc-business-card-team-pack": MetalTeamPack,
+  "metal-nfc-business-card": MetalNFCCard,
   "wooden-nfc-business-card": WoodenNFCCard,
+  "pvc-nfc-business-card": PVCNFCBusinessCard,
+  "nfc-business-card": PVCNFCBusinessCard,
 };
 
 export default function ProductDetail() {

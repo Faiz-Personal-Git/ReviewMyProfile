@@ -1,0 +1,37 @@
+.phone-number-input { position: relative; width: 100%; }
+.phone-number-input__control { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px; width: 100%; }
+.phone-number-input__country-button,
+.phone-number-input__control > input {
+  min-height: 48px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #fff;
+  color: #25312d;
+  font: inherit;
+}
+.phone-number-input__country-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 128px; padding: 0 13px; cursor: pointer; }
+.phone-number-input__country-button:disabled { cursor: not-allowed; opacity: .65; }
+.phone-number-input__flag { font-size: 22px; line-height: 1; }
+.phone-number-input__india-flag { display: block; width: 24px; height: 16px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(20, 30, 26, .12); }
+.phone-number-input__control > input { width: 100%; min-width: 0; padding: 0 16px; outline: none; }
+.phone-number-input__control > input:focus { border-color: #16834a; box-shadow: 0 0 0 3px rgba(22, 131, 74, .12); }
+.phone-number-input__control > input::placeholder { color: #a3a7ad; }
+.phone-number-input__popover { position: absolute; top: calc(100% + 8px); left: 0; z-index: 300; width: min(430px, calc(100vw - 32px)); padding: 10px; border: 1px solid rgba(32, 43, 39, .12); border-radius: 18px; background: #fff; box-shadow: 0 16px 44px rgba(20, 30, 26, .2); }
+.phone-number-input__search { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 12px; border: 1px solid #28342f; border-radius: 11px; color: #68716b; }
+.phone-number-input__search input { width: 100%; border: 0; outline: 0; color: #24302b; font: inherit; }
+.phone-number-input__search input::placeholder { color: #969ba1; }
+.phone-number-input__country-list { max-height: 360px; margin-top: 6px; overflow-y: auto; overscroll-behavior: contain; }
+.phone-number-input__country-option { display: grid; grid-template-columns: 28px 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: #303a35; text-align: left; font: inherit; cursor: pointer; }
+.phone-number-input__country-option:hover,
+.phone-number-input__country-option[aria-selected="true"] { background: #f2f4f1; }
+.phone-number-input__option-flag { font-size: 20px; }
+.phone-number-input__option-flag .phone-number-input__india-flag { width: 22px; height: 15px; }
+.phone-number-input__iso { color: #52615a; font-size: 12px; }
+.phone-number-input__country-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone-number-input__dial-code { color: #858c90; white-space: nowrap; }
+.phone-number-input__empty { padding: 14px; color: #7c8580; text-align: center; }
+@media (max-width: 480px) {
+  .phone-number-input__control { gap: 8px; }
+  .phone-number-input__country-button { min-width: 112px; gap: 6px; padding: 0 9px; }
+  .phone-number-input__popover { width: min(430px, calc(100vw - 24px)); }
+}

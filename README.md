@@ -11,6 +11,34 @@ ReviewMyProfile is a React storefront backed by an Express and MongoDB API.
 
 The sign-up page calls `POST /users/signup`, then signs the new customer in through `POST /auth/signin`. Sign-in stores the returned bearer token and user data in `sessionStorage` for the current browser tab. Sign-out clears that local session.
 
+## Password reset email
+
+Password recovery uses `POST /api/v1/auth/forgot-password`, a one-time SHA-256-hashed token that expires after one hour, `POST /api/v1/auth/reset-password/validate`, and `POST /api/v1/auth/reset-password`. Email delivery goes through the shared backend `sendEmail` service; templates live in `backend/src/templates/email`.
+
+For local Resend testing, add these variables to `backend/.env`:
+
+```env
+RESEND_API_KEY=re_your_resend_api_key
+RESEND_FROM_EMAIL=Blinq <onboarding@resend.dev>
+PASSWORD_RESET_URL=http://localhost:5173/reset-password
+```
+
+The forgot-password request checks the submitted email against the encrypted account email and reports when no account exists. For a match, it sends the reset link to that same address. Resend's `onboarding@resend.dev` sender is for testing and can only deliver to the email address associated with the Resend account. A Gmail address cannot be used as the From address without owning and verifying a sending domain. Once a domain is available, verify it in Resend and set `RESEND_FROM_EMAIL` to an address on that domain. Set the server-only Resend variables in the backend hosting environment; never put `RESEND_API_KEY` in frontend variables.
+
+## Public profile contact forms
+
+Business, Creator, and Professional public profiles show a contact form at the end of the profile. Submissions create the same dashboard lead record as the enquiry popup. Cloudflare Turnstile is verified by the backend before a lead is saved. For local development, set `NODE_ENV=development` and use Cloudflare's official test keys:
+
+```env
+# Root .env
+VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+
+# backend/.env
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+```
+
+For deployment, set a real `VITE_TURNSTILE_SITE_KEY` before building the frontend and set the matching real `TURNSTILE_SECRET_KEY` in the backend environment. Never use Cloudflare's test keys in production.
+
 ## Google Review Card subscription checkout
 
 The current first offer is a Google Review Card subscription for ₹99/month. After account creation, customers are sent to `/payment`, where the offer is loaded from the API and the server creates a Razorpay subscription before opening Checkout. The server verifies the Checkout signature and confirms the subscription state before granting dashboard access. Subscription lifecycle events are synchronized through the Razorpay webhook.

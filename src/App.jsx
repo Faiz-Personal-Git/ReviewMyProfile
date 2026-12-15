@@ -1,5 +1,5 @@
 
-import { useEffect,Suspense } from "react";
+import { useEffect, Suspense } from "react";
 import {
   Routes,
   Route,
@@ -23,6 +23,8 @@ import {
   // Authentication
   SignIn,
   SignUp,
+  ForgotPassword,
+  ResetPassword,
   MasterDashboard,
   AccountProfile,
 
@@ -33,6 +35,8 @@ import {
   Products,
   ProductDetail,
   CartPage,
+  Blogs,
+  BlogDetail,
 
   // Vehicle
   VehicleProfile,
@@ -66,10 +70,74 @@ import {
 
   Loader,
 
+  BusinessIdentity,
+  SalonOwner,
+  Jewellers,
+  Contractors,
+  GymTrainers,
+  PestControl,
+  FashionDesigners,
+  DJs,
+  WeddingPlanners,
+  TravelAgents,
+  TiffinServices,
+  Caterers,
+  Electricians,
+  Plumbers,
+  ProfessionalProfile,
+  Lawyers,
+  Physiotherapists,
+  MakeupArtists,
+  Pandits,
+  Photographers,
+  LICAgents,
+  InteriorDesigners,
+  Dentists,
+  Engineers,
+  Architects,
+  FinancialAdvisors,
+  InsuranceAgents,
+  Astrologers,
+  GraphicDesigners,
+  CreatorIdentity,
+  LinktreeAlternative,
+  PetProfile,
+  FamilyProfile,
+  TravelProfile,
+  Collections,
+  NFCCard,
+  PoplAlternative,
+  HiHelloAlternative,
+  TapMoAlternative,
+  TapOnnAlternative,
+  WhatsAppBusinessCard,
+  DigitalBusinessCard,
+
+
 } from "./common";
 
 function isPublicProfileRoute(pathname) {
   const path = pathname.replace(/\/+$/, "") || "/";
+
+  if (path === "/blogs" || path.startsWith("/blogs/")) return false;
+
+  // Business Identity pages should show Header and Footer
+  if (
+    path === "/business-identity" ||
+    path.startsWith("/business-identity/") ||
+    path === "/professional-profile" ||
+    path.startsWith("/professional-profile/") ||
+    path === "/creator-identity" ||
+    path.startsWith("/creator-identity/") ||
+    path === "/pet-profile" ||
+    path === "/family-profile" ||
+    path === "/travel-profile" ||
+    path === "/collections" ||
+    path.startsWith("/collections/")
+
+  ) {
+    return false;
+  }
 
   // Fixed public profile routes
   if (
@@ -91,20 +159,23 @@ function isPublicProfileRoute(pathname) {
     return true;
   }
 
-  // Dynamic single-slug public profiles
   const reservedRoutes = [
     "/",
     "/signin",
     "/signup",
+    "/forgot-password",
     "/payment",
     "/cart",
     "/products",
+    "/blogs",
     "/dashboard",
     "/vehicle-profile",
     "/car-sampark-tag",
     "/thank-you",
     "/unauthorized",
     "/admin/orders",
+    "/whatsapp-business-card",
+    "/create-digital-business-card",
   ];
 
   if (reservedRoutes.includes(path)) return false;
@@ -161,8 +232,12 @@ function App() {
 
               <Route path="/signin" element={<SignIn />} />
               <Route path="/signup" element={<SignUp />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password/:token" element={<ResetPassword />} />
               <Route path="/payment" element={<PaymentPage />} />
               <Route path="/cart" element={<CartPage />} />
+              <Route path="/blogs" element={<Blogs />} />
+              <Route path="/blogs/:slug" element={<BlogDetail />} />
 
               {/* Dashboards */}
               <Route path="/dashboard" element={<MasterDashboard />} />
@@ -194,6 +269,62 @@ function App() {
               <Route path="/safety/:publicCode" element={<FamilySafetyPublicProfile />} />
               <Route path="/thank-you" element={<GoogleReviewThankYou />} />
 
+              <Route path="/pet-profile" element={<PetProfile />} />
+              <Route path="/family-profile" element={<FamilyProfile />} />
+              <Route path="/travel-profile" element={<TravelProfile />} />
+
+              <Route path="/whatsapp-business-card" element={<WhatsAppBusinessCard />} />
+              <Route path="/create-digital-business-card" element={<DigitalBusinessCard />} />
+
+              <Route path="/business-identity">
+                <Route index element={<BusinessIdentity />} />
+                <Route path="salon-owners" element={<SalonOwner />} />
+                <Route path="jewellers" element={<Jewellers />} />
+                <Route path="contractors" element={<Contractors />} />
+                <Route path="gym-trainers" element={<GymTrainers />} />
+                <Route path="pest-control" element={<PestControl />} />
+                <Route path="fashion-designers" element={<FashionDesigners />} />
+                <Route path="djs" element={<DJs />} />
+                <Route path="wedding-planners" element={<WeddingPlanners />} />
+                <Route path="travel-agents" element={<TravelAgents />} />
+                <Route path="tiffin-services" element={<TiffinServices />} />
+                <Route path="electricians" element={<Electricians />} />
+                <Route path="plumbers" element={<Plumbers />} />
+                <Route path="caterers" element={<Caterers />} />
+              </Route>
+
+              <Route path="/professional-profile">
+                <Route index element={<ProfessionalProfile />} />
+                <Route path="lawyers" element={<Lawyers />} />
+                <Route path="physiotherapists" element={<Physiotherapists />} />
+                <Route path="makeup-artists" element={<MakeupArtists />} />
+                <Route path="pandits" element={<Pandits />} />
+                <Route path="photographers" element={<Photographers />} />
+                <Route path="lic-agents" element={<LICAgents />} />
+                <Route path="interior-designers" element={<InteriorDesigners />} />
+                <Route path="dentists" element={<Dentists />} />
+                <Route path="engineers" element={<Engineers />} />
+                <Route path="architects" element={<Architects />} />
+                <Route path="financial-advisors" element={<FinancialAdvisors />} />
+                <Route path="insurance-agents" element={<InsuranceAgents />} />
+                <Route path="astrologers" element={<Astrologers />} />
+                <Route path="graphic-designers" element={<GraphicDesigners />} />
+              </Route>
+
+              <Route path="/creator-identity">
+                <Route index element={<CreatorIdentity />} />
+                <Route path="linktree-alternative-for-creators" element={<LinktreeAlternative />} />
+                <Route path="popl-alternative-india" element={<PoplAlternative />} />
+                <Route path="hihello-alternative-india" element={<HiHelloAlternative />} />
+                <Route path="tapmo-alternative-india" element={<TapMoAlternative />} />
+                <Route path="tapon-alternative-india" element={<TapOnnAlternative />} />
+              </Route>
+
+              <Route path="/collections">
+                <Route index element={<Collections />} />
+                <Route path="nfc-cards" element={<NFCCard />} />
+              </Route>
+
               {/* Admin */}
               <Route
                 path="/admin/orders"
@@ -203,6 +334,7 @@ function App() {
               {/* Vehicle Pages */}
               <Route path="/vehicle-profile" element={<VehicleProfile />} />
               <Route path="/car-sampark-tag" element={<CarSamparkTag />} />
+
 
               {/* Products */}
               <Route path="/products" element={<Products />} />

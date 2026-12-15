@@ -7,7 +7,7 @@ const resolveProductImage = (image) => {
 };
 
 const legacyIdsBySlug = {
-  "profiletap-nfc-business-card": "business-card",
+  "nfc-business-card": "business-card",
   "pvc-nfc-business-card": "pvc-nfc-business-card",
   "metal-nfc-business-card": "metal-business-card",
   "wooden-nfc-business-card": "wooden-nfc-business-card",

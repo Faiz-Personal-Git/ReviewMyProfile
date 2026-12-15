@@ -16,6 +16,7 @@ const footerLinks = {
     { label: "Get in touch", href: "/#contact" },
   ],
   Resources: [
+    { label: "Blinq Journal", href: "/blogs" },
     { label: "How it works", href: "/#how-it-works" },
     { label: "Product collections", href: "/#categories" },
     { label: "Support", href: "mailto:hello@blinq.com" },

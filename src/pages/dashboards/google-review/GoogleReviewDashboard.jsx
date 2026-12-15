@@ -9,15 +9,18 @@ import { useAuth } from "../../../auth/AuthContext.jsx";
 
 import MediaPicker from "../../../components/MediaPicker.jsx";
 import Loader from "../../../components/common/Loader.jsx";
+import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
 import PackageCardMarketplace from "../../../components/PackageCardMarketplace.jsx";
 
 import "./GoogleReviewDashboard.css";
+import DashboardHome from "../DashboardHome.jsx";
 
 const emptyBusiness = {
   businessName: "",
   businessCategory: "",
   businessEmail: "",
   businessPhone: "",
+  businessPhoneCountryCode: "+91",
   website: "",
   googleReviewUrl: "",
   googlePlaceId: "",
@@ -68,7 +71,7 @@ export default function GoogleReviewDashboard() {
   const navigate = useNavigate();
 
   const [dashboard, setDashboard] = useState(null);
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState("home");
 
   const [business, setBusiness] = useState(emptyBusiness);
   const [slug, setSlug] = useState("");
@@ -360,7 +363,7 @@ export default function GoogleReviewDashboard() {
             aria-label="Dashboard sections"
           >
             {[
-              ["overview", "▦", "Overview"],
+              ["home", "⌂", "Home"], ["overview", "▦", "Overview"],
               ["insights", "▤", "Insights"],
               ["plan", "₹", "Plan details"],
             ].map(([id, icon, label]) => (
@@ -431,7 +434,7 @@ export default function GoogleReviewDashboard() {
               aria-label="Dashboard sections"
             >
               {[
-                ["overview", "Overview"],
+                ["home", "Home"], ["overview", "Overview"],
                 ["insights", "Insights"],
                 ["plan", "Plan details"],
               ].map(([id, label]) => (
@@ -463,6 +466,7 @@ export default function GoogleReviewDashboard() {
               </p>
             )}
 
+            {activeTab === "home" && <DashboardHome />}
             {activeTab === "overview" && (
               <>
                 <div className="gr-workspace-grid">
@@ -511,14 +515,7 @@ export default function GoogleReviewDashboard() {
                           }
                         />
 
-                        <TextField
-                          label="Business phone"
-                          type="tel"
-                          value={business.businessPhone}
-                          onChange={(value) =>
-                            updateBusiness("businessPhone", value)
-                          }
-                        />
+                        <label className="gr-field"><span>Business phone</span><PhoneNumberInput value={business.businessPhone} countryCode={business.businessPhoneCountryCode} onValueChange={(value) => updateBusiness("businessPhone", value)} onCountryCodeChange={(value) => updateBusiness("businessPhoneCountryCode", value)} /></label>
 
                         <TextField
                           label="Website"

@@ -5,8 +5,8 @@
 .safety-tag-dashboard .safety-mobile-preview__frame {
   position: relative;
   display: block;
-  width: min(100%, 320px) !important;
-  max-width: 320px !important;
+  width: min(100%, 280px) !important;
+  max-width: 280px !important;
   height: auto;
   min-height: 0;
   aspect-ratio: 393 / 852;
@@ -16,7 +16,7 @@
   padding: 7px;
   overflow: hidden;
   border: 1px solid #bbc2be;
-  border-radius: 54px;
+  border-radius: 48px;
   background: linear-gradient(145deg, #dfe3df 0%, #313733 7%, #101311 14%, #171b18 92%, #b9c0bb 100%);
   box-shadow: 0 18px 40px #15231c24, inset 0 0 0 2px #ffffff18;
 }
@@ -70,8 +70,8 @@
   margin: 0 !important;
   overflow: hidden auto !important;
   border: 0;
-  border-radius: 46px;
-  clip-path: inset(0 round 46px);
+  border-radius: 41px;
+  clip-path: inset(0 round 41px);
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -88,13 +88,13 @@
   .gr-dashboard .gr-review-phone,
   .gr-social-dashboard .social-mobile-preview__frame,
   .safety-tag-dashboard .safety-mobile-preview__frame {
-    border-radius: 48px;
+    border-radius: 44px;
   }
 
   .dp-dashboard .dp-phone-screen,
   .gr-dashboard .gr-review-phone__screen,
   .gr-social-dashboard .social-mobile-preview__screen,
   .safety-tag-dashboard .safety-mobile-preview__screen {
-    border-radius: 40px;
+    border-radius: 37px;
   }
 }

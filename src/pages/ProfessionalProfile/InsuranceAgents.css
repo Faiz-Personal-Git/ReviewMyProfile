@@ -1,0 +1,1629 @@
+/* =========================================================
+   BLINQ — DENTISTS LANDING PAGE
+   All styles are scoped to .rp-insurance-agents.
+   Does not modify the homepage/global design system.
+   ========================================================= */
+
+.rp-insurance-agents {
+  --dt-paper: #F3F0E7;
+  --dt-paper-2: #DEDCD0;
+  --dt-chalk: #EAE8DF;
+  --dt-ink: #202B27;
+  --dt-deep: #293831;
+  --dt-muted: #667067;
+  --dt-sage: #AEB5A5;
+  --dt-accent: #798879;
+  --dt-line: rgba(32, 43, 39, .15);
+  color: var(--dt-ink);
+  background: var(--dt-paper);
+  overflow: clip;
+}
+
+.rp-insurance-agents,
+.rp-insurance-agents * {
+  box-sizing: border-box;
+}
+
+.rp-insurance-agents img {
+  display: block;
+  max-width: 100%;
+}
+
+.rp-insurance-agents a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.rp-insurance-agents button,
+.rp-insurance-agents a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rp-insurance-agents .dt-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dt-muted);
+  font: 800 9px/1.5 "Geist", sans-serif;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+
+.rp-insurance-agents .dt-eyebrow i {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: var(--dt-accent);
+  box-shadow: 0 0 0 4px rgba(121, 136, 121, .13);
+}
+
+.rp-insurance-agents .dt-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 45px;
+  padding: 0 17px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  font: 800 10px/1 "Geist", sans-serif;
+  transition: transform .22s ease, background .22s ease, border-color .22s ease;
+}
+
+.rp-insurance-agents .dt-button:hover {
+  transform: translateY(-2px);
+}
+
+.rp-insurance-agents .dt-button--dark {
+  color: var(--dt-paper);
+  background: var(--dt-ink);
+}
+
+.rp-insurance-agents .dt-button--dark:hover {
+  background: #35463D;
+}
+
+.rp-insurance-agents .dt-button--outline {
+  color: var(--dt-ink);
+  border-color: rgba(32, 43, 39, .28);
+  background: transparent;
+}
+
+.rp-insurance-agents .dt-button--light {
+  color: var(--dt-ink);
+  background: var(--dt-sage);
+}
+
+.rp-insurance-agents .dt-button--white-outline {
+  color: var(--dt-paper);
+  border-color: rgba(243, 240, 231, .42);
+  background: transparent;
+}
+
+/* HERO */
+
+.rp-insurance-agents .dt-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 62px);
+  min-height: 570px;
+  padding: 34px clamp(24px, 5vw, 76px);
+  background: var(--dt-paper);
+  isolation: isolate;
+}
+
+.rp-insurance-agents .dt-hero::before {
+  position: absolute;
+  z-index: -1;
+  left: -140px;
+  bottom: -190px;
+  width: 460px;
+  height: 460px;
+  border: 1px solid rgba(32, 43, 39, .08);
+  border-radius: 50%;
+  box-shadow: 0 0 0 34px rgba(32, 43, 39, .025),
+              0 0 0 68px rgba(32, 43, 39, .018);
+  content: "";
+  pointer-events: none;
+}
+
+.rp-insurance-agents .dt-hero__copy {
+  width: 100%;
+  max-width: 590px;
+  padding: 25px 0 25px clamp(0px, 2vw, 30px);
+}
+
+.rp-insurance-agents .dt-hero h1 {
+  max-width: 650px;
+  margin: 19px 0 17px;
+  color: var(--dt-ink);
+  font: 600 clamp(48px, 5.8vw, 79px)/.94 "Newsreader", serif;
+  letter-spacing: -.06em;
+}
+
+.rp-insurance-agents .dt-hero h1 em,
+.rp-insurance-agents .dt-section-head h2 em,
+.rp-insurance-agents .dt-before-after__heading h2 em,
+.rp-insurance-agents .dt-use__heading h2 em,
+.rp-insurance-agents .dt-cta h2 em,
+.rp-insurance-agents .dt-contact h2 em {
+  color: var(--dt-accent);
+  font-weight: 500;
+}
+
+.rp-insurance-agents .dt-hero__copy > p {
+  max-width: 465px;
+  margin: 0;
+  color: var(--dt-muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.rp-insurance-agents .dt-hero__points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 17px;
+  margin-top: 23px;
+}
+
+.rp-insurance-agents .dt-hero__points span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #4D5B50;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.rp-insurance-agents .dt-hero__points svg {
+  color: var(--dt-accent);
+}
+
+.rp-insurance-agents .dt-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 27px;
+}
+
+.rp-insurance-agents .dt-hero__visual {
+  position: relative;
+  min-width: 0;
+  min-height: 490px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--dt-paper-2);
+  box-shadow: 0 22px 55px rgba(40, 32, 23, .12);
+}
+
+.rp-insurance-agents .dt-hero__visual > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform .7s ease;
+}
+
+.rp-insurance-agents .dt-hero__visual:hover > img {
+  transform: scale(1.035);
+}
+
+.rp-insurance-agents .dt-hero__visual::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 48%, rgba(25, 35, 30, .53));
+  content: "";
+  pointer-events: none;
+}
+
+.rp-insurance-agents .dt-hero__note {
+  position: absolute;
+  z-index: 1;
+  right: 23px;
+  bottom: 21px;
+  left: 23px;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--dt-paper);
+}
+
+.rp-insurance-agents .dt-hero__note span {
+  max-width: 190px;
+  color: #DEDCD0;
+  font: 800 8px/1.6 "Geist", sans-serif;
+  letter-spacing: .14em;
+}
+
+.rp-insurance-agents .dt-hero__note b {
+  font: 500 24px/1.05 "Newsreader", serif;
+}
+
+/* INTRO STRIP */
+
+.rp-insurance-agents .dt-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  padding: 19px clamp(24px, 6vw, 90px);
+  color: var(--dt-paper);
+  background: var(--dt-ink);
+}
+
+.rp-insurance-agents .dt-intro .dt-eyebrow {
+  color: var(--dt-sage);
+}
+
+.rp-insurance-agents .dt-intro p {
+  margin: 6px 0 0;
+  font: 500 clamp(20px, 2.4vw, 31px)/1.12 "Newsreader", serif;
+}
+
+.rp-insurance-agents .dt-intro p em {
+  color: var(--dt-sage);
+}
+
+.rp-insurance-agents .dt-intro__steps {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #DEDCD0;
+  font: 800 9px "Geist", sans-serif;
+  letter-spacing: .12em;
+}
+
+.rp-insurance-agents .dt-intro__steps i {
+  width: 34px;
+  height: 1px;
+  background: var(--dt-accent);
+}
+
+.rp-insurance-agents .dt-intro__steps small {
+  margin-left: 7px;
+  color: var(--dt-sage);
+  font-size: 8px;
+}
+
+/* SHARED SECTION HEAD */
+
+.rp-insurance-agents .dt-section-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  width: min(1440px, 100%);
+  margin: 0 auto 25px;
+}
+
+.rp-insurance-agents .dt-section-head h2 {
+  margin: 10px 0 7px;
+  font: 600 clamp(34px, 4.3vw, 56px)/.98 "Newsreader", serif;
+  letter-spacing: -.045em;
+}
+
+.rp-insurance-agents .dt-section-head p {
+  max-width: 570px;
+  margin: 0;
+  color: var(--dt-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.rp-insurance-agents .dt-count {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border: 1px solid var(--dt-line);
+  border-radius: 30px;
+  color: var(--dt-muted);
+  font: 800 8px "Geist", sans-serif;
+  letter-spacing: .1em;
+  white-space: nowrap;
+}
+
+/* PRODUCTS */
+
+.rp-insurance-agents .dt-products {
+  padding: 68px clamp(20px, 5vw, 72px) 76px;
+  background: var(--dt-paper);
+}
+
+.rp-insurance-agents .dt-products__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: min(1100px, 100%);
+  margin: 0 auto;
+}
+
+.rp-insurance-agents .dt-product {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 11px 11px 15px;
+  border: 1px solid rgba(32, 43, 39, .1);
+  background: var(--dt-chalk);
+  transition: transform .28s ease, box-shadow .28s ease;
+}
+
+.rp-insurance-agents .dt-product:nth-child(2) {
+  background: #E7EAE2;
+}
+
+.rp-insurance-agents .dt-product:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 17px 35px rgba(40, 35, 25, .1);
+}
+
+.rp-insurance-agents .dt-product__image {
+  position: relative;
+  display: block;
+  aspect-ratio: 1.28 / 1;
+  overflow: hidden;
+  background: #E4E1D7;
+}
+
+.rp-insurance-agents .dt-product__image img {
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  transition: transform .45s ease;
+}
+
+.rp-insurance-agents .dt-product:hover .dt-product__image img {
+  transform: scale(1.055);
+}
+
+.rp-insurance-agents .dt-product__image > span {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 6px 9px;
+  color: var(--dt-paper);
+  background: var(--dt-accent);
+  font: 800 8px "Geist", sans-serif;
+  letter-spacing: .08em;
+}
+
+.rp-insurance-agents .dt-product__info {
+  padding: 13px 3px 0;
+}
+
+.rp-insurance-agents .dt-product h3 {
+  min-height: 34px;
+  margin: 0 0 8px;
+  font: 700 13px/1.4 "Geist", sans-serif;
+}
+
+.rp-insurance-agents .dt-product__price {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.rp-insurance-agents .dt-product__price strong {
+  font: 800 22px "Geist", sans-serif;
+  letter-spacing: -.055em;
+}
+
+.rp-insurance-agents .dt-product__price del {
+  color: var(--dt-muted);
+  font-size: 10px;
+}
+
+.rp-insurance-agents .dt-product__info > small {
+  display: block;
+  margin-top: 4px;
+  color: var(--dt-accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* PROOF STRIP */
+
+.rp-insurance-agents .dt-proof {
+  display: grid;
+  grid-template-columns: .8fr 1.2fr;
+  align-items: center;
+  gap: 38px;
+  padding: 35px clamp(22px, 5vw, 72px);
+  background: #E8E1D5;
+}
+
+.rp-insurance-agents .dt-proof__heading h2 {
+  max-width: 390px;
+  margin: 9px 0 0;
+  font: 600 clamp(29px, 3.3vw, 43px)/1 "Newsreader", serif;
+  letter-spacing: -.04em;
+}
+
+.rp-insurance-agents .dt-proof__heading h2 em {
+  color: var(--dt-accent);
+  font-weight: 500;
+}
+
+.rp-insurance-agents .dt-proof__logos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.rp-insurance-agents .dt-proof__logos span {
+  display: grid;
+  place-items: center;
+  min-height: 43px;
+  padding: 8px;
+  border-bottom: 1px solid rgba(32, 43, 39, .15);
+  color: #59645B;
+  font: 800 9px "Geist", sans-serif;
+  letter-spacing: .07em;
+  text-align: center;
+}
+
+/* FEATURES */
+
+.rp-insurance-agents .dt-features {
+  padding: 70px clamp(20px, 5vw, 72px) 76px;
+  background: var(--dt-paper);
+}
+
+.rp-insurance-agents .dt-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: min(1440px, 100%);
+  margin: 0 auto;
+}
+
+.rp-insurance-agents .dt-feature {
+  position: relative;
+  min-height: 205px;
+  padding: 23px 22px;
+  border: 1px solid rgba(32, 43, 39, .12);
+  background: var(--dt-chalk);
+}
+
+.rp-insurance-agents .dt-feature:nth-child(even) {
+  background: #E7EAE2;
+}
+
+.rp-insurance-agents .dt-feature__number {
+  position: absolute;
+  top: 19px;
+  right: 19px;
+  color: rgba(32, 43, 39, .38);
+  font: 800 9px "Geist", sans-serif;
+  letter-spacing: .12em;
+}
+
+.rp-insurance-agents .dt-feature__icon {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(121, 136, 121, .42);
+  border-radius: 50%;
+  color: var(--dt-accent);
+}
+
+.rp-insurance-agents .dt-feature h3 {
+  margin: 0 0 8px;
+  font: 700 14px "Geist", sans-serif;
+}
+
+.rp-insurance-agents .dt-feature p {
+  max-width: 360px;
+  margin: 0;
+  color: var(--dt-muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* PAPER CARD VS DIGITAL */
+
+.rp-insurance-agents .dt-before-after {
+  padding: 70px clamp(20px, 5vw, 72px);
+  background: #E8E1D5;
+}
+
+.rp-insurance-agents .dt-before-after__heading {
+  max-width: 760px;
+  margin: 0 auto 29px;
+  text-align: center;
+}
+
+.rp-insurance-agents .dt-before-after__heading h2 {
+  margin: 10px 0;
+  font: 600 clamp(38px, 4.8vw, 60px)/.98 "Newsreader", serif;
+  letter-spacing: -.05em;
+}
+
+.rp-insurance-agents .dt-before-after__heading h2 em {
+  color: var(--dt-accent);
+  font-weight: 500;
+}
+
+.rp-insurance-agents .dt-before-after__heading p {
+  max-width: 540px;
+  margin: 0 auto;
+  color: var(--dt-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.rp-insurance-agents .dt-before-after__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: min(1100px, 100%);
+  margin: 0 auto;
+}
+
+.rp-insurance-agents .dt-before-after__grid article {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid rgba(32, 43, 39, .12);
+  background: var(--dt-paper);
+}
+
+.rp-insurance-agents .dt-before-after__label {
+  color: var(--dt-accent);
+  font: 800 9px "Geist", sans-serif;
+  letter-spacing: .14em;
+}
+
+.rp-insurance-agents .dt-before-after__grid h3 {
+  margin: 8px 0 14px;
+  font: 500 27px/1.1 "Newsreader", serif;
+}
+
+.rp-insurance-agents .dt-before-after__grid img {
+  width: 100%;
+  height: 235px;
+  object-fit: cover;
+  background: var(--dt-paper-2);
+}
+
+.rp-insurance-agents .dt-before-after__grid ul {
+  display: grid;
+  gap: 8px;
+  margin: 17px 0 0;
+  padding-left: 17px;
+  color: var(--dt-muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.rp-insurance-agents .dt-before-after__grid article > b {
+  display: block;
+  margin-top: 17px;
+  color: var(--dt-accent);
+  font: 800 9px "Geist", sans-serif;
+  letter-spacing: .14em;
+}
+
+/* EARLY TRACTION */
+
+.rp-insurance-agents .dt-traction {
+  padding: 37px clamp(22px, 5vw, 72px);
+  color: var(--dt-paper);
+  background: var(--dt-ink);
+}
+
+.rp-insurance-agents .dt-traction__container {
+  display: grid;
+  grid-template-columns: minmax(190px, .7fr) 2fr;
+  align-items: center;
+  gap: 40px;
+  width: min(1300px, 100%);
+  margin: 0 auto;
+}
+
+.rp-insurance-agents .dt-traction__heading .dt-eyebrow {
+  color: var(--dt-sage);
+}
+
+.rp-insurance-agents .dt-traction__heading h2 {
+  margin: 8px 0 3px;
+  font: 500 31px/1 "Newsreader", serif;
+}
+
+.rp-insurance-agents .dt-traction__heading > p {
+  margin: 0;
+  color: var(--dt-sage);
+  font-size: 10px;
+}
+
+.rp-insurance-agents .dt-traction__timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rp-insurance-agents .dt-traction__item {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  min-width: 0;
+  padding: 10px 0 10px 17px;
+  border-left: 1px solid rgba(255, 255, 255, .18);
+}
+
+.rp-insurance-agents .dt-traction__icon {
+  display: grid;
+  grid-row: 1 / 3;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid rgba(174, 181, 165, .45);
+  border-radius: 50%;
+  color: var(--dt-sage);
+}
+
+.rp-insurance-agents .dt-traction__item strong {
+  font: 800 clamp(21px, 2.2vw, 28px)/1 "Geist", sans-serif;
+  letter-spacing: -.06em;
+}
+
+.rp-insurance-agents .dt-traction__item h3 {
+  margin: 4px 0 0;
+  color: #DEDCD0;
+  font: 600 10px/1.4 "Geist", sans-serif;
+}
+
+.rp-insurance-agents .dt-traction__item > p {
+  display: none;
+}
+
+/* WHERE DENTISTS USE IT */
+
+.rp-insurance-agents .dt-use {
+  display: grid;
+  grid-template-columns: .8fr 1.2fr;
+  gap: 55px;
+  padding: 72px clamp(20px, 5vw, 72px);
+  background: var(--dt-paper);
+}
+
+.rp-insurance-agents .dt-use__heading {
+  position: sticky;
+  top: 28px;
+  align-self: start;
+}
+
+.rp-insurance-agents .dt-use__heading h2 {
+  margin: 13px 0 12px;
+  font: 600 clamp(40px, 5vw, 65px)/.96 "Newsreader", serif;
+  letter-spacing: -.05em;
+}
+
+.rp-insurance-agents .dt-use__heading h2 em {
+  color: var(--dt-accent);
+  font-weight: 500;
+}
+
+.rp-insurance-agents .dt-use__heading > p {
+  max-width: 350px;
+  color: var(--dt-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.rp-insurance-agents .dt-use__item {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 22px;
+  padding: 0 0 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--dt-line);
+}
+
+.rp-insurance-agents .dt-use__item:last-child {
+  margin-bottom: 0;
+}
+
+.rp-insurance-agents .dt-use__image {
+  min-height: 155px;
+  overflow: hidden;
+  background: var(--dt-paper-2);
+}
+
+.rp-insurance-agents .dt-use__image img {
+  width: 100%;
+  height: 100%;
+  min-height: 155px;
+  object-fit: cover;
+  transition: transform .45s ease;
+}
+
+.rp-insurance-agents .dt-use__item:hover .dt-use__image img {
+  transform: scale(1.04);
+}
+
+.rp-insurance-agents .dt-use__copy > span {
+  color: var(--dt-accent);
+  font: 800 9px "Geist", sans-serif;
+  letter-spacing: .13em;
+}
+
+.rp-insurance-agents .dt-use__copy h3 {
+  margin: 8px 0;
+  font: 700 17px/1.25 "Geist", sans-serif;
+}
+
+.rp-insurance-agents .dt-use__copy p {
+  margin: 0;
+  color: var(--dt-muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+.rp-insurance-agents .dt-use__copy ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 18px;
+  margin: 11px 0 0;
+  padding-left: 14px;
+  color: var(--dt-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* WHY BLINQ COMPARISON */
+
+.rp-insurance-agents .dt-why {
+  padding: 68px clamp(20px, 5vw, 72px);
+  color: var(--dt-paper);
+  background: var(--dt-ink);
+}
+
+.rp-insurance-agents .dt-why__container {
+  width: min(1300px, 100%);
+  margin: 0 auto;
+}
+
+.rp-insurance-agents .dt-why__heading {
+  display: grid;
+  grid-template-columns: 1fr minmax(260px, 430px);
+  align-items: end;
+  gap: 15px 30px;
+  margin-bottom: 27px;
+}
+
+.rp-insurance-agents .dt-why__heading .dt-eyebrow {
+  grid-column: 1 / -1;
+  color: var(--dt-sage);
+}
+
+.rp-insurance-agents .dt-why__heading h2 {
+  margin: 0;
+  font: 600 clamp(38px, 5vw, 64px)/.95 "Newsreader", serif;
+  letter-spacing: -.05em;
+}
+
+.rp-insurance-agents .dt-why__heading p {
+  max-width: 430px;
+  margin: 0;
+  color: var(--dt-sage);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+.rp-insurance-agents .dt-compare-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, .17);
+  background: var(--dt-deep);
+  scrollbar-width: thin;
+}
+
+.rp-insurance-agents .dt-compare {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  color: var(--dt-paper);
+  text-align: center;
+}
+
+.rp-insurance-agents .dt-compare th,
+.rp-insurance-agents .dt-compare td {
+  padding: 13px 15px;
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+  font-size: 10px;
+}
+
+.rp-insurance-agents .dt-compare th {
+  height: 65px;
+  font: 800 11px "Geist", sans-serif;
+}
+
+.rp-insurance-agents .dt-compare th:first-child,
+.rp-insurance-agents .dt-compare td:first-child {
+  width: 36%;
+  text-align: left;
+}
+
+.rp-insurance-agents .dt-compare th small {
+  display: block;
+  margin-top: 4px;
+  color: var(--dt-sage);
+  font: 400 9px "Geist", sans-serif;
+}
+
+.rp-insurance-agents .dt-compare tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.rp-insurance-agents .dt-compare-featured {
+  background: rgba(174, 181, 165, .12);
+}
+
+.rp-insurance-agents .dt-compare-brand {
+  color: var(--dt-sage);
+  font-size: 13px;
+}
+
+.rp-insurance-agents .dt-compare-check,
+.rp-insurance-agents .dt-compare-cross {
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.rp-insurance-agents .dt-compare-check {
+  color: var(--dt-ink);
+  background: var(--dt-sage);
+}
+
+.rp-insurance-agents .dt-compare-cross {
+  color: var(--dt-sage);
+  background: rgba(255, 255, 255, .1);
+}
+
+.rp-insurance-agents .dt-compare-partial {
+  color: var(--dt-sage);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+/* CTA */
+
+.rp-insurance-agents .dt-cta {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  align-items: center;
+  gap: 30px;
+  min-height: 340px;
+  padding: 0 clamp(25px, 6vw, 90px);
+  overflow: hidden;
+  color: var(--dt-paper);
+  background: var(--dt-deep);
+}
+
+.rp-insurance-agents .dt-cta::before {
+  position: absolute;
+  top: -95px;
+  left: 42%;
+  color: rgba(255, 255, 255, .035);
+  content: "BLINQ";
+  font: 800 290px/1 "Geist", sans-serif;
+  letter-spacing: -.1em;
+  pointer-events: none;
+}
+
+.rp-insurance-agents .dt-cta__copy {
+  position: relative;
+  z-index: 1;
+  padding: 45px 0;
+}
+
+.rp-insurance-agents .dt-cta .dt-eyebrow {
+  color: var(--dt-sage);
+}
+
+.rp-insurance-agents .dt-cta h2 {
+  max-width: 620px;
+  margin: 12px 0 10px;
+  font: 600 clamp(38px, 5vw, 63px)/.96 "Newsreader", serif;
+  letter-spacing: -.05em;
+}
+
+.rp-insurance-agents .dt-cta__copy > p {
+  max-width: 440px;
+  margin: 0;
+  color: #DEDCD0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.rp-insurance-agents .dt-cta__copy > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.rp-insurance-agents .dt-cta__copy > small {
+  display: block;
+  margin-top: 17px;
+  color: var(--dt-sage);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.rp-insurance-agents .dt-cta__visual {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  height: 340px;
+  overflow: hidden;
+}
+
+.rp-insurance-agents .dt-cta__visual img {
+  width: min(100%, 430px);
+  max-height: 325px;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 20px 25px rgba(0, 0, 0, .2));
+}
+
+/* FAQ — TWO COLUMN LAYOUT LIKE HOMEPAGE */
+
+.rp-insurance-agents .dt-faq {
+  padding: 66px clamp(20px, 5vw, 72px) 72px;
+  background: var(--dt-paper-2);
+}
+
+.rp-insurance-agents .dt-faq__container {
+  display: grid;
+  grid-template-columns: .8fr 1.2fr;
+  align-items: start;
+  gap: 50px;
+  width: min(1200px, 100%);
+  margin: 0 auto;
+}
+
+.rp-insurance-agents .dt-faq__heading {
+  position: sticky;
+  top: 30px;
+  align-self: start;
+}
+
+.rp-insurance-agents .dt-faq__heading h2 {
+  max-width: 390px;
+  margin: 10px 0 0;
+  font: 600 clamp(38px, 4.5vw, 58px)/.98 "Newsreader", serif;
+  letter-spacing: -.05em;
+}
+
+.rp-insurance-agents .dt-faq__heading > p {
+  max-width: 320px;
+  margin: 13px 0 0;
+  color: var(--dt-muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.rp-insurance-agents .dt-faq__list {
+  min-width: 0;
+  border-top: 1px solid var(--dt-line);
+}
+
+.rp-insurance-agents .dt-faq__item {
+  border-bottom: 1px solid var(--dt-line);
+}
+
+.rp-insurance-agents .dt-faq__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 2px;
+  color: var(--dt-ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+  list-style: none;
+}
+
+.rp-insurance-agents .dt-faq__item summary::-webkit-details-marker {
+  display: none;
+}
+
+.rp-insurance-agents .dt-faq__item summary::marker {
+  content: "";
+}
+
+.rp-insurance-agents .dt-faq__item summary span {
+  display: grid;
+  flex: 0 0 25px;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid rgba(32, 43, 39, .22);
+  border-radius: 50%;
+  color: var(--dt-accent);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+  transition: transform .2s ease, background .2s ease;
+}
+
+.rp-insurance-agents .dt-faq__item[open] summary span {
+  transform: rotate(45deg);
+  background: var(--dt-sage);
+}
+
+.rp-insurance-agents .dt-faq__item > p {
+  max-width: 720px;
+  margin: 0;
+  padding: 0 45px 17px 2px;
+  color: var(--dt-muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+/* CONTACT */
+
+.rp-insurance-agents .dt-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 37px clamp(20px, 5vw, 72px);
+  color: var(--dt-paper);
+  background: var(--dt-ink);
+}
+
+.rp-insurance-agents .dt-contact .dt-eyebrow {
+  color: var(--dt-sage);
+}
+
+.rp-insurance-agents .dt-contact h2 {
+  margin: 8px 0;
+  font: 600 clamp(32px, 4vw, 48px)/.98 "Newsreader", serif;
+  letter-spacing: -.04em;
+}
+
+.rp-insurance-agents .dt-contact > div > p {
+  margin: 0;
+  color: var(--dt-sage);
+  font-size: 10px;
+}
+
+/* LARGE SCREENS */
+
+@media (min-width: 1400px) {
+  .rp-insurance-agents .dt-hero {
+    min-height: 650px;
+  }
+
+  .rp-insurance-agents .dt-hero__visual {
+    min-height: 570px;
+  }
+}
+
+/* TABLET */
+
+@media (max-width: 1050px) {
+  .rp-insurance-agents .dt-hero {
+    grid-template-columns: .9fr 1.1fr;
+    min-height: 500px;
+  }
+
+  .rp-insurance-agents .dt-hero__visual {
+    min-height: 440px;
+  }
+
+  .rp-insurance-agents .dt-traction__container {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .rp-insurance-agents .dt-traction__heading {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .rp-insurance-agents .dt-traction__heading h2 {
+    margin: 0;
+  }
+
+  .rp-insurance-agents .dt-traction__heading > p {
+    margin-left: auto;
+  }
+
+  .rp-insurance-agents .dt-use {
+    gap: 32px;
+  }
+
+  .rp-insurance-agents .dt-use__item {
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .rp-insurance-agents .dt-hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 20px;
+    padding: 22px 17px 18px;
+  }
+
+  .rp-insurance-agents .dt-hero__copy {
+    padding: 22px 3px 0;
+  }
+
+  .rp-insurance-agents .dt-hero h1 {
+    margin: 15px 0 12px;
+    font-size: clamp(46px, 12.5vw, 66px);
+  }
+
+  .rp-insurance-agents .dt-hero__copy > p {
+    font-size: 11px;
+  }
+
+  .rp-insurance-agents .dt-hero__points {
+    gap: 9px 13px;
+    margin-top: 17px;
+  }
+
+  .rp-insurance-agents .dt-hero__points span {
+    font-size: 9px;
+  }
+
+  .rp-insurance-agents .dt-hero__actions {
+    margin-top: 21px;
+  }
+
+  .rp-insurance-agents .dt-button {
+    min-height: 42px;
+    padding: 0 13px;
+    font-size: 9px;
+  }
+
+  .rp-insurance-agents .dt-hero__visual {
+    min-height: 300px;
+  }
+
+  .rp-insurance-agents .dt-hero__note {
+    right: 14px;
+    bottom: 14px;
+    left: 14px;
+  }
+
+  .rp-insurance-agents .dt-hero__note b {
+    font-size: 19px;
+  }
+
+  .rp-insurance-agents .dt-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    padding: 17px 20px;
+  }
+
+  .rp-insurance-agents .dt-intro__steps {
+    gap: 8px;
+  }
+
+  .rp-insurance-agents .dt-intro__steps i {
+    width: 22px;
+  }
+
+  .rp-insurance-agents .dt-intro__steps small {
+    font-size: 7px;
+  }
+
+  .rp-insurance-agents .dt-products,
+  .rp-insurance-agents .dt-features {
+    padding: 43px 17px 48px;
+  }
+
+  .rp-insurance-agents .dt-section-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .rp-insurance-agents .dt-section-head h2 {
+    font-size: 39px;
+  }
+
+  .rp-insurance-agents .dt-section-head p {
+    font-size: 10px;
+  }
+
+  .rp-insurance-agents .dt-products__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .rp-insurance-agents .dt-product {
+    padding: 7px 7px 11px;
+  }
+
+  .rp-insurance-agents .dt-product__info {
+    padding-top: 9px;
+  }
+
+  .rp-insurance-agents .dt-product h3 {
+    min-height: 42px;
+    font-size: 10px;
+  }
+
+  .rp-insurance-agents .dt-product__price {
+    flex-wrap: wrap;
+    gap: 5px 8px;
+  }
+
+  .rp-insurance-agents .dt-product__price strong {
+    font-size: 17px;
+  }
+
+  .rp-insurance-agents .dt-product__price del {
+    font-size: 9px;
+  }
+
+  .rp-insurance-agents .dt-proof {
+    grid-template-columns: 1fr;
+    gap: 17px;
+    padding: 34px 18px;
+  }
+
+  .rp-insurance-agents .dt-proof__heading h2 {
+    font-size: 34px;
+  }
+
+  .rp-insurance-agents .dt-proof__logos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .rp-insurance-agents .dt-proof__logos span {
+    min-height: 36px;
+    font-size: 7px;
+  }
+
+  .rp-insurance-agents .dt-feature-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .rp-insurance-agents .dt-feature {
+    min-height: 190px;
+    padding: 16px 13px;
+  }
+
+  .rp-insurance-agents .dt-feature h3 {
+    font-size: 11px;
+  }
+
+  .rp-insurance-agents .dt-feature p {
+    font-size: 9px;
+    line-height: 1.6;
+  }
+
+  .rp-insurance-agents .dt-before-after {
+    padding: 43px 18px 48px;
+  }
+
+  .rp-insurance-agents .dt-before-after__heading {
+    margin-bottom: 19px;
+    text-align: left;
+  }
+
+  .rp-insurance-agents .dt-before-after__heading h2 {
+    font-size: 39px;
+  }
+
+  .rp-insurance-agents .dt-before-after__heading p {
+    margin: 0;
+    font-size: 10px;
+  }
+
+  .rp-insurance-agents .dt-before-after__grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .rp-insurance-agents .dt-before-after__grid article {
+    padding: 15px;
+  }
+
+  .rp-insurance-agents .dt-before-after__grid h3 {
+    font-size: 23px;
+  }
+
+  .rp-insurance-agents .dt-before-after__grid img {
+    height: 190px;
+  }
+
+  .rp-insurance-agents .dt-before-after__grid ul {
+    font-size: 10px;
+  }
+
+  .rp-insurance-agents .dt-traction {
+    padding: 27px 18px;
+  }
+
+  .rp-insurance-agents .dt-traction__heading {
+    display: block;
+  }
+
+  .rp-insurance-agents .dt-traction__heading h2 {
+    margin: 7px 0 2px;
+    font-size: 29px;
+  }
+
+  .rp-insurance-agents .dt-traction__heading > p {
+    margin: 0;
+  }
+
+  .rp-insurance-agents .dt-traction__timeline {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .rp-insurance-agents .dt-traction__item {
+    padding: 9px 0 9px 12px;
+  }
+
+  .rp-insurance-agents .dt-traction__item strong {
+    font-size: 24px;
+  }
+
+  .rp-insurance-agents .dt-use {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 43px 18px 48px;
+  }
+
+  .rp-insurance-agents .dt-use__heading {
+    position: static;
+  }
+
+  .rp-insurance-agents .dt-use__heading h2 {
+    font-size: 42px;
+  }
+
+  .rp-insurance-agents .dt-use__item {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 12px;
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+  }
+
+  .rp-insurance-agents .dt-use__image,
+  .rp-insurance-agents .dt-use__image img {
+    min-height: 130px;
+  }
+
+  .rp-insurance-agents .dt-use__copy h3 {
+    margin: 5px 0;
+    font-size: 12px;
+  }
+
+  .rp-insurance-agents .dt-use__copy p {
+    font-size: 9px;
+    line-height: 1.55;
+  }
+
+  .rp-insurance-agents .dt-use__copy ul {
+    display: block;
+    margin-top: 7px;
+    font-size: 8px;
+  }
+
+  .rp-insurance-agents .dt-use__copy li + li {
+    margin-top: 3px;
+  }
+
+  .rp-insurance-agents .dt-why {
+    padding: 43px 14px;
+  }
+
+  .rp-insurance-agents .dt-why__heading {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    margin-bottom: 18px;
+  }
+
+  .rp-insurance-agents .dt-why__heading h2 {
+    font-size: 40px;
+  }
+
+  .rp-insurance-agents .dt-why__heading p {
+    font-size: 10px;
+  }
+
+  .rp-insurance-agents .dt-compare th,
+  .rp-insurance-agents .dt-compare td {
+    padding: 11px 9px;
+    font-size: 9px;
+  }
+
+  .rp-insurance-agents .dt-cta {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0 18px;
+  }
+
+  .rp-insurance-agents .dt-cta__copy {
+    padding: 35px 0 10px;
+  }
+
+  .rp-insurance-agents .dt-cta h2 {
+    font-size: 43px;
+  }
+
+  .rp-insurance-agents .dt-cta__copy > p {
+    font-size: 10px;
+  }
+
+  .rp-insurance-agents .dt-cta__visual {
+    height: 220px;
+  }
+
+  .rp-insurance-agents .dt-cta__visual img {
+    max-height: 220px;
+  }
+
+  .rp-insurance-agents .dt-faq {
+    padding: 43px 18px 48px;
+  }
+
+  .rp-insurance-agents .dt-faq__container {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .rp-insurance-agents .dt-faq__heading {
+    position: static;
+  }
+
+  .rp-insurance-agents .dt-faq__heading h2 {
+    max-width: 100%;
+    font-size: 39px;
+  }
+
+  .rp-insurance-agents .dt-faq__heading > p {
+    margin-top: 8px;
+    font-size: 10px;
+  }
+
+  .rp-insurance-agents .dt-faq__item summary {
+    gap: 12px;
+    padding: 14px 0;
+    font-size: 10px;
+  }
+
+  .rp-insurance-agents .dt-faq__item > p {
+    padding: 0 28px 15px 2px;
+    font-size: 10px;
+  }
+
+  .rp-insurance-agents .dt-contact {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 17px;
+    padding: 32px 18px;
+  }
+
+  .rp-insurance-agents .dt-contact h2 {
+    font-size: 38px;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+  .rp-insurance-agents .dt-products__grid,
+  .rp-insurance-agents .dt-feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rp-insurance-agents .dt-product__image {
+    aspect-ratio: 1.45 / 1;
+  }
+
+  .rp-insurance-agents .dt-feature {
+    min-height: 0;
+  }
+
+  .rp-insurance-agents .dt-use__item {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-insurance-agents *,
+  .rp-insurance-agents *::before,
+  .rp-insurance-agents *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* Architect-specific comparison visual */
+.rp-insurance-agents .dt-architect-contrast {
+  display: flex;
+  min-height: 235px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 22px;
+  color: var(--dt-ink);
+  background: #E2DED2;
+  border: 1px solid rgba(32,43,39,.13);
+  text-align: center;
+}
+.rp-insurance-agents .dt-architect-contrast svg { color: var(--dt-accent); }
+.rp-insurance-agents .dt-architect-contrast strong {
+  font: 700 13px "Geist", sans-serif;
+  letter-spacing: .13em;
+}
+.rp-insurance-agents .dt-architect-contrast span {
+  color: var(--dt-muted);
+  font-size: 10px;
+}
+.rp-insurance-agents .dt-architect-contrast small {
+  margin-top: 8px;
+  color: var(--dt-accent);
+  font: 800 8px "Geist", sans-serif;
+  letter-spacing: .14em;
+}
+@media(max-width:700px) {
+  .rp-insurance-agents .dt-architect-contrast { min-height: 185px; }
+}
+
+
+/* Financial-advisor-specific printed-card comparison */
+.rp-insurance-agents .dt-advisor-card {
+  display:flex; min-height:235px; flex-direction:column; align-items:center;
+  justify-content:center; gap:12px; padding:22px;
+  color:var(--dt-ink); background:#E2DED2;
+  border:1px solid rgba(32,43,39,.13); text-align:center;
+}
+.rp-insurance-agents .dt-advisor-card strong {
+  font:700 17px "Geist",sans-serif; letter-spacing:.12em;
+}
+.rp-insurance-agents .dt-advisor-card span {
+  color:var(--dt-muted); font:500 12px "Geist",sans-serif;
+}
+.rp-insurance-agents .dt-advisor-card small {
+  margin-top:9px; color:var(--dt-accent);
+  font:800 8px "Geist",sans-serif; letter-spacing:.13em;
+}
+@media(max-width:700px) {
+  .rp-insurance-agents .dt-advisor-card { min-height:185px; }
+}

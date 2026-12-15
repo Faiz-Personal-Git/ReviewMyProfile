@@ -1,4 +1,5 @@
 import { useNotificationMessage } from '../../../../common/notifications.js';
+import { toInternationalPhone } from '../../../../common/phoneCountries.js';
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { apiAssetUrl, apiRequest } from "../../../../api/client.js";
@@ -26,10 +27,11 @@ function getScanSessionId() {
   }
 }
 
-function PhoneAction({ number, label, mode = "call" }) {
+function PhoneAction({ number, countryCode, label, mode = "call" }) {
   if (!number) return null;
-  const digits = number.replace(/[^\d+]/g, "");
-  const href = mode === "whatsapp" ? `https://wa.me/${number.replace(/\D/g, "")}` : mode === "sms" ? `sms:${digits}` : `tel:${digits}`;
+  const internationalNumber = toInternationalPhone(number, countryCode);
+  const digits = internationalNumber.replace(/[^\d+]/g, "");
+  const href = mode === "whatsapp" ? `https://wa.me/${internationalNumber.replace(/\D/g, "")}` : mode === "sms" ? `sms:${digits}` : `tel:${digits}`;
   return <a className="safety-public__action" href={href} target={mode === "whatsapp" ? "_blank" : undefined} rel={mode === "whatsapp" ? "noreferrer" : undefined}>{label}<span>→</span></a>;
 }
 
@@ -57,16 +59,18 @@ export default function SafetyPublicPage() {
   const profile = data.profile || {};
   const photo = apiAssetUrl(profile.profilePhoto);
   const primaryContact = data.type === "family" ? profile.emergencyContactNumber : data.type === "pet" ? profile.ownerContactNumber : data.type === "vehicle" ? profile.emergencyContactNumber : profile.contactNumber;
+  const primaryContactCountryCode = data.type === "family" ? profile.emergencyContactNumberCountryCode : data.type === "pet" ? profile.ownerContactNumberCountryCode : data.type === "vehicle" ? profile.emergencyContactNumberCountryCode : profile.contactNumberCountryCode;
   const primaryContactLabel = data.type === "family" ? (profile.emergencyContactName || "Emergency contact") : data.type === "pet" ? `Call ${profile.ownerName || "owner"}` : data.type === "vehicle" ? "Contact vehicle owner" : `Contact ${profile.ownerName || "owner"}`;
   const contactMode = data.type === "vehicle" ? profile.preferredContactMethod : "call";
   const secondaryNumber = data.type === "family" ? profile.secondaryEmergencyContactNumber : data.type === "pet" || data.type === "luggage" ? profile.secondaryContactNumber : "";
+  const secondaryContactCountryCode = data.type === "family" ? profile.secondaryEmergencyContactNumberCountryCode : profile.secondaryContactNumberCountryCode;
   const secondaryLabel = data.type === "family" ? (profile.secondaryEmergencyContactName || "Secondary emergency contact") : "Secondary contact";
 
   const themeColor = ["#16834a", "#a3423b", "#425f93", "#827b70"].includes(data.themeColor) ? data.themeColor : "#16834a";
   return <main className={`safety-public safety-public--${data.theme || "essential"}`} style={{ "--safety-accent": themeColor }}><section className="safety-public__card">
     <header className="safety-public__header"><span className="safety-public__brand">Blinq <i>·</i> Safety Tag</span><span className="safety-public__source">{data.source === "nfc" ? "NFC TAP" : "QR SCAN"}</span></header>
     <div className="safety-public__identity"><span className={`safety-public__type safety-public__type--${data.type}`}>{config.icon}</span>{photo && <img className="safety-public__photo" src={photo} alt="Safety tag profile" />}<p className="safety-public__eyebrow">{config.title.toUpperCase()}</p><h1>{profile[config.name] || config.title}</h1>{data.type === "vehicle" && profile.vehicleRegistrationNumber && <p className="safety-public__registration">{profile.vehicleRegistrationNumber}</p>}</div>
-    <div className="safety-public__actions"><PhoneAction number={primaryContact} label={primaryContactLabel} mode={contactMode} />{secondaryNumber && <PhoneAction number={secondaryNumber} label={secondaryLabel} />}{data.type === "luggage" && profile.emailAddress && <a className="safety-public__action" href={`mailto:${profile.emailAddress}`}>Email owner <span>→</span></a>}</div>
+    <div className="safety-public__actions"><PhoneAction number={primaryContact} countryCode={primaryContactCountryCode} label={primaryContactLabel} mode={contactMode} />{secondaryNumber && <PhoneAction number={secondaryNumber} countryCode={secondaryContactCountryCode} label={secondaryLabel} />}{data.type === "luggage" && profile.emailAddress && <a className="safety-public__action" href={`mailto:${profile.emailAddress}`}>Email owner <span>→</span></a>}</div>
     {data.type === "family" && profile.emergencyContactName && <p className="safety-public__contact-caption">Emergency contact: {profile.emergencyContactName}</p>}
     {data.type === "vehicle" && <p className="safety-public__contact-caption">Preferred contact: {contactMode || "call"}</p>}
     {data.type === "pet" && profile.ownerName && <p className="safety-public__contact-caption">Owner: {profile.ownerName}</p>}

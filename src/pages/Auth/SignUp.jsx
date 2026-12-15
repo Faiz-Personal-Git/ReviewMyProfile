@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest } from "../../api/client.js";
 import { useAuth } from "../../auth/AuthContext.jsx";
+import PhoneNumberInput from "../../components/common/PhoneNumberInput.jsx";
 import "./Auth.css";
 
 function AuthBrandPanel() {
@@ -112,6 +113,7 @@ export default function SignUp() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [phoneCountryCode, setPhoneCountryCode] = useState("+91");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -149,7 +151,7 @@ export default function SignUp() {
     const normalizedName = name.trim();
     const normalizedEmail = email.trim().toLowerCase();
     const normalizedPhone = phone.trim();
-    const digitsOnlyPhone = normalizedPhone.replace(/[\s().-]/g, "");
+    const digitsOnlyPhone = normalizedPhone.replace(/\D/g, "");
 
     if (!normalizedName || !normalizedEmail || !normalizedPhone) {
       notifyError("Enter your name, email address and phone number.");
@@ -159,7 +161,7 @@ export default function SignUp() {
       notifyError("Enter a valid email address.");
       return;
     }
-    if (!/^\+?\d{7,15}$/.test(digitsOnlyPhone)) {
+    if (!/^\d{4,15}$/.test(digitsOnlyPhone)) {
       notifyError("Enter a valid phone number with 7 to 15 digits.");
       return;
     }
@@ -183,6 +185,7 @@ export default function SignUp() {
           name: normalizedName,
           email: normalizedEmail,
           phone: normalizedPhone,
+          phoneCountryCode,
           password,
           ...(purchaseToken ? { purchaseToken } : {}),
         },
@@ -271,17 +274,16 @@ export default function SignUp() {
 
               <div className="auth-field">
                 <label htmlFor="signup-phone">Phone number</label>
-                <input
+                <PhoneNumberInput
                   id="signup-phone"
-                  type="tel"
-                  autoComplete="tel"
-                  inputMode="tel"
-                  placeholder="Enter your phone number"
                   value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
+                  countryCode={phoneCountryCode}
+                  onValueChange={setPhone}
+                  onCountryCodeChange={setPhoneCountryCode}
                   required
-                  maxLength={30}
                   disabled={isSubmitting}
+                  autoComplete="tel-national"
+                  placeholder="Enter your mobile number"
                 />
               </div>
 

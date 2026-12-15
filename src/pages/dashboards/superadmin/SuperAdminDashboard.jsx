@@ -36,6 +36,16 @@ import {
   X,
   ImagePlus,
   Star,
+  Activity,
+  Building2,
+  CircleDollarSign,
+  Eye,
+  MapPinned,
+  TrendingUp,
+  Users,
+  CreditCard,
+  Newspaper,
+  Mail,
 } from "lucide-react";
 
 import {
@@ -50,23 +60,29 @@ import { apiAssetUrl, apiRequest } from "../../../api/client.js";
 import MediaPicker from "../../../components/MediaPicker.jsx";
 
 import Loader from "../../../components/common/Loader.jsx";
+import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
 
 import { useAuth } from "../../../auth/AuthContext.jsx";
+import BlogsManagement from "./BlogsManagement.jsx";
+import NewsletterManagement from "./NewsletterManagement.jsx";
 
 import "./SuperAdminDashboard.css";
 
 const tabs = [
+  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "profile", label: "My Profile", icon: UserRound },
   { id: "orders", label: "Orders", icon: ShoppingBag },
   { id: "qr", label: "QR Generator", icon: QrCode },
   { id: "encryption", label: "Encrypt / Decrypt", icon: LockKeyhole },
   { id: "products", label: "Products", icon: Package },
+  { id: "blogs", label: "Blogs", icon: Newspaper },
+  { id: "newsletter", label: "Newsletter", icon: Mail },
 ];
 
 export default function SuperAdminDashboard() {
   const { session } = useAuth();
 
-  const [activeTab, setActiveTab] = useState("profile");
+  const [activeTab, setActiveTab] = useState("dashboard");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   if (!session?.accessToken) {
@@ -168,17 +184,6 @@ export default function SuperAdminDashboard() {
           </nav>
 
           <div className="superadmin-sidebar__bottom">
-            <div className="superadmin-sidebar__status">
-              <span className="superadmin-sidebar__status-dot" />
-
-              {!sidebarCollapsed && (
-                <div>
-                  <strong>System active</strong>
-                  <small>Admin account</small>
-                </div>
-              )}
-            </div>
-
             <Link
               to="/"
               className="superadmin-sidebar__store-link"
@@ -195,6 +200,8 @@ export default function SuperAdminDashboard() {
         <div className="superadmin-main">
 
           <div className="superadmin-main__content">
+            {activeTab === "dashboard" && <AdminOverview token={session.accessToken} />}
+
             {activeTab === "profile" && <SuperAdminProfile />}
 
             {activeTab === "orders" && <OrdersDashboard />}
@@ -204,11 +211,123 @@ export default function SuperAdminDashboard() {
             {activeTab === "encryption" && <ContactDataTool />}
 
             {activeTab === "products" && <ProductsDashboard />}
+
+            {activeTab === "blogs" && <BlogsManagement />}
+
+            {activeTab === "newsletter" && <NewsletterManagement />}
           </div>
         </div>
       </div>
     </main>
   );
+}
+
+function AdminOverview({ token }) {
+  const [dashboard, setDashboard] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [rangeDays, setRangeDays] = useState(14);
+  const [hoveredView, setHoveredView] = useState(null);
+
+  const loadDashboard = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const response = await apiRequest(`/admin/dashboard?days=${rangeDays}`, { token });
+      setDashboard(response.data);
+      setHoveredView(null);
+    } catch {
+      // apiRequest reports failures through the shared notification system.
+    } finally {
+      setRefreshing(false);
+    }
+  }, [rangeDays, token]);
+
+  useEffect(() => { loadDashboard(); }, [loadDashboard]);
+
+  if (!dashboard && refreshing) return <Loader variant="inline" label="Loading dashboard" />;
+  if (!dashboard) return <section className="sa-overview-empty"><p>Dashboard data is unavailable.</p><button type="button" onClick={loadDashboard}>Try again</button></section>;
+
+  const summary = dashboard.summary || {};
+  const maxViews = Math.max(1, ...(dashboard.chart || []).map((item) => item.views || 0));
+  const maxSales = Math.max(1, ...(dashboard.chart || []).map((item) => item.sales || 0));
+  const maxProfileViews = Math.max(1, ...(dashboard.mostViewed || []).map((item) => item.views || 0));
+  const maxCityViews = Math.max(1, ...(dashboard.activeCities || []).map((item) => item.views || 0));
+  const formatDate = (value) => value ? new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "—";
+  const formatTime = (value) => value ? new Date(value).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "—";
+  const viewCoordinates = (dashboard.chart || []).map((item, index, all) => ({
+    ...item,
+    x: all.length <= 1 ? 50 : (index / (all.length - 1)) * 560,
+    y: 104 - ((item.views || 0) / maxViews) * 88,
+  }));
+  const viewPoints = viewCoordinates.map((item) => `${item.x},${item.y}`).join(" ");
+  const hoveredViewIndex = hoveredView ? viewCoordinates.findIndex((item) => item.date === hoveredView.date) : -1;
+
+  return (
+    <section className="sa-overview">
+      <header className="sa-overview__header">
+        <div><span className="sa-overview__eyebrow">ADMIN OVERVIEW</span><h1>Dashboard</h1><p>Platform activity and performance · last {rangeDays} days</p></div>
+        <button className="sa-overview__refresh" type="button" onClick={loadDashboard} disabled={refreshing}><RefreshCw size={15} className={refreshing ? "is-spinning" : ""} /> Refresh</button>
+      </header>
+
+      <div className="sa-overview__metrics">
+        <MetricCard icon={Users} label="Total users" value={summary.users} tone="green" />
+        <MetricCard icon={Building2} label="Business profiles" value={summary.businesses} tone="sage" />
+        <MetricCard icon={CreditCard} label="Card buyers" value={summary.cardBuyers} detail={`${Number(summary.cardsSold || 0).toLocaleString()} cards sold`} tone="blue" />
+        <MetricCard icon={RefreshCw} label="Active subscriptions" value={summary.activeSubscriptions} detail={`${Number(summary.subscriptions || 0).toLocaleString()} total`} tone="violet" />
+        <MetricCard icon={ShoppingBag} label="Paid sales" value={summary.sales} tone="gold" />
+        <MetricCard icon={CircleDollarSign} label="Collected revenue" value={`₹${Number(summary.revenue || 0).toLocaleString("en-IN")}`} tone="green" />
+      </div>
+
+      <div className="sa-overview__grid">
+        <article className="sa-overview__panel sa-overview__panel--trend">
+          <div className="sa-overview__panel-head"><div><h2>Paid sales</h2><p>Completed card and subscription purchases by day</p></div><span className="sa-overview__period"><Activity size={14} /> Last {rangeDays} days</span></div>
+          <div className="sa-overview__chart-legend"><span><i className="is-sales" /> Paid orders</span><strong>{(dashboard.chart || []).reduce((sum, item) => sum + (item.sales || 0), 0)} orders</strong></div>
+          <div className="sa-overview__chart">
+            <div className="sa-overview__chart-ylabels"><span>{maxSales}</span><span>{Math.ceil(maxSales / 2)}</span><span>0</span></div>
+            <div className="sa-overview__chart-bars" aria-label="Paid orders for each of the last 14 days">{(dashboard.chart || []).map((item) => <span key={item.date} title={`${formatDate(item.date)} · ${item.sales} paid orders · ₹${Number(item.revenue || 0).toLocaleString("en-IN")}`} style={{ height: item.sales ? `${Math.max(4, (item.sales / maxSales) * 100)}%` : "0%" }} />)}</div>
+          </div>
+          <div className="sa-overview__chart-labels">{(dashboard.chart || []).filter((_, index, all) => index === 0 || index === Math.floor((all.length - 1) / 2) || index === all.length - 1).map((item) => <span key={item.date}>{formatDate(item.date)}</span>)}</div>
+          <div className="sa-overview__chart-footer"><span><CircleDollarSign size={14} /> ₹{Number((dashboard.chart || []).reduce((sum, item) => sum + (item.revenue || 0), 0)).toLocaleString("en-IN")} collected in this period</span></div>
+        </article>
+
+        <article className="sa-overview__panel sa-overview__panel--activity">
+          <div className="sa-overview__panel-head"><div><h2>Recent activity</h2><p>Latest profile visits and actions</p></div><Activity size={18} /></div>
+          <div className="sa-overview__activity-list">{dashboard.recentActivity?.length ? dashboard.recentActivity.map((item) => <div className="sa-overview__activity" key={item.id}><PersonAvatar name={item.name} image={item.image} className="sa-overview__activity-avatar" /><div><strong>{item.name}</strong><span>{item.label}{item.city && item.city !== "Unknown" ? ` · ${item.city}` : ""}</span></div><time>{formatTime(item.at)}</time></div>) : <EmptyNote>No activity has been recorded yet.</EmptyNote>}</div>
+        </article>
+
+        <article className="sa-overview__panel sa-overview__panel--signups">
+          <div className="sa-overview__panel-head"><div><h2>Recent signups</h2><p>Newest accounts on Blinq</p></div><Users size={18} /></div>
+          {dashboard.recentSignups?.length ? <div className="sa-overview__signup-list">{dashboard.recentSignups.map((user) => <div className="sa-overview__signup" key={user.id}><PersonAvatar name={user.name} image={user.image} className="sa-overview__avatar" /><div><strong>{user.name}</strong><span>{(user.accountType || "standard").replaceAll("_", " ")}</span></div><time>{formatDate(user.createdAt)}</time></div>)}</div> : <EmptyNote>No signups yet.</EmptyNote>}
+        </article>
+
+        <article className="sa-overview__panel sa-overview__panel--views">
+          <div className="sa-overview__panel-head"><div><h2>Profile views</h2><p>Daily public profile visits · last {rangeDays} days</p></div><div className="sa-overview__view-tools"><div className="sa-overview__range" aria-label="Profile view chart range">{[7, 14, 30].map((days) => <button type="button" key={days} className={rangeDays === days ? "is-active" : ""} aria-pressed={rangeDays === days} onClick={() => setRangeDays(days)}>{days}D</button>)}</div><Eye size={18} /></div></div>
+          <div className="sa-overview__chart sa-overview__chart--views"><div className="sa-overview__chart-ylabels"><span>{maxViews.toLocaleString()}</span><span>{Math.ceil(maxViews / 2).toLocaleString()}</span><span>0</span></div><svg viewBox="0 0 560 112" preserveAspectRatio="none" role="img" aria-label={`Profile views over the last ${rangeDays} days`}><path className="sa-overview__chart-fill" d={`M ${viewPoints} L 560,112 L 0,112 Z`} /><polyline points={viewPoints} />{viewCoordinates.map((item) => <circle key={item.date} cx={item.x} cy={item.y} r={hoveredView?.date === item.date ? 5 : 3} tabIndex={0} aria-label={`${formatDate(item.date)}: ${item.views} views`} onMouseEnter={() => setHoveredView(item)} onMouseLeave={() => setHoveredView(null)} onFocus={() => setHoveredView(item)} onBlur={() => setHoveredView(null)}><title>{`${formatDate(item.date)}: ${item.views} profile views`}</title></circle>)}</svg>{hoveredView && <div className="sa-overview__chart-tooltip" style={{ left: `${Math.min(91, Math.max(5, (hoveredViewIndex / Math.max(1, viewCoordinates.length - 1)) * 100))}%` }}><strong>{Number(hoveredView.views).toLocaleString()} views</strong><span>{formatDate(hoveredView.date)}</span></div>}</div>
+          <div className="sa-overview__chart-labels">{(dashboard.chart || []).filter((_, index, all) => index === 0 || index === Math.floor((all.length - 1) / 2) || index === all.length - 1).map((item) => <span key={item.date}>{formatDate(item.date)}</span>)}</div>
+          <div className="sa-overview__chart-footer"><span><Eye size={14} /> {(dashboard.chart || []).reduce((sum, item) => sum + (item.views || 0), 0).toLocaleString()} profile visits</span></div>
+        </article>
+
+        <article className="sa-overview__panel sa-overview__panel--rankings">
+          <div className="sa-overview__panel-head"><div><h2>Most viewed profiles</h2><p>All time profile visits</p></div><Eye size={18} /></div>
+          {dashboard.mostViewed?.length ? <div className="sa-overview__rank-list">{dashboard.mostViewed.map((item, index) => <div className="sa-overview__rank" key={item.slug}><div className="sa-overview__rank-label"><span><b>{String(index + 1).padStart(2, "0")}</b>{item.name}</span><strong>{Number(item.views).toLocaleString()}</strong></div><div className="sa-overview__bar"><i style={{ width: `${(item.views / maxProfileViews) * 100}%` }} /></div></div>)}</div> : <EmptyNote>No profile views have been recorded yet.</EmptyNote>}
+        </article>
+
+        <article className="sa-overview__panel sa-overview__panel--cities">
+          <div className="sa-overview__panel-head"><div><h2>Most active cities</h2><p>Recent profile views by visitor city</p></div><MapPinned size={18} /></div>
+          {dashboard.activeCities?.length ? <div className="sa-overview__city-chart">{dashboard.activeCities.map((item, index) => <div className="sa-overview__city-row" key={`${item._id || "city"}-${index}`}><div className="sa-overview__city-label"><span><MapPinned size={13} />{item._id || "Unreported location"}</span><strong>{Number(item.views).toLocaleString()} views</strong></div><div className="sa-overview__bar sa-overview__bar--city"><i style={{ width: `${(item.views / maxCityViews) * 100}%` }} /></div></div>)}</div> : <EmptyNote>City data appears when the deployment proxy provides visitor city details.</EmptyNote>}
+        </article>
+      </div>
+    </section>
+  );
+}
+
+function MetricCard({ icon: Icon, label, value, detail, tone }) {
+  return <article className={`sa-overview__metric sa-overview__metric--${tone}`}><span className="sa-overview__metric-icon"><Icon size={18} /></span><div><span>{label}</span><strong>{value ?? 0}</strong>{detail && <small>{detail}</small>}</div><TrendingUp className="sa-overview__metric-trend" size={15} /></article>;
+}
+
+function EmptyNote({ children }) { return <p className="sa-overview__empty-note">{children}</p>; }
+
+function PersonAvatar({ name, image, className = "" }) {
+  return <span className={className}>{(name || "U").trim().slice(0, 1).toUpperCase()}{image && <img src={apiAssetUrl(image)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} />}</span>;
 }
 
 const emptyProduct = {
@@ -343,14 +462,14 @@ function ProductsDashboard() {
   const removeProduct = async (product) => {
     const confirmed = await confirmAction({
       title: "Delete this product?",
-      message: `“${product.name}” will be removed from the catalog. Products with purchase history will be archived so existing orders remain intact.`,
+      message: `“${product.name}” will be permanently deleted, even if it has purchase history. Historical orders may no longer show this product’s details.`,
       confirmLabel: "Delete product",
       tone: "danger",
     });
     if (!confirmed) return;
     try {
       const response = await apiRequest(`/admin/products/${product._id}`, { method: "DELETE", token: session.accessToken });
-      notifySuccess(response.message || "Product deleted.");
+      notifySuccess(response.message || "Product permanently deleted.");
       await loadProducts();
     } catch (error) {
       if (!error.notificationShown) notifyError(error.message || "Product could not be deleted.");
@@ -474,6 +593,7 @@ const initialProfile = {
   name: "",
   email: "",
   phone: "",
+  phoneCountryCode: "+91",
   profilePhoto: "",
 };
 
@@ -610,6 +730,7 @@ function SuperAdminProfile() {
           name: profile.name,
           email: profile.email,
           phone: profile.phone,
+          phoneCountryCode: profile.phoneCountryCode,
         },
       });
 
@@ -804,18 +925,7 @@ function SuperAdminProfile() {
           <label className="gr-profile-field">
             <span>Phone number</span>
 
-            <input
-              type="tel"
-              value={profile.phone || ""}
-              onChange={(e) =>
-                setProfile({
-                  ...profile,
-                  phone: e.target.value,
-                })
-              }
-              autoComplete="tel"
-              placeholder="Add a phone number"
-            />
+            <PhoneNumberInput value={profile.phone} countryCode={profile.phoneCountryCode} onValueChange={(phone) => setProfile((current) => ({ ...current, phone }))} onCountryCodeChange={(phoneCountryCode) => setProfile((current) => ({ ...current, phoneCountryCode }))} autoComplete="tel-national" placeholder="Add a phone number" />
           </label>
 
           <div className="gr-profile-form-actions">

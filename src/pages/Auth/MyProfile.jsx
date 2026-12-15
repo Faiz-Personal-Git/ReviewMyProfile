@@ -5,12 +5,14 @@ import { apiAssetUrl, apiRequest } from "../../api/client.js";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import MediaPicker from "../../components/MediaPicker.jsx";
 import Loader from "../../components/common/Loader.jsx";
+import PhoneNumberInput from "../../components/common/PhoneNumberInput.jsx";
 import "./MyProfile.css";
 
 const initialProfile = {
   name: "",
   email: "",
   phone: "",
+  phoneCountryCode: "+91",
   profilePhoto: "",
 };
 
@@ -136,6 +138,7 @@ export default function MyProfile() {
           name: profile.name,
           email: profile.email,
           phone: profile.phone,
+          phoneCountryCode: profile.phoneCountryCode,
         },
       });
 
@@ -347,16 +350,12 @@ export default function MyProfile() {
 
           <label className="gr-profile-field">
             <span>Phone number</span>
-            <input
-              type="tel"
+            <PhoneNumberInput
               value={profile.phone}
-              onChange={(event) =>
-                setProfile({
-                  ...profile,
-                  phone: event.target.value,
-                })
-              }
-              autoComplete="tel"
+              countryCode={profile.phoneCountryCode}
+              onValueChange={(phone) => setProfile((current) => ({ ...current, phone }))}
+              onCountryCodeChange={(phoneCountryCode) => setProfile((current) => ({ ...current, phoneCountryCode }))}
+              autoComplete="tel-national"
               placeholder="Add a phone number"
             />
           </label>
