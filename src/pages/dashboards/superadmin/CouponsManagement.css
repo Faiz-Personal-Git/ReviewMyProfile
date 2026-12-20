@@ -1,0 +1,74 @@
+.sa-coupons { display: grid; gap: 22px; padding: clamp(18px, 3vw, 34px); color: #22332b; }
+.sa-coupons__header, .sa-coupons__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.sa-coupons__header h1 { margin: 5px 0 7px; font: 500 clamp(30px, 4vw, 43px)/1 "Newsreader", Georgia, serif; letter-spacing: -.04em; }
+.sa-coupons__header p:last-child, .sa-coupons__toolbar p { margin: 0; color: #748078; font-size: 12px; }
+.sa-coupons__eyebrow { margin: 0; color: #7a8b7d; font-size: 9px; font-weight: 800; letter-spacing: .14em; }
+.sa-coupons__primary { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 8px; border: 1px solid #1d3328; border-radius: 3px; padding: 0 16px; background: #1d3328; color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.sa-coupons__primary:hover { background: #345846; }
+.sa-coupons__primary:disabled { opacity: .6; cursor: wait; }
+.sa-coupons__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sa-coupons__metrics article { display: flex; align-items: center; gap: 12px; min-height: 78px; padding: 15px; border: 1px solid #e2e6df; border-radius: 4px; background: #fff; }
+.sa-coupons__metrics article > span { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: #edf3ed; color: #527660; }
+.sa-coupons__metrics small, .sa-coupons__metrics strong { display: block; }
+.sa-coupons__metrics small { color: #7f8b83; font-size: 10px; }
+.sa-coupons__metrics strong { margin-top: 3px; color: #263a2f; font: 600 22px/1 "Newsreader", Georgia, serif; }
+.sa-coupons__toolbar { margin-top: 5px; }
+.sa-coupons__toolbar h2 { margin: 0 0 5px; font: 500 23px/1.2 "Newsreader", Georgia, serif; }
+.sa-coupons__toolbar label { display: flex; width: min(270px, 45%); height: 39px; align-items: center; gap: 8px; border: 1px solid #dce1da; padding: 0 11px; background: #fff; color: #849087; }
+.sa-coupons__toolbar input { width: 100%; border: 0; outline: 0; background: transparent; color: #263a2f; font: inherit; font-size: 12px; }
+.sa-coupons__table-wrap { overflow: auto; border: 1px solid #e1e5df; background: #fff; }
+.sa-coupons__table { width: 100%; min-width: 850px; border-collapse: collapse; text-align: left; }
+.sa-coupons__table th { padding: 12px 13px; background: #f1f4ef; color: #77847b; font-size: 9px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.sa-coupons__table td { padding: 13px; border-top: 1px solid #edf0eb; color: #415248; font-size: 11px; vertical-align: middle; }
+.sa-coupons__table td strong, .sa-coupons__table td small { display: block; }
+.sa-coupons__table td strong { color: #263a2f; font-size: 11px; }
+.sa-coupons__table td small { margin-top: 4px; color: #8a958d; font-size: 9px; }
+.sa-coupons__code-row { display: flex; align-items: center; gap: 7px; }
+.sa-coupons__code-row > strong { letter-spacing: .08em; }
+.sa-coupons__code-row button, .sa-coupons__actions button { display: grid; width: 27px; height: 27px; place-items: center; border: 1px solid #e4e8e2; border-radius: 3px; background: #fff; color: #6c7f71; cursor: pointer; }
+.sa-coupons__code-row button:hover, .sa-coupons__actions button:hover { background: #eef3ec; color: #264b37; }
+.sa-coupons__status { border: 1px solid #e5e8e4; border-radius: 20px; padding: 6px 9px; background: #f1f2ef; color: #7f8982; font: inherit; font-size: 9px; font-weight: 750; cursor: pointer; }
+.sa-coupons__status.is-active { border-color: #d6e8dc; background: #edf7f0; color: #39704e; }
+.sa-coupons__actions { display: flex; justify-content: flex-end; gap: 6px; }
+.sa-coupons__empty { display: grid; justify-items: center; padding: 44px 20px; border: 1px dashed #d8dfd7; background: #fff; text-align: center; }
+.sa-coupons__empty > span { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; background: #edf3ed; color: #527660; }
+.sa-coupons__empty h3 { margin: 12px 0 4px; font: 500 22px "Newsreader", Georgia, serif; }
+.sa-coupons__empty p { margin: 0 0 14px; color: #7d8981; font-size: 11px; }
+.sa-coupons__empty button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: #315b42; font: inherit; font-size: 11px; font-weight: 750; cursor: pointer; }
+.sa-coupon-modal { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; overflow: auto; padding: 20px; background: #101c17a8; }
+.sa-coupon-modal__card { width: min(720px, 100%); max-height: min(92vh, 900px); overflow: auto; border: 1px solid #dce2da; background: #f7f7f1; box-shadow: 0 24px 80px #0e20194d; }
+.sa-coupon-modal__card > header { display: flex; justify-content: space-between; gap: 20px; padding: 23px 25px 17px; border-bottom: 1px solid #e2e5de; }
+.sa-coupon-modal__card > header h2 { margin: 5px 0; font: 500 30px/1 "Newsreader", Georgia, serif; }
+.sa-coupon-modal__card > header p:last-child { margin: 0; color: #78847c; font-size: 11px; }
+.sa-coupon-modal__card > header button { align-self: flex-start; display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid #dce1da; background: #fff; color: #536359; cursor: pointer; }
+.sa-coupon-modal__card form { display: grid; gap: 18px; padding: 20px 25px 24px; }
+.sa-coupon-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 15px; }
+.sa-coupon-form__grid > label { display: grid; gap: 6px; color: #42564a; font-size: 10px; font-weight: 750; }
+.sa-coupon-form__grid > label > span { display: inline; color: #8a958d; font-size: 9px; font-weight: 450; }
+.sa-coupon-form__grid input, .sa-coupon-form__grid select { width: 100%; min-width: 0; height: 39px; box-sizing: border-box; border: 1px solid #d8ded6; border-radius: 2px; padding: 0 10px; outline: 0; background: #fff; color: #25372e; font: inherit; font-size: 11px; }
+.sa-coupon-form__grid input:focus, .sa-coupon-form__grid select:focus { border-color: #718d78; box-shadow: 0 0 0 2px #718d781a; }
+.sa-coupon-form__input-suffix { position: relative; }
+.sa-coupon-form__input-suffix input { padding-right: 34px; }
+.sa-coupon-form__input-suffix b { position: absolute; top: 11px; right: 11px; color: #738278; font-size: 11px; }
+.sa-coupon-form__scope { min-width: 0; margin: 0; border: 0; padding: 0; }
+.sa-coupon-form__scope legend { margin-bottom: 9px; color: #42564a; font-size: 10px; font-weight: 750; }
+.sa-coupon-form__radio-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.sa-coupon-form__radio-grid > label { display: flex; align-items: center; gap: 9px; min-height: 58px; border: 1px solid #dce1da; padding: 9px 11px; background: #fff; cursor: pointer; }
+.sa-coupon-form__radio-grid > label > input { accent-color: #315b42; }
+.sa-coupon-form__radio-grid > label > span { flex: 1; }
+.sa-coupon-form__radio-grid > label strong, .sa-coupon-form__radio-grid > label small { display: block; }
+.sa-coupon-form__radio-grid > label strong { color: #33483a; font-size: 10px; }
+.sa-coupon-form__radio-grid > label small { margin-top: 4px; color: #849087; font-size: 9px; }
+.sa-coupon-form__radio-grid > label > svg { opacity: 0; color: #39704e; }
+.sa-coupon-form__radio-grid > label.is-selected { border-color: #9bb1a0; background: #f1f6f0; }
+.sa-coupon-form__radio-grid > label.is-selected > svg { opacity: 1; }
+.sa-coupon-form__products { display: grid; max-height: 175px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: auto; margin-top: 9px; border: 1px solid #e1e5de; background: #e1e5de; }
+.sa-coupon-form__products > label { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 9px; background: #fff; color: #405349; font-size: 10px; cursor: pointer; }
+.sa-coupon-form__products input, .sa-coupon-form__active input { accent-color: #315b42; }
+.sa-coupon-form__products > label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sa-coupon-form__products > label small { color: #a27a51; font-size: 8px; }
+.sa-coupon-form__products > p { grid-column: 1/-1; margin: 0; padding: 15px; background: #fff; color: #7c8980; font-size: 11px; }
+.sa-coupon-form__active { display: inline-flex; align-items: center; gap: 8px; color: #405349; font-size: 10px; font-weight: 700; }
+.sa-coupon-modal__card form > footer { display: flex; justify-content: flex-end; gap: 9px; padding-top: 15px; border-top: 1px solid #e2e5de; }
+.sa-coupon-modal__cancel { min-height: 40px; border: 1px solid #d3dbd2; padding: 0 15px; background: transparent; color: #526259; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+@media (max-width: 700px) { .sa-coupons__metrics { grid-template-columns: 1fr; }.sa-coupons__header { align-items: flex-start; flex-direction: column; }.sa-coupons__header .sa-coupons__primary { width: 100%; }.sa-coupons__toolbar { align-items: flex-start; flex-direction: column; }.sa-coupons__toolbar label { width: 100%; box-sizing: border-box; }.sa-coupon-form__grid, .sa-coupon-form__radio-grid, .sa-coupon-form__products { grid-template-columns: 1fr; }.sa-coupon-modal { padding: 10px; }.sa-coupon-modal__card form { padding: 16px; }.sa-coupon-modal__card > header { padding: 18px 16px 14px; } }

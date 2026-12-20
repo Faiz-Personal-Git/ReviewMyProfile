@@ -119,6 +119,7 @@ export default function SignIn() {
   const [otpCode, setOtpCode] = useState("");
   const [resendSeconds, setResendSeconds] = useState(0);
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -134,9 +135,10 @@ export default function SignIn() {
   const fromPath = location.state?.from?.pathname;
   const purchaseToken = new URLSearchParams(location.search).get("purchaseToken") || "";
   const purchaseSource = new URLSearchParams(location.search).get("source") || "";
+  const autoCheckout = new URLSearchParams(location.search).get("autoCheckout") === "1";
 
   const postLoginPath = purchaseToken
-    ? `/payment?purchaseToken=${encodeURIComponent(purchaseToken)}${purchaseSource === "cart" ? "&source=cart" : ""}`
+    ? `/payment?purchaseToken=${encodeURIComponent(purchaseToken)}${purchaseSource === "cart" ? "&source=cart" : ""}${autoCheckout ? "&autoCheckout=1" : ""}`
     : fromPath?.startsWith("/payment")
     ? fromPath
     : fromPath?.startsWith("/dashboard") || !fromPath
@@ -271,11 +273,11 @@ export default function SignIn() {
       const result = signInMethod === "otp"
         ? await apiRequest("/auth/signin/otp/verify", {
             method: "POST",
-            body: { identifier: signInIdentifier, code: otpCode },
+            body: { identifier: signInIdentifier, code: otpCode, rememberMe },
           })
         : await apiRequest("/auth/signin", {
             method: "POST",
-            body: { identifier: signInIdentifier, password },
+            body: { identifier: signInIdentifier, password, rememberMe },
           });
 
       if (!result?.data?.accessToken || !result?.data?.user) {
@@ -418,7 +420,18 @@ export default function SignIn() {
                 </div>
               )}
 
-              {signInMethod === "password" && <div className="auth-forgot-link"><Link to="/forgot-password">Forgot password?</Link></div>}
+              <div className="auth-signin-options">
+                <label className="auth-consent auth-remember-me">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(event) => setRememberMe(event.target.checked)}
+                    disabled={isSubmitting}
+                  />
+                  <span>Remember me for 30 days</span>
+                </label>
+                {signInMethod === "password" && <div className="auth-forgot-link"><Link to="/forgot-password">Forgot password?</Link></div>}
+              </div>
 
               <button
                 className="auth-submit"

@@ -149,7 +149,7 @@ export default function FashionDesigners() {
       </section>
 
       <section className="fd-faq" id="faqs"><div className="fd-faq__heading"><span className="fd-eyebrow">NEED TO KNOW MORE?</span><h2>Fashion designer visiting card FAQs</h2><p>What designers ask before ordering.</p></div>
-        <div className="fd-faq__list">{faqs.map(([q,a]) => <details key={q}><summary>{q}<span>⌄</span></summary><p>{a}</p></details>)}</div>
+        <div className="fd-faq__list">{faqs.map(([q,a]) => <details key={q}><summary>{q}<span className="faq-toggle-icon" aria-hidden="true" /></summary><p>{a}</p></details>)}</div>
       </section>
 
       <section className="fd-team">

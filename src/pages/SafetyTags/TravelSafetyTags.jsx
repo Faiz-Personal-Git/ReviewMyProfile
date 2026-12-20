@@ -445,9 +445,9 @@ export default function TravelSafetyTags({ product, onBuy }) {
         <div className="travel-faq-list">
           {faqs.map((faq, i) => (
             <article className={`travel-faq-item ${openFaq === i ? "open" : ""}`} key={faq.q}>
-              <button onClick={() => setOpenFaq(openFaq === i ? -1 : i)}>
+              <button aria-expanded={openFaq === i} onClick={() => setOpenFaq(openFaq === i ? -1 : i)}>
                 <span>{faq.q}</span>
-                <ChevronDown size={16} />
+                <span className="faq-toggle-icon" aria-hidden="true" />
               </button>
               {openFaq === i && <p>{faq.a}</p>}
             </article>

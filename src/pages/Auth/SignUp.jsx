@@ -119,12 +119,14 @@ export default function SignUp() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
   const purchaseToken = new URLSearchParams(location.search).get("purchaseToken") || "";
   const purchaseSource = new URLSearchParams(location.search).get("source") || "";
-  const paymentPath = purchaseToken ? `/payment?purchaseToken=${encodeURIComponent(purchaseToken)}${purchaseSource === "cart" ? "&source=cart" : ""}` : "/dashboard";
+  const autoCheckout = new URLSearchParams(location.search).get("autoCheckout") === "1";
+  const paymentPath = purchaseToken ? `/payment?purchaseToken=${encodeURIComponent(purchaseToken)}${purchaseSource === "cart" ? "&source=cart" : ""}${autoCheckout ? "&autoCheckout=1" : ""}` : "/dashboard";
   const { session, setSession } = useAuth();
 
   useEffect(() => {
@@ -148,6 +150,10 @@ export default function SignUp() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (!acceptedPolicies) {
+      notifyError("Accept the Privacy Policy and Terms & Conditions to create your account.");
+      return;
+    }
     const normalizedName = name.trim();
     const normalizedEmail = email.trim().toLowerCase();
     const normalizedPhone = phone.trim();
@@ -187,6 +193,7 @@ export default function SignUp() {
           phone: normalizedPhone,
           phoneCountryCode,
           password,
+          acceptedPolicies: true,
           ...(purchaseToken ? { purchaseToken } : {}),
         },
       });
@@ -317,10 +324,15 @@ export default function SignUp() {
                 />
               </div>
 
+              <label className="auth-consent">
+                <input type="checkbox" checked={acceptedPolicies} onChange={(event) => setAcceptedPolicies(event.target.checked)} disabled={isSubmitting} />
+                <span>I accept the Privacy Policy and Terms &amp; Conditions.</span>
+              </label>
+
               <button
                 className="auth-submit"
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || !acceptedPolicies}
               >
                 <span>
                   {isSubmitting ? "Creating account..." : "Create account"}
@@ -330,7 +342,7 @@ export default function SignUp() {
             </form>
 
             <p className="auth-card__switch">
-              Already have an account? <Link to={purchaseToken ? `/signin?purchaseToken=${encodeURIComponent(purchaseToken)}${purchaseSource === "cart" ? "&source=cart" : ""}` : "/signin"}>Sign in</Link>
+              Already have an account? <Link to={purchaseToken ? `/signin?purchaseToken=${encodeURIComponent(purchaseToken)}${purchaseSource === "cart" ? "&source=cart" : ""}${autoCheckout ? "&autoCheckout=1" : ""}` : "/signin"}>Sign in</Link>
             </p>
 
             <div className="auth-card__bottom">

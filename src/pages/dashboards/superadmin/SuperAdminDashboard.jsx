@@ -46,6 +46,8 @@ import {
   CreditCard,
   Newspaper,
   Mail,
+  Inbox,
+  TicketPercent,
 } from "lucide-react";
 
 import {
@@ -65,6 +67,8 @@ import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
 import { useAuth } from "../../../auth/AuthContext.jsx";
 import BlogsManagement from "./BlogsManagement.jsx";
 import NewsletterManagement from "./NewsletterManagement.jsx";
+import ContactLeads from "./ContactLeads.jsx";
+import CouponsManagement from "./CouponsManagement.jsx";
 
 import "./SuperAdminDashboard.css";
 
@@ -77,6 +81,8 @@ const tabs = [
   { id: "products", label: "Products", icon: Package },
   { id: "blogs", label: "Blogs", icon: Newspaper },
   { id: "newsletter", label: "Newsletter", icon: Mail },
+  { id: "leads", label: "Leads", icon: Inbox },
+  { id: "coupons", label: "Coupons", icon: TicketPercent },
 ];
 
 export default function SuperAdminDashboard() {
@@ -96,7 +102,7 @@ export default function SuperAdminDashboard() {
   }
 
   if (session.user?.role !== "superadmin") {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/error/403" replace state={{ from: "/dashboard/superadmin" }} />;
   }
 
   const activeItem = tabs.find((t) => t.id === activeTab);
@@ -215,6 +221,10 @@ export default function SuperAdminDashboard() {
             {activeTab === "blogs" && <BlogsManagement />}
 
             {activeTab === "newsletter" && <NewsletterManagement />}
+
+            {activeTab === "leads" && <ContactLeads />}
+
+            {activeTab === "coupons" && <CouponsManagement />}
           </div>
         </div>
       </div>
@@ -327,7 +337,7 @@ function MetricCard({ icon: Icon, label, value, detail, tone }) {
 function EmptyNote({ children }) { return <p className="sa-overview__empty-note">{children}</p>; }
 
 function PersonAvatar({ name, image, className = "" }) {
-  return <span className={className}>{(name || "U").trim().slice(0, 1).toUpperCase()}{image && <img src={apiAssetUrl(image)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} />}</span>;
+  return <span className={className}><span className="sa-overview__avatar-initial" aria-hidden="true">{(name || "U").trim().slice(0, 1).toUpperCase()}</span>{image && <img src={apiAssetUrl(image)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} />}</span>;
 }
 
 const emptyProduct = {

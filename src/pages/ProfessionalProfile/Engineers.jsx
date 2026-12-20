@@ -492,7 +492,7 @@ export default function Engineers() {
             <div className="dt-faq__list">
               {faqs.map(([question, answer]) => (
                 <details key={question} className="dt-faq__item">
-                  <summary>{question}<span>+</span></summary>
+                  <summary>{question}<span className="faq-toggle-icon" aria-hidden="true" /></summary>
                   <p>{answer}</p>
                 </details>
               ))}

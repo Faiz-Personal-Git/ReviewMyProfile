@@ -29,6 +29,7 @@ import {
 import { useCatalogProducts } from "../../common/useCatalogProducts.js";
 import Loader from "../../components/common/Loader.jsx";
 import SEO from "../../components/common/SEO.jsx";
+import DirectoryCardGrid from "../../components/common/DirectoryCardGrid.jsx";
 import "./CarSamparkTag.css";
 
 const ASSETS = {
@@ -642,57 +643,33 @@ function CompleteSetup({ product }) {
 function MoreSafetyLinks() {
   const links = [
     {
-      number: "01",
       title: "Vehicle Profile",
-      description: "Understand the digital profile behind your vehicle tag.",
-      to: "/vehicle-profile",
+      subtitle: "Understand the digital profile behind your vehicle tag.",
+      href: "/vehicle-profile",
       icon: CarFront,
     },
     {
-      number: "02",
       title: "Vehicle QR Sticker",
-      description: "Explore the sticker pack for your car or two-wheeler.",
-      to: "/products/vehicle-safety-qr-sticker",
+      subtitle: "Explore the sticker pack for your car or two-wheeler.",
+      href: "/products/vehicle-safety-qr-sticker",
       icon: QrCode,
     },
     {
-      number: "03",
       title: "All Safety Tags",
-      description: "Discover QR identity and safety products from Blinq.",
-      to: "/products",
+      subtitle: "Discover QR identity and safety products from Blinq.",
+      href: "/products",
       icon: ShieldCheck,
     },
   ];
 
-  return (
-    <section className="cst-more">
-      <div className="cst-container">
-        <div className="cst-more__heading">
-          <span className="cst-eyebrow">EXPLORE BLINQ</span>
-          <h2>
-            More on <em>vehicle safety.</em>
-          </h2>
-        </div>
-
-        <div className="cst-more__grid">
-          {links.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link to={item.to} className="cst-more-card" key={item.number}>
-                <span>{item.number}</span>
-                <Icon size={20} />
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                </div>
-                <ArrowUpRight size={17} />
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
+  return <DirectoryCardGrid
+    eyebrow="EXPLORE BLINQ"
+    title="More on"
+    accentTitle="vehicle safety."
+    description="Explore related vehicle profiles, products and safety tags from Blinq."
+    countLabel={`${links.length} DESTINATIONS`}
+    items={links}
+  />;
 }
 
 function FinalCTA({ product }) {

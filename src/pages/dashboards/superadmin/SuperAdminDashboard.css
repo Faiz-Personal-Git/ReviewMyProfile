@@ -1804,6 +1804,7 @@
 .sa-overview__panel { min-width: 0; padding: 19px; background: #fff; border: 1px solid #e4e8e2; border-radius: 13px; box-shadow: 0 4px 18px #173d3108; }
 .sa-overview__panel--trend { grid-column: 1; }
 .sa-overview__panel--activity { grid-column: 2; grid-row: 1 / span 2; }
+.sa-overview__panel--activity { display: flex; flex-direction: column; }
 .sa-overview__panel--signups { grid-column: 1; }
 .sa-overview__panel--rankings, .sa-overview__panel--cities { grid-column: auto; }
 .sa-overview__panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; color: #718579; }
@@ -1823,7 +1824,7 @@
 .sa-overview__chart-labels { display: flex; justify-content: space-between; margin-top: 7px; color: #87928b; font-size: 10px; }
 .sa-overview__chart-footer { display: flex; gap: 18px; margin-top: 16px; color: #75827a; font-size: 11px; }
 .sa-overview__chart-footer svg { color: #538066; }
-.sa-overview__activity-list { display: grid; gap: 0; max-height: 376px; overflow-y: auto; }
+.sa-overview__activity-list { display: grid; flex: 1; align-content: start; gap: 0; }
 .sa-overview__activity { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; position: relative; padding: 0 0 15px; }
 .sa-overview__activity:not(:last-child)::after { content: ""; position: absolute; top: 29px; bottom: 0; left: 15px; border-left: 1px solid #e7ece6; }
 .sa-overview__activity-icon { position: relative; z-index: 1; display: grid; place-items: center; width: 31px; height: 31px; border-radius: 10px; background: #edf4ee; color: #56816a; }
@@ -1868,7 +1869,8 @@
 .sa-overview__activity { grid-template-columns: 34px minmax(0, 1fr); }
 .sa-overview__activity-avatar, .sa-overview__avatar { position: relative; display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; overflow: hidden; border-radius: 50%; background: #e7f0e8; color: #397254; font-size: 12px; font-weight: 700; }
 .sa-overview__activity-avatar { z-index: 1; }
-.sa-overview__activity-avatar img, .sa-overview__avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; background: #e7f0e8; }
+.sa-overview__avatar-initial { position: absolute; inset: 0; z-index: 1; display: grid !important; place-items: center; margin: 0 !important; overflow: visible !important; color: inherit; font-size: inherit; line-height: 1; text-align: center; }
+.sa-overview__activity-avatar img, .sa-overview__avatar img { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; background: #e7f0e8; }
 .sa-overview__city-chart { display: grid; gap: 14px; }
 .sa-overview__city-label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; color: #41564a; font-size: 11px; }
 .sa-overview__city-label span { display: flex; align-items: center; gap: 7px; min-width: 0; color: #40564a; font-weight: 600; }

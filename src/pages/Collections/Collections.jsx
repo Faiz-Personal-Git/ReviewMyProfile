@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useCatalogProducts } from "../../common/useCatalogProducts.js";
 import Loader from "../../components/common/Loader.jsx";
+import CatalogProductActions from "../../components/common/CatalogProductActions.jsx";
 import SEO from "../../components/common/SEO.jsx";
 import "./Collections.css";
 
@@ -251,6 +252,7 @@ function ProductCard({ product, index }) {
           {originalPrice > currentPrice && <del>{formatPrice(originalPrice)}</del>}
         </div>
         {Number(product.saving || 0) > 0 && <small className="blinq-collections-product__saving">Save {formatPrice(product.saving)}</small>}
+        <CatalogProductActions product={product} />
       </div>
     </article>
   );
@@ -582,7 +584,7 @@ export default function Collections() {
             <div className="blinq-collections-faq__list">
               {faqs.map((faq) => (
                 <details className="blinq-collections-faq__item" key={faq.question}>
-                  <summary><span>{faq.question}</span><b>⌄</b></summary>
+                  <summary><span>{faq.question}</span><span className="faq-toggle-icon" aria-hidden="true" /></summary>
                   <p>{faq.answer}</p>
                 </details>
               ))}

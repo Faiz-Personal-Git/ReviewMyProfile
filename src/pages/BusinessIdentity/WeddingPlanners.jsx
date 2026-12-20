@@ -173,7 +173,7 @@ export default function WeddingPlanners() {
       </section>
 
       <section className="wp-faq" id="faqs"><div className="wp-faq__heading"><span className="wp-eyebrow">NEED TO KNOW MORE?</span><h2>Wedding planner visiting card FAQs</h2><p>What planners ask before ordering.</p></div>
-        <div className="wp-faq__list">{faqs.map(([q,a]) => <details key={q}><summary>{q}<span>⌄</span></summary><p>{a}</p></details>)}</div>
+        <div className="wp-faq__list">{faqs.map(([q,a]) => <details key={q}><summary>{q}<span className="faq-toggle-icon" aria-hidden="true" /></summary><p>{a}</p></details>)}</div>
       </section>
 
       <section className="wp-related"><span className="wp-eyebrow">EXPLORE MORE</span><h2>More ways to win the booking</h2><div><Link to="/digital-visiting-card-for-event-planners">Digital Visiting Card for Event Planners <ArrowUpRight size={14}/></Link><Link to="/business-identity">Business Identity <ArrowUpRight size={14}/></Link><Link to="/nfc-business-card-india">NFC Business Card India <ArrowUpRight size={14}/></Link><Link to="/digital-visiting-card-for-caterers">Digital Visiting Card for Caterers <ArrowUpRight size={14}/></Link><Link to="/digital-visiting-card-for-pandits">Digital Visiting Card for Pandits <ArrowUpRight size={14}/></Link></div></section>

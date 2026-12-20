@@ -10,6 +10,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import DirectoryCardGrid from "../../components/common/DirectoryCardGrid.jsx";
 import SEO from "../../components/common/SEO.jsx";
 import "./NfcCard.css";
 
@@ -415,7 +416,7 @@ function FAQSection() {
         <div className="nfc-faq__list">
           {faqs.map((faq, index) => (
             <details className="nfc-faq__item" key={faq.question} open={index === 0}>
-              <summary><span>{faq.question}</span><ChevronDown size={17} /></summary>
+              <summary><span>{faq.question}</span><span className="faq-toggle-icon" aria-hidden="true" /></summary>
               <div className="nfc-faq__answer">{faq.answer}</div>
             </details>
           ))}
@@ -587,22 +588,14 @@ function NfcCard() {
         <FAQSection />
 
         {/* MORE FROM NETWORKING */}
-        <section className="nfc-related">
-          <div className="nfc-related__heading">
-            <span className="nfc-eyebrow">KEEP EXPLORING</span>
-            <h2>More ways to<br /><em>make a connection.</em></h2>
-            <p>Helpful guides, team options and digital identity tools to take your next step.</p>
-          </div>
-          <div className="nfc-related__grid">
-            {relatedLinks.map((item, index) => (
-              <Link to={item.to} className="nfc-related-card" key={item.title} data-reveal>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <div><h3>{item.title}</h3><p>{item.text}</p></div>
-                <ArrowUpRight size={17} />
-              </Link>
-            ))}
-          </div>
-        </section>
+        <DirectoryCardGrid
+          eyebrow="KEEP EXPLORING"
+          title="More ways to"
+          accentTitle="make a connection."
+          description="Helpful guides, team options and digital identity tools to take your next step."
+          countLabel={`${relatedLinks.length} DESTINATIONS`}
+          items={relatedLinks.map((item) => ({ title: item.title, subtitle: item.text, href: item.to }))}
+        />
 
         {/* FINAL CTA */}
         <section className="nfc-final-cta">

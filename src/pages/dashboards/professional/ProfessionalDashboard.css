@@ -1805,3 +1805,55 @@
   .dp-lead__header { flex-direction: column; }
   .dp-leads__pagination { align-items: flex-start; flex-direction: column; }
 }
+
+.dp-profession-sections { border-top: 3px solid var(--dp-accent); }
+.dp-lawyer-sections { display: grid; gap: 18px; }
+.dp-lawyer-section { display: grid; gap: 19px; padding: clamp(17px, 2.5vw, 25px); border: 1px solid var(--dp-line); background: var(--dp-surface); }
+.dp-lawyer-section > header { display: flex; align-items: flex-start; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--dp-line); }
+.dp-lawyer-section > header > span { flex: 0 0 auto; padding: 6px 8px; color: var(--dp-accent); background: rgba(174, 181, 165, .2); font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+.dp-lawyer-section h3 { margin: 0; color: var(--dp-ink); font: 500 20px/1.2 var(--dp-display); }
+.dp-lawyer-section > header p { margin: 5px 0 0; color: var(--dp-muted); font-size: 10px; line-height: 1.55; }
+.dp-multi-select { min-width: 0; margin: 0; padding: 0; border: 0; }
+.dp-multi-select legend { margin-bottom: 9px; color: var(--dp-muted); font-size: 9px; font-weight: 650; }
+.dp-multi-select__options { display: flex; flex-wrap: wrap; gap: 7px; }
+.dp-multi-select__options label { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 6px 9px; border: 1px solid var(--dp-line); background: #fffefa; color: var(--dp-ink); font-size: 10px; font-weight: 500; cursor: pointer; }
+.dp-multi-select__options label:has(input:checked) { border-color: var(--dp-accent); background: rgba(174, 181, 165, .18); }
+.dp-multi-select__options input,
+.dp-toggle-field input { width: 15px; min-width: 15px; min-height: 15px; height: 15px; margin: 0; accent-color: var(--dp-accent); }
+.dp-toggle-field { display: flex; align-items: center; gap: 9px; min-height: 42px; padding-top: 18px; }
+.dp-toggle-field span { color: var(--dp-ink); font-size: 10px; }
+.dp-lawyer-repeater { display: grid; gap: 12px; width: 100%; }
+.dp-lawyer-repeater > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dp-lawyer-repeater h4 { margin: 0; color: var(--dp-ink); font-size: 10px; font-weight: 700; }
+.dp-lawyer-repeater__item { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--dp-line); background: #fffefa; }
+.dp-lawyer-repeater__item .dp-fields { gap: 12px; }
+.dp-lawyer-repeater__item > .dp-text-button { justify-self: end; }
+@media (max-width: 600px) {
+  .dp-lawyer-section > header { gap: 9px; }
+  .dp-lawyer-section h3 { font-size: 18px; }
+  .dp-toggle-field { padding-top: 0; }
+}
+
+.dp-pandit-sections { display: grid; gap: 18px; }
+.dp-pandit-rich-text .rte { width: 100%; }
+.dp-pandit-galleries { display: grid; gap: 17px; }
+.dp-pandit-gallery { display: grid; gap: 12px; padding: 15px; border: 1px solid var(--dp-line); background: #fffefa; }
+.dp-pandit-gallery > header { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.dp-pandit-gallery > header b { color: var(--dp-ink); font-size: 11px; }
+.dp-pandit-gallery > header p { margin: 4px 0 0; color: var(--dp-muted); font-size: 9px; }
+.dp-pandit-gallery__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 10px; }
+.dp-pandit-gallery__grid article { display: grid; gap: 6px; min-width: 0; padding: 7px; border: 1px solid var(--dp-line); background: var(--dp-surface); }
+.dp-pandit-gallery__grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--dp-card); }
+.dp-pandit-gallery__grid span { overflow: hidden; color: var(--dp-ink); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.dp-pandit-gallery__grid button { justify-self: start; }
+.dp-string-repeater { display: grid; gap: 8px; width: 100%; }
+.dp-string-repeater__heading,
+.dp-string-repeater__row { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+.dp-string-repeater__heading b { color: var(--dp-muted); font-size: 9px; }
+.dp-string-repeater__row input { flex: 1; min-width: 0; }
+.dp-string-repeater__row button { flex: 0 0 auto; }
+.dp-pandit-certificate > div > a { color: var(--dp-accent); font-size: 10px; }
+@media (max-width: 600px) {
+  .dp-pandit-gallery > header { align-items: flex-start; flex-direction: column; }
+  .dp-pandit-gallery__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

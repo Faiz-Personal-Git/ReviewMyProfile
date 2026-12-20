@@ -227,7 +227,7 @@ export default function TravelAgents() {
 
       <WhyBlinq/>
 
-      <section className="ta-faq" id="faqs"><div className="ta-faq__heading"><span className="ta-eyebrow">NEED TO KNOW MORE?</span><h2>Tour and travels visiting card FAQs</h2><p>What travel agents and agencies ask before ordering.</p></div><div className="ta-faq__list">{faqs.map(([q,a])=><details key={q}><summary>{q}<span>⌄</span></summary><p>{a}</p></details>)}</div></section>
+      <section className="ta-faq" id="faqs"><div className="ta-faq__heading"><span className="ta-eyebrow">NEED TO KNOW MORE?</span><h2>Tour and travels visiting card FAQs</h2><p>What travel agents and agencies ask before ordering.</p></div><div className="ta-faq__list">{faqs.map(([q,a])=><details key={q}><summary>{q}<span className="faq-toggle-icon" aria-hidden="true" /></summary><p>{a}</p></details>)}</div></section>
 
       <section className="ta-related"><span className="ta-eyebrow">EXPLORE MORE</span><h2>More ways to share your travel business</h2><div><Link to="/digital-visiting-card-for-tour-guides">Digital Visiting Card for Tour Guides <ArrowUpRight size={14}/></Link><Link to="/business-identity">Business Identity <ArrowUpRight size={14}/></Link><Link to="/nfc-business-card-india">NFC Business Card India <ArrowUpRight size={14}/></Link><Link to="/qr-business-card">QR Business Card <ArrowUpRight size={14}/></Link></div></section>
 

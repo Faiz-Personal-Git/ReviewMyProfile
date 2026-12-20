@@ -1,6 +1,7 @@
 
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import DirectoryCardGrid from "../../components/common/DirectoryCardGrid.jsx";
 import {
   Search,
   SlidersHorizontal,
@@ -14,6 +15,8 @@ import {
 
 import { useCatalogProducts } from "../../common/useCatalogProducts.js";
 import Loader from "../../components/common/Loader.jsx";
+import RouteErrorPage from "../../components/routing/RouteErrorPage.jsx";
+import CatalogProductActions from "../../components/common/CatalogProductActions.jsx";
 import "./Products.css";
 
 const formatPrice = (price) =>
@@ -116,6 +119,8 @@ function ProductCard({ product }) {
           </span>
         )}
 
+        <CatalogProductActions product={product} />
+
         <Link
           to={productUrl}
           className="products-card__view"
@@ -128,7 +133,7 @@ function ProductCard({ product }) {
 }
 
 export default function Products() {
-  const { products, loading } = useCatalogProducts();
+  const { products, loading, failed, errorStatus } = useCatalogProducts();
   const [activeCategory, setActiveCategory] = useState("All Products");
   const [search, setSearch] = useState("");
   const categories = useMemo(() => ["All Products", ...new Set(products.map(getProductCategory).filter(Boolean))], [products]);
@@ -157,6 +162,8 @@ export default function Products() {
     setSearch("");
     setActiveCategory("All Products");
   };
+
+  if (failed) return <RouteErrorPage code={errorStatus === 403 ? "403" : errorStatus >= 500 ? "500" : "404"} />;
 
   return (
     <main className="products-page">
@@ -295,49 +302,20 @@ export default function Products() {
 
 
       {/* SHOP BY COLLECTION */}
-      <section className="products-collections">
-        <div className="products-collections__inner">
-          <div className="products-collections__heading">
-            <span className="products-eyebrow">
-              EXPLORE BY CATEGORY
-            </span>
-
-            <h2>Shop by Collection</h2>
-
-            <p>
-              Explore curated collections designed for your business,
-              everyday needs and personal identity.
-            </p>
-          </div>
-
-          <div className="products-collections__links">
-            <Link to="/collections/nfc-cards">
-              NFC Cards Collection
-              <ArrowUpRight size={15} />
-            </Link>
-
-            <Link to="/collections/qr-tags">
-              QR Tags Collection
-              <ArrowUpRight size={15} />
-            </Link>
-
-            <Link to="/collections/nfc-cards-for-doctors">
-              NFC Cards for Doctors
-              <ArrowUpRight size={15} />
-            </Link>
-
-            <Link to="/collections">
-              All Collections
-              <ArrowUpRight size={15} />
-            </Link>
-
-            <Link to="/collections/custom-nfc-card">
-              Custom NFC Card
-              <ArrowUpRight size={15} />
-            </Link>
-          </div>
-        </div>
-      </section>
+      <DirectoryCardGrid
+        eyebrow="EXPLORE BY CATEGORY"
+        title="Shop by"
+        accentTitle="collection."
+        description="Explore curated collections designed for your business, everyday needs and personal identity."
+        countLabel="5 COLLECTIONS"
+        items={[
+          { title: "NFC Cards Collection", subtitle: "Networking", href: "/collections/nfc-cards" },
+          { title: "QR Tags Collection", subtitle: "Everyday safety", href: "/collections/qr-tags" },
+          { title: "NFC Cards for Doctors", subtitle: "Professionals", href: "/collections/nfc-cards-for-doctors" },
+          { title: "All Collections", subtitle: "Browse every range", href: "/collections" },
+          { title: "Custom NFC Card", subtitle: "Made for your brand", href: "/collections/custom-nfc-card" },
+        ]}
+      />
 
 
       {/* FAQ */}
@@ -354,7 +332,7 @@ export default function Products() {
           <details>
             <summary>
               Do I need an app to use an NFC card?
-            </summary>
+            <span className="faq-toggle-icon" aria-hidden="true" /></summary>
 
             <p>
               No separate app is required for someone to open a shared
@@ -365,7 +343,7 @@ export default function Products() {
           <details>
             <summary>
               Can I customise my business card?
-            </summary>
+            <span className="faq-toggle-icon" aria-hidden="true" /></summary>
 
             <p>
               Customisation depends on the product selected.
@@ -376,7 +354,7 @@ export default function Products() {
           <details>
             <summary>
               Can I use the QR code without NFC?
-            </summary>
+            <span className="faq-toggle-icon" aria-hidden="true" /></summary>
 
             <p>
               Yes. Products that include a QR code can be scanned
@@ -387,7 +365,7 @@ export default function Products() {
           <details>
             <summary>
               How do I choose the right product?
-            </summary>
+            <span className="faq-toggle-icon" aria-hidden="true" /></summary>
 
             <p>
               Choose a business card for sharing your profile, a Google Review

@@ -763,7 +763,7 @@ function WoodenFAQSection() {
                 aria-expanded={isOpen}
               >
                 <span>{faq.question}</span>
-                <ChevronDown size={18} />
+                <span className="faq-toggle-icon" aria-hidden="true" />
               </button>
 
               {isOpen && <p>{faq.answer}</p>}

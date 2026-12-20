@@ -9,6 +9,7 @@ import { useCart } from "../../cart/useCart.js";
 
 import { useCatalogProducts } from "../../common/useCatalogProducts.js";
 import Loader from "../../components/common/Loader.jsx";
+import RouteErrorPage from "../../components/routing/RouteErrorPage.jsx";
 
 import VehicleSafetyTags from "../SafetyTags/VehicleSafetyTags.jsx";
 import ChildSafetyTags from "../SafetyTags/ChildSafetyTags.jsx";
@@ -44,7 +45,7 @@ export default function ProductDetail() {
   const navigate = useNavigate();
   const { session } = useAuth();
   const { addItem } = useCart();
-  const { products, loading } = useCatalogProducts();
+  const { products, loading, failed, errorStatus } = useCatalogProducts();
   const [purchaseError, setPurchaseError] = useNotificationMessage('error');
   const [startingPurchase, setStartingPurchase] = useState(false);
 
@@ -56,23 +57,10 @@ export default function ProductDetail() {
   }, [navigate, product]);
 
   if (loading) return <Loader />;
+  if (failed) return <RouteErrorPage code={errorStatus === 403 ? "403" : errorStatus >= 500 ? "500" : "404"} />;
 
   if (!product) {
-    return (
-      <main className="pd-not-found">
-        <span className="pd-eyebrow">PRODUCT UNAVAILABLE</span>
-        <h2>We couldn't find that product.</h2>
-        <p>
-          The product you're looking for may have been moved
-          or is currently unavailable.
-        </p>
-
-        <Link to="/products" className="pd-button pd-button--dark">
-          <ArrowLeft size={15} />
-          Back to products
-        </Link>
-      </main>
-    );
+    return <RouteErrorPage code="404" />;
   }
 
   const makeCartItem = ({ variant, quantity }) => ({

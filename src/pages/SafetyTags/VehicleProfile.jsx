@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useCatalogProducts } from "../../common/useCatalogProducts.js";
 import SEO from "../../components/common/SEO.jsx";
+import DirectoryCardGrid from "../../components/common/DirectoryCardGrid.jsx";
 import "./VehicleProfile.css";
 
 const ASSETS = {
@@ -687,54 +688,14 @@ function RelatedProducts() {
 ----------------------------------------- */
 
 function ResourcesSection() {
-    return (
-        <section className="vp-resources">
-            <div className="vp-container">
-                <div className="vp-resources__heading">
-                    <span className="vp-eyebrow">
-                        <span className="vp-eyebrow__dot" />
-                        EXPLORE MORE
-                    </span>
-
-                    <h2>
-                        More on vehicle <em>safety.</em>
-                    </h2>
-                </div>
-
-                <div className="vp-resources__grid">
-                    {moreLinks.map((item, index) => {
-                        const Icon = item.icon;
-
-                        return (
-                            <Link
-                                to={item.link}
-                                className="vp-resource"
-                                key={item.title}
-                            >
-                                <span className="vp-resource__number">
-                                    0{index + 1}
-                                </span>
-
-                                <span className="vp-resource__icon">
-                                    <Icon size={17} />
-                                </span>
-
-                                <span className="vp-resource__text">
-                                    <strong>{item.title}</strong>
-                                    <small>{item.description}</small>
-                                </span>
-
-                                <ArrowUpRight
-                                    className="vp-resource__arrow"
-                                    size={16}
-                                />
-                            </Link>
-                        );
-                    })}
-                </div>
-            </div>
-        </section>
-    );
+    return <DirectoryCardGrid
+        eyebrow="EXPLORE MORE"
+        title="More on vehicle"
+        accentTitle="safety."
+        description="Explore more smart QR identity products and resources from Blinq."
+        countLabel={`${moreLinks.length} RESOURCES`}
+        items={moreLinks.map((item) => ({ title: item.title, subtitle: item.description, icon: item.icon, href: item.link }))}
+    />;
 }
 
 /* -----------------------------------------

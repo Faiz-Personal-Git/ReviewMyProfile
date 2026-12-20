@@ -376,7 +376,7 @@ function FAQSection() {
             >
               <summary>
                 {faq.q}
-                <span>+</span>
+                <span className="faq-toggle-icon" aria-hidden="true" />
               </summary>
               <p>{faq.a}</p>
             </details>

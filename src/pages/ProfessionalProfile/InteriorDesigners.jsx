@@ -310,7 +310,7 @@ export default function InteriorDesigners() {
               <details key={question} className="id-faq__item" open={index === 0}>
                 <summary>
                   <span className="id-faq__question">{question}</span>
-                  <span className="id-faq__arrow" aria-hidden="true">+</span>
+                  <span className="faq-toggle-icon" aria-hidden="true" />
                 </summary>
                 <div className="id-faq__answer"><p>{answer}</p></div>
               </details>

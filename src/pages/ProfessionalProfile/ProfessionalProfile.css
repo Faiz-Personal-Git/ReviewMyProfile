@@ -2071,10 +2071,23 @@
 .rp-professionals-team-products { display:grid; margin-top:23px; border-top:1px solid rgba(32,43,39,.18); }
 .rp-professionals-team-products a { display:flex; justify-content:space-between; gap:14px; padding:13px 0; border-bottom:1px solid rgba(32,43,39,.18); color:#202B27; font-size:11px; }
 .rp-professionals-team-products strong { white-space:nowrap; }
-.rp-professionals-more { padding:55px clamp(20px,5vw,72px); background:#DEDCD0; }
-.rp-professionals-more>div>div { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
-.rp-professionals-more a { display:inline-flex; align-items:center; gap:8px; padding:12px 15px; border:1px solid rgba(32,43,39,.2); font-size:10px; font-weight:700; transition:background .2s ease; }
-.rp-professionals-more a:hover { background:#F3F0E7; }
+.rp-professionals-more { padding:70px clamp(20px,5vw,72px) 80px; background:#DEDCD0; }
+.rp-professionals-more__heading { display:flex; align-items:end; justify-content:space-between; gap:24px; width:min(1400px,100%); margin:0 auto 30px; }
+.rp-professionals-more__heading h2 { margin:9px 0 10px; color:#202B27; font:600 clamp(42px,5vw,68px)/.96 "Newsreader",serif; letter-spacing:-.05em; }
+.rp-professionals-more__heading h2 em { color:var(--color-accent,#798879); font-weight:500; }
+.rp-professionals-more__heading p { max-width:520px; margin:0; color:#667067; font-size:12px; line-height:1.7; }
+.rp-professionals-more__count { flex:0 0 auto; padding:9px 13px; border:1px solid rgba(32,43,39,.17); border-radius:30px; color:#667067; font:800 9px "Geist",sans-serif; letter-spacing:.1em; white-space:nowrap; }
+.rp-professionals-more__grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; width:min(1400px,100%); margin:0 auto; }
+.rp-professionals-more__card { position:relative; display:grid; grid-template-columns:28px 39px minmax(0,1fr) 18px; align-items:center; gap:11px; min-width:0; min-height:88px; padding:14px 15px; border:1px solid rgba(32,43,39,.12); color:#202B27; background:#F3F0E7; text-decoration:none; transition:transform .25s ease,background .25s ease,box-shadow .25s ease; }
+.rp-professionals-more__card:hover { z-index:1; transform:translateY(-4px); background:#FAF8F1; box-shadow:0 12px 24px rgba(32,43,39,.09); }
+.rp-professionals-more__number { color:#798879; font:800 9px "Geist",sans-serif; }
+.rp-professionals-more__icon { display:grid; place-items:center; width:38px; height:38px; border:1px solid rgba(32,43,39,.16); border-radius:50%; color:#798879; transition:color .25s ease,background .25s ease; }
+.rp-professionals-more__card:hover .rp-professionals-more__icon { color:#F3F0E7; background:#202B27; }
+.rp-professionals-more__copy { display:grid; gap:4px; min-width:0; }
+.rp-professionals-more__copy strong { font:700 11px/1.35 "Geist",sans-serif; }
+.rp-professionals-more__copy small { color:#798879; font-size:9px; }
+.rp-professionals-more__arrow { color:#798879; transition:transform .2s ease; }
+.rp-professionals-more__card:hover .rp-professionals-more__arrow { transform:translate(3px,-3px); }
 
 .rp-professionals-faq { padding:70px clamp(20px,5vw,72px) 78px; background:#F3F0E7; }
 .rp-professionals-faq>.rp-professionals-container { display:grid; grid-template-columns:.75fr 1.25fr; gap:clamp(35px,7vw,100px); }
@@ -2118,10 +2131,20 @@
   .rp-professionals-team-image { min-height:270px; height:270px; }
   .rp-professionals-team-copy { padding:38px 20px 44px; }
   .rp-professionals-team-products a { flex-direction:column; gap:5px; }
-  .rp-professionals-more { padding:42px 18px; }
-  .rp-professionals-more>div>div { display:grid; grid-template-columns:1fr 1fr; }
-  .rp-professionals-more a { justify-content:space-between; padding:11px 9px; font-size:9px; }
+  .rp-professionals-more { padding:46px 18px 52px; }
+  .rp-professionals-more__heading { align-items:flex-start; flex-direction:column; gap:14px; margin-bottom:20px; }
+  .rp-professionals-more__heading h2 { font-size:42px; }
+  .rp-professionals-more__count { align-self:flex-start; }
+  .rp-professionals-more__grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .rp-professionals-more__card { grid-template-columns:22px 32px minmax(0,1fr) 15px; gap:7px; min-height:72px; padding:10px 8px; }
+  .rp-professionals-more__icon { width:31px; height:31px; }
+  .rp-professionals-more__copy strong { font-size:10px; }
+  .rp-professionals-more__copy small { font-size:8px; }
   .rp-professionals-faq-list summary { font-size:11px; }
+}
+
+@media(max-width:380px) {
+  .rp-professionals-more__grid { grid-template-columns:1fr; }
 }
 
 

@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import SEO from "../../components/common/SEO.jsx";
+import DirectoryCardGrid from "../../components/common/DirectoryCardGrid.jsx";
 import "./ProfessionalProfile.css";
 
 const images = {
@@ -52,6 +53,8 @@ const designIdeas = [
   ["Reviews and social proof", "Bring review links and testimonials closer to the moment a client is ready to decide."],
   ["Contact without friction", "Let people save your contact, call, email or WhatsApp you without retyping details."]
 ];
+
+const professions = ["Lawyers", "Physiotherapists", "Makeup Artists", "Pandits", "Photographers", "LIC Agents", "Interior Designers", "Dentists", "Engineers", "Architects", "Financial Advisors", "Insurance Agents", "Astrologers", "Graphic Designers"];
 
 const faqs = [
   ["What is a digital business card for professionals?", "It is a digital version of your business card: one profile holding your contact details, links, services and reviews. Share it by QR, NFC or a short link, and the person scanning does not need an app to save you."],
@@ -234,11 +237,16 @@ export default function ProfessionalProfile() {
 
       <WhyBlinq />
 
-      <section className="rp-professionals-more"><div className="rp-professionals-container"><span className="rp-eyebrow">EXPLORE MORE</span><h2>Explore digital visiting cards <em>by profession.</em></h2><div className="rp-professionals-profession-links">
-          {["Lawyers","Physiotherapists","Makeup Artists","Pandits","Photographers","LIC Agents","Interior Designers","Dentists","Engineers","Architects","Financial Advisors","Insurance Agents","Astrologers","Graphic Designers"].map((name) => <Link key={name} to={`/professional-profile/${name.toLowerCase().replaceAll(" ", "-")}`}>{name} <ArrowUpRight size={14}/></Link>)}
-        </div></div></section>
+      <DirectoryCardGrid
+        eyebrow="THE DIRECTORY"
+        title="Browse digital cards"
+        accentTitle="by profession."
+        description="Find a profile page shaped around your work and the clients you serve."
+        countLabel={`${professions.length} PROFESSIONS`}
+        items={professions.map((name) => ({ title: name, subtitle: "Professional profile", href: `/professional-profile/${name.toLowerCase().replaceAll(" ", "-")}` }))}
+      />
 
-      <section className="rp-professionals-faq"><div className="rp-professionals-container"><div className="rp-professionals-faq-heading"><span className="rp-eyebrow">NEED TO KNOW MORE?</span><h2>Digital business card for professionals — questions, answered</h2><p>Everything about setting up, sharing and updating your professional profile.</p></div><div className="rp-professionals-faq-list">{faqs.map(([q,a])=><details key={q}><summary>{q}<span>⌄</span></summary><p>{a}</p></details>)}</div></div></section>
+      <section className="rp-professionals-faq"><div className="rp-professionals-container"><div className="rp-professionals-faq-heading"><span className="rp-eyebrow">NEED TO KNOW MORE?</span><h2>Digital business card for professionals — questions, answered</h2><p>Everything about setting up, sharing and updating your professional profile.</p></div><div className="rp-professionals-faq-list">{faqs.map(([q,a])=><details key={q}><summary>{q}<span className="faq-toggle-icon" aria-hidden="true" /></summary><p>{a}</p></details>)}</div></div></section>
 
       <section className="rp-identity-cta"><div className="rp-identity-cta__inner"><div className="rp-identity-cta__content"><span className="rp-eyebrow">YOUR PROFESSIONAL IDENTITY, ONE TAP AWAY</span><h2>Build your digital business card today.</h2><p>Build it in minutes, share it in a tap, and keep it current whenever your role, number or services change.</p><div className="rp-identity-cta__actions"><Link to="/signup" className="rp-cta-button rp-cta-button--light">Create your free profile <ArrowRight size={16}/></Link><a href="mailto:hello@blinq.com" className="rp-cta-button rp-cta-button--outline">Contact our team</a></div><div className="rp-identity-cta__note">One-time price <span>·</span> GST invoice <span>·</span> Multi-language support</div></div><div className="rp-identity-cta__visual"><img src={images.digital} alt="Customer viewing a digital professional profile" loading="lazy"/></div></div></section>
 

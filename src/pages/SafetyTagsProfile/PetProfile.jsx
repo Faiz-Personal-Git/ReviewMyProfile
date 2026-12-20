@@ -20,6 +20,7 @@ import {
   LockKeyhole,
 } from "lucide-react";
 import SEO from "../../components/common/SEO.jsx";
+import DirectoryCardGrid from "../../components/common/DirectoryCardGrid.jsx";
 import "./PetProfile.css";
 
 const PET_ASSETS = "https://profiletap-asset.s3.ap-south-1.amazonaws.com/website-assets";
@@ -638,7 +639,7 @@ function PetFAQ() {
         <div className="rp-faq__list">
           {petFAQs.map((faq) => (
             <details className="rp-faq__item" key={faq.question}>
-              <summary><span>{faq.question}</span><span className="rp-faq__arrow">⌄</span></summary>
+              <summary><span>{faq.question}</span><span className="faq-toggle-icon" aria-hidden="true" /></summary>
               <div className="rp-faq__answer">{faq.answer}</div>
             </details>
           ))}
@@ -677,25 +678,15 @@ function PetGuides() {
 
 function PetResources() {
   const resources = [
-    { title: "QR Pet Tag", href: "/products/pet-safety-tag" },
-    { title: "How Pet QR Tags Work", href: "/blog/how-pet-qr-tags-work" },
-    { title: "Lost Pet Prevention Tips", href: "/lost-pet-prevention-tips" },
-    { title: "All QR Safety Tags", href: "/products" },
-    { title: "Best Pet ID Options in India", href: "/best-pet-id-options-india" },
-    { title: "Make a Dog ID Tag With QR", href: "/guides/how-to-make-dog-id-tag-qr" },
-    { title: "Family Safety Profile", href: "/family-safety" },
+    { title: "QR Pet Tag", subtitle: "Pet safety product", href: "/products/pet-safety-tag" },
+    { title: "How Pet QR Tags Work", subtitle: "Helpful guide", href: "/blog/how-pet-qr-tags-work" },
+    { title: "Lost Pet Prevention Tips", subtitle: "Pet safety guide", href: "/lost-pet-prevention-tips" },
+    { title: "All QR Safety Tags", subtitle: "Browse products", href: "/products" },
+    { title: "Best Pet ID Options in India", subtitle: "Buying guide", href: "/best-pet-id-options-india" },
+    { title: "Make a Dog ID Tag With QR", subtitle: "Step-by-step guide", href: "/guides/how-to-make-dog-id-tag-qr" },
+    { title: "Family Safety Profile", subtitle: "Family safety", href: "/family-safety" },
   ];
-  return (
-    <section className="pet-resources">
-      <div className="pet-resources__inner">
-        <span className="rp-eyebrow">EXPLORE MORE</span>
-        <h2>More Pet Safety from Blinq</h2>
-        <div className="pet-resources__links">
-          {resources.map((resource) => <Link to={resource.href} key={resource.title}>{resource.title}<ArrowUpRight size={13} /></Link>)}
-        </div>
-      </div>
-    </section>
-  );
+  return <DirectoryCardGrid eyebrow="EXPLORE MORE" title="More Pet Safety" accentTitle="from Blinq." description="Find pet tags, practical advice and related safety profiles for your companion." countLabel={`${resources.length} RESOURCES`} items={resources} />;
 }
 
 function PetCTA() {

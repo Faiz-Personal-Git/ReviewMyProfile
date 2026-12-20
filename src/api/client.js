@@ -8,6 +8,38 @@ const API_BASE_URL = /\/api\/v1$/i.test(configuredApiUrl)
   : `${configuredApiUrl}/api/v1`;
 const API_ORIGIN = new URL(API_BASE_URL, window.location.origin).origin;
 const inFlightGetRequests = new Map();
+let refreshInFlight = null;
+
+async function requestNewAccessSession() {
+  const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+    method: "POST",
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || payload?.success === false || !payload?.data?.accessToken) return null;
+  window.dispatchEvent(new CustomEvent("blinq:session-refreshed", { detail: payload.data }));
+  return payload.data;
+}
+
+export function refreshAuthSession() {
+  if (refreshInFlight) return refreshInFlight;
+  const refresh = () => requestNewAccessSession().catch(() => null);
+  const request = typeof navigator !== "undefined" && navigator.locks?.request
+    ? navigator.locks.request("blinq-auth-refresh", refresh).catch(refresh)
+    : refresh();
+  refreshInFlight = Promise.resolve(request).finally(() => { refreshInFlight = null; });
+  return refreshInFlight;
+}
+
+export function clearRefreshSession() {
+  return fetch(`${API_BASE_URL}/auth/signout`, {
+    method: "POST",
+    credentials: "include",
+    keepalive: true,
+    headers: { Accept: "application/json" },
+  }).catch(() => null);
+}
 
 export function apiAssetUrl(path) {
   if (!path) return "";
@@ -40,7 +72,7 @@ export function apiRequest(path, requestOptions = {}) {
     requestOptions.token || "",
     requestOptions.headers || {},
     requestOptions.cache || "default",
-    requestOptions.credentials || "same-origin",
+    requestOptions.credentials || "include",
   ]);
   const existingRequest = inFlightGetRequests.get(requestKey);
   if (existingRequest) return existingRequest;
@@ -57,24 +89,38 @@ export function apiRequest(path, requestOptions = {}) {
 
 async function performApiRequest(path, { method = "GET", body, token, ...options } = {}) {
   let response;
+  let activeToken = token;
   const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
 
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
-      method,
-      headers: {
-        Accept: "application/json",
-        ...(body && !isFormData ? { "Content-Type": "application/json" } : {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...options.headers,
-      },
-      ...(body ? { body: isFormData ? body : JSON.stringify(body) } : {}),
-    });
+    const send = (authToken) => fetch(`${API_BASE_URL}${path}`, {
+        ...options,
+        credentials: options.credentials || "include",
+        method,
+        headers: {
+          Accept: "application/json",
+          ...(body && !isFormData ? { "Content-Type": "application/json" } : {}),
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+          ...options.headers,
+        },
+        ...(body ? { body: isFormData ? body : JSON.stringify(body) } : {}),
+      });
+    response = await send(activeToken);
+    if (response.status === 401 && activeToken && path !== "/auth/refresh" && path !== "/auth/signout") {
+      const renewedSession = await refreshAuthSession();
+      if (renewedSession?.accessToken) {
+        activeToken = renewedSession.accessToken;
+        response = await send(activeToken);
+      }
+    }
   } catch {
     const error = new Error("Could not reach the API. Check that the backend is running and the API URL is correct.");
     error.notificationShown = true;
-    notifyError(error.message);
+    if (window.location.pathname.startsWith("/dashboard")) {
+      window.dispatchEvent(new CustomEvent("blinq:route-error", { detail: { code: "500" } }));
+    } else {
+      notifyError(error.message);
+    }
     throw error;
   }
 
@@ -82,8 +128,16 @@ async function performApiRequest(path, { method = "GET", body, token, ...options
 
   if (!response.ok || payload?.success === false) {
     const error = new Error(payload?.message || `The request failed with status ${response.status}.`);
+    error.status = response.status;
     error.notificationShown = true;
-    if (!(response.status === 401 && error.message === "Authentication required" && !token)) {
+    const dashboardRequest = window.location.pathname.startsWith("/dashboard");
+    if (response.status === 401 && activeToken) {
+      window.dispatchEvent(new Event("blinq:session-expired"));
+    } else if (response.status === 403 && dashboardRequest) {
+      window.dispatchEvent(new CustomEvent("blinq:route-error", { detail: { code: "403" } }));
+    } else if (response.status >= 500 && dashboardRequest) {
+      window.dispatchEvent(new CustomEvent("blinq:route-error", { detail: { code: "500" } }));
+    } else if (!(response.status === 401 && error.message === "Authentication required" && !token)) {
       notifyError(error.message);
     }
     throw error;

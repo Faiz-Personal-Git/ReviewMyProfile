@@ -412,7 +412,7 @@ function FAQSection() {
               <button type="button" aria-expanded={active === index} onClick={() => setActive(active === index ? -1 : index)}>
                 <span className="cdm-faq__num">{String(index + 1).padStart(2, "0")}</span>
                 <strong>{faq.q}</strong>
-                <ChevronDown size={18} />
+                <span className="faq-toggle-icon" aria-hidden="true" />
               </button>
               {active === index && <div className="cdm-faq__answer"><p>{faq.a}</p></div>}
             </article>

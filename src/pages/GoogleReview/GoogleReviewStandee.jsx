@@ -641,10 +641,11 @@ function GoogleReviewStandee({ product, onBuy }) {
             {faqItems.map((faq, index) => (
                 <div className={`grs-faq-item ${openFaq === 100 + index ? "open" : ""}`} key={faq.question}>
                     <button
+                        aria-expanded={openFaq === 100 + index}
                         onClick={() => setOpenFaq((current) => current === 100 + index ? -1 : 100 + index)}
                     >
                         <span>{faq.question}</span>
-                        <ChevronDown size={17} />
+                        <span className="faq-toggle-icon" aria-hidden="true" />
                     </button>
                     <div className="grs-faq-answer">
                         <p>{faq.answer}</p>

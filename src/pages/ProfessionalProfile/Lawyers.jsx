@@ -230,7 +230,7 @@ export default function Lawyers() {
                 <details className="rp-lawyers-faq-item" key={question} open={index === 0}>
                   <summary>
                     <span className="rp-lawyers-faq-question">{question}</span>
-                    <span className="rp-lawyers-faq-arrow" aria-hidden="true">⌄</span>
+                    <span className="faq-toggle-icon" aria-hidden="true" />
                   </summary>
                   <p>{answer}</p>
                 </details>

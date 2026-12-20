@@ -597,7 +597,7 @@ function TravelFAQ() {
         <div className="rp-faq__list">
           {travelFAQs.map((faq) => (
             <details className="rp-faq__item" key={faq.question}>
-              <summary><span>{faq.question}</span><span className="rp-faq__arrow">⌄</span></summary>
+              <summary><span>{faq.question}</span><span className="faq-toggle-icon" aria-hidden="true" /></summary>
               <div className="rp-faq__answer">{faq.answer}</div>
             </details>
           ))}

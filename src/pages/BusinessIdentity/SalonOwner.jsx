@@ -709,7 +709,7 @@ function SalonOwner() {
                   onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
                 >
                   <span>{faq.q}</span>
-                  <ChevronDown size={18} />
+                  <span className="faq-toggle-icon" aria-hidden="true" />
                 </button>
                 {openFaq === index && <div className="so-faq__answer">{faq.a}</div>}
               </article>

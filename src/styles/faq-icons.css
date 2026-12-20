@@ -1,0 +1,25 @@
+/* Keep every FAQ accordion indicator consistent across public pages. */
+.faq-toggle-icon {
+  display: inline-grid;
+  flex: 0 0 1.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  color: #7b8b7e;
+  font: 400 1.25rem/1 Arial, sans-serif;
+}
+
+.faq-toggle-icon::before {
+  content: "+";
+}
+
+details[open] > summary .faq-toggle-icon::before,
+details[open] > summary > .faq-toggle-icon::before,
+button[aria-expanded="true"] .faq-toggle-icon::before {
+  content: "−";
+}
+
+details > summary .faq-toggle-icon,
+button[aria-expanded] .faq-toggle-icon {
+  transform: none !important;
+}

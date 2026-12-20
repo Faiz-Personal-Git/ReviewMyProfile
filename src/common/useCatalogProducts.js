@@ -33,6 +33,7 @@ export function useCatalogProducts() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [errorStatus, setErrorStatus] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -40,10 +41,10 @@ export function useCatalogProducts() {
       .then(({ data = [] }) => {
         if (active) setProducts(data.filter((item) => item.entryType === "product").map(normalizeCatalogProduct));
       })
-      .catch(() => { if (active) setFailed(true); })
+      .catch((error) => { if (active) { setFailed(true); setErrorStatus(error.status || 500); } })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
 
-  return { products, loading, failed };
+  return { products, loading, failed, errorStatus };
 }

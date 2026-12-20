@@ -1,8 +1,8 @@
-import { useNotificationMessage } from '../../common/notifications.js';
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { apiRequest } from "../../api/client.js";
 import Loader from "../../components/common/Loader.jsx";
+import RouteErrorPage from "../../components/routing/RouteErrorPage.jsx";
 import CreatorPublicProfile from "./creator/CreatorPublicProfile.jsx";
 import ProfessionalPublicProfile from "./professional/ProfessionalPublicProfile.jsx";
 
@@ -19,7 +19,8 @@ function getSessionId() {
 export default function PublicProfileEntry() {
   const { slug } = useParams();
   const [payload, setPayload] = useState(null);
-  const [error, setError] = useNotificationMessage('error');
+  const [error, setError] = useState("");
+  const [errorStatus, setErrorStatus] = useState(404);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -29,13 +30,13 @@ export default function PublicProfileEntry() {
     const params = new URLSearchParams({ source, sessionId: getSessionId() });
     apiRequest(`/public/digital-profile/${encodeURIComponent(slug)}?${params}`)
       .then((result) => { if (alive) setPayload(result.data); })
-      .catch((requestError) => { if (alive) setError(requestError.message || "This profile is unavailable."); })
+      .catch((requestError) => { if (alive) { setError(requestError.message || "This profile is unavailable."); setErrorStatus(requestError.status || 404); } })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, [slug]);
 
   if (loading) return <main className="public-digital-state"><Loader label="Loading profile..." /></main>;
-  if (error) return <main className="public-digital-state"><h1>This profile is unavailable</h1><p>{error}</p><Link to="/">Blinq</Link></main>;
+  if (error) return <RouteErrorPage code={errorStatus === 403 ? "403" : errorStatus >= 500 ? "500" : "404"} />;
   if (payload?.profile?.productSlug === "professional-profile") return <ProfessionalPublicProfile initialPayload={payload} />;
   return <CreatorPublicProfile initialPayload={payload} />;
 }

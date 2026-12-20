@@ -23,6 +23,7 @@ import {
   Menu
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import DirectoryCardGrid from "../../components/common/DirectoryCardGrid.jsx";
 import "./BusinessIdentity.css";
 
 const ASSETS = {
@@ -784,37 +785,14 @@ function FAQSection() {
 }
 
 function BusinessCategories() {
-  return (
-    <section className="bi-categories">
-      <div className="bi-categories__heading">
-        <Eyebrow>EXPLORE MORE</Eyebrow>
-
-        <h2>
-          Digital visiting cards
-          <br />
-          <em>for business owners.</em>
-        </h2>
-
-        <p>
-          See how local businesses use a digital visiting card
-          to win customers.
-        </p>
-      </div>
-
-      <div className="bi-categories__grid">
-        {businessTypes.map((type, index) => (
-          <Link
-            to={`/business-identity/${type.slug}`}
-            key={type.slug}
-          >
-            <span>{String(index + 1).padStart(2, "0")}</span>
-            <strong>{type.name}</strong>
-            <ArrowUpRight size={15} />
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
+  return <DirectoryCardGrid
+    eyebrow="EXPLORE MORE"
+    title="Digital visiting cards"
+    accentTitle="for business owners."
+    description="See how local businesses use a digital visiting card to win customers."
+    countLabel={`${businessTypes.length} BUSINESS TYPES`}
+    items={businessTypes.map((type) => ({ title: type.name, subtitle: "Business profile", href: `/business-identity/${type.slug}` }))}
+  />;
 }
 
 function FinalCTA() {

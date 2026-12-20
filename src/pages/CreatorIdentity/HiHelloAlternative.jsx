@@ -570,7 +570,7 @@ function FAQSection() {
         <div className="hh-faq__list">
           {faqs.map((faq, index) => (
             <details className="hh-faq__item" key={faq.q} open={index === 0}>
-              <summary><span>{faq.q}</span><i><ChevronDown size={17} /></i></summary>
+              <summary><span>{faq.q}</span><span className="faq-toggle-icon" aria-hidden="true" /></summary>
               <div className="hh-faq__answer">{faq.a}</div>
             </details>
           ))}

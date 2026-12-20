@@ -132,7 +132,7 @@ export default function LICAgents() {
 
       <WhyBlinq/>
 
-      <section className="ta-faq" id="faqs"><div className="ta-faq__heading"><span className="ta-eyebrow">NEED TO KNOW MORE?</span><h2>LIC agent visiting card FAQs</h2><p>What insurance agents ask before switching from paper.</p></div><div className="ta-faq__list">{faqs.map(([q,a])=><details key={q}><summary>{q}<span>⌄</span></summary><p>{a}</p></details>)}</div></section>
+      <section className="ta-faq" id="faqs"><div className="ta-faq__heading"><span className="ta-eyebrow">NEED TO KNOW MORE?</span><h2>LIC agent visiting card FAQs</h2><p>What insurance agents ask before switching from paper.</p></div><div className="ta-faq__list">{faqs.map(([q,a])=><details key={q}><summary>{q}<span className="faq-toggle-icon" aria-hidden="true" /></summary><p>{a}</p></details>)}</div></section>
 
       <section className="ta-related"><span className="ta-eyebrow">EXPLORE MORE</span><h2>More for working professionals</h2><div><Link to="/digital-business-card-for-professionals">Digital Business Card for Professionals <ArrowUpRight size={14}/></Link><Link to="/nfc-business-card-india">NFC Business Card India <ArrowUpRight size={14}/></Link><Link to="/products/nfc-metal-card">Metal NFC Business Card <ArrowUpRight size={14}/></Link></div></section>
 

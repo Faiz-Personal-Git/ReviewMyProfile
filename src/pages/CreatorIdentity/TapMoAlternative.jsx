@@ -295,7 +295,7 @@ function TapMoFAQ() {
               <button type="button" className="tm-faq__question" aria-expanded={openIndex === index} onClick={() => setOpenIndex(openIndex === index ? -1 : index)}>
                 <span className="tm-faq__number">0{index + 1}</span>
                 <span>{faq.q}</span>
-                <ChevronDown size={18} />
+                <span className="faq-toggle-icon" aria-hidden="true" />
               </button>
               {openIndex === index && <div className="tm-faq__answer">{faq.a}</div>}
             </div>

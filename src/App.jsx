@@ -4,7 +4,8 @@ import {
   Routes,
   Route,
   useLocation,
-  Navigate
+  Navigate,
+  useNavigate
 } from "react-router-dom";
 
 import {
@@ -116,6 +117,39 @@ import {
 
 } from "./common";
 
+import Contact from "./pages/Contact/Contact.jsx";
+import { useAuth } from "./auth/AuthContext.jsx";
+import DashboardRouteGuard from "./components/routing/DashboardRouteGuard.jsx";
+import RouteErrorBoundary from "./components/routing/RouteErrorBoundary.jsx";
+import RouteErrorPage from "./components/routing/RouteErrorPage.jsx";
+
+function SessionExpiryHandler() {
+  const { session, signOut, isSigningOut } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const handleExpiredSession = () => {
+      if (isSigningOut) return;
+      if (!session?.accessToken) return;
+      signOut();
+      navigate("/error/session-expired", { replace: true, state: { from: { pathname: location.pathname } } });
+    };
+    const handleRouteError = (event) => {
+      if (!location.pathname.startsWith("/dashboard")) return;
+      navigate(`/error/${event.detail?.code || "500"}`, { replace: true, state: { from: { pathname: location.pathname } } });
+    };
+    window.addEventListener("blinq:session-expired", handleExpiredSession);
+    window.addEventListener("blinq:route-error", handleRouteError);
+    return () => {
+      window.removeEventListener("blinq:session-expired", handleExpiredSession);
+      window.removeEventListener("blinq:route-error", handleRouteError);
+    };
+  }, [session?.accessToken, signOut, isSigningOut, navigate, location.pathname]);
+
+  return null;
+}
+
 function isPublicProfileRoute(pathname) {
   const path = pathname.replace(/\/+$/, "") || "/";
 
@@ -168,11 +202,13 @@ function isPublicProfileRoute(pathname) {
     "/cart",
     "/products",
     "/blogs",
+    "/contact",
     "/dashboard",
     "/vehicle-profile",
     "/car-sampark-tag",
     "/thank-you",
     "/unauthorized",
+    "/error",
     "/admin/orders",
     "/whatsapp-business-card",
     "/create-digital-business-card",
@@ -226,7 +262,9 @@ function App() {
 
           {!isPublicProfile && <Header />}
 
+          <SessionExpiryHandler />
           <Suspense fallback={<Loader />}>
+            <RouteErrorBoundary resetKey={location.pathname}>
             <Routes>
               <Route path="/" element={<Home />} />
 
@@ -238,22 +276,26 @@ function App() {
               <Route path="/cart" element={<CartPage />} />
               <Route path="/blogs" element={<Blogs />} />
               <Route path="/blogs/:slug" element={<BlogDetail />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/error" element={<RouteErrorPage code="404" />} />
+              <Route path="/error/:code" element={<RouteErrorPage />} />
 
               {/* Dashboards */}
-              <Route path="/dashboard" element={<MasterDashboard />} />
-              <Route path="/dashboard/superadmin" element={<SuperAdminDashboard />} />
-              <Route path="/dashboard/profile" element={<AccountProfile />} />
-              <Route path="/dashboard/google-review" element={<GoogleReviewDashboard />} />
-              <Route path="/dashboard/social-media" element={<SocialMediaDashboard />} />
-
-              <Route path="/dashboard/safety-tags/family" element={<FamilySafetyDashboard />} />
-              <Route path="/dashboard/safety-tags/pet" element={<PetSafetyDashboard />} />
-              <Route path="/dashboard/safety-tags/vehicle" element={<VehicleSafetyDashboard />} />
-              <Route path="/dashboard/safety-tags/luggage" element={<LuggageSafetyDashboard />} />
-
-              <Route path="/dashboard/creator" element={<CreatorDashboard />} />
-              <Route path="/dashboard/professional" element={<ProfessionalDashboard />} />
-              <Route path="/dashboard/business" element={<BusinessDashboard />} />
+              <Route path="/dashboard" element={<DashboardRouteGuard />}>
+                <Route index element={<MasterDashboard />} />
+                <Route path="superadmin" element={<SuperAdminDashboard />} />
+                <Route path="profile" element={<AccountProfile />} />
+                <Route path="google-review" element={<GoogleReviewDashboard />} />
+                <Route path="social-media" element={<SocialMediaDashboard />} />
+                <Route path="safety-tags/family" element={<FamilySafetyDashboard />} />
+                <Route path="safety-tags/pet" element={<PetSafetyDashboard />} />
+                <Route path="safety-tags/vehicle" element={<VehicleSafetyDashboard />} />
+                <Route path="safety-tags/luggage" element={<LuggageSafetyDashboard />} />
+                <Route path="creator" element={<CreatorDashboard />} />
+                <Route path="professional" element={<ProfessionalDashboard />} />
+                <Route path="business" element={<BusinessDashboard />} />
+                <Route path="*" element={<RouteErrorPage code="404" />} />
+              </Route>
 
               {/* Public Profiles */}
               <Route path="/social/:slug" element={<SocialMediaPublicProfile />} />
@@ -342,8 +384,9 @@ function App() {
 
               {/* Dynamic Public Profile */}
               <Route path="/:slug" element={<PublicProfileEntry />} />
-
+              <Route path="*" element={<RouteErrorPage code="404" />} />
             </Routes>
+            </RouteErrorBoundary>
           </Suspense>
 
           <ScrollToTopButton />

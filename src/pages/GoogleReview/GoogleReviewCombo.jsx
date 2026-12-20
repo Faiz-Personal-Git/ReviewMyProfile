@@ -741,10 +741,11 @@ function FAQSection() {
               <button
                 type="button"
                 className="grc-faq-trigger"
+                aria-expanded={open === index}
                 onClick={() => setOpen(open === index ? -1 : index)}
               >
                 <span>{item.question}</span>
-                <ChevronDown size={17} />
+                <span className="faq-toggle-icon" aria-hidden="true" />
               </button>
 
               {open === index && (

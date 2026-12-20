@@ -1309,7 +1309,7 @@ export default function PublicDigitalProfile({ initialPayload = null }) {
 
             {faqs.map((item, index) => (
               <details key={item._id || index}>
-                <summary>{item.question}</summary>
+                <summary>{item.question}<span className="faq-toggle-icon" aria-hidden="true" /></summary>
                 <p>{item.answer}</p>
               </details>
             ))}

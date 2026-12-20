@@ -268,7 +268,7 @@ export default function Photographers() {
       <section className="rp-faq">
         <div className="rp-faq__container">
           <div className="rp-faq__heading"><span className="rp-eyebrow">NEED TO KNOW MORE?</span><h2>Photography visiting card FAQs</h2></div>
-          <div className="rp-faq__list">{faqs.map(([q,a]) => <details className="rp-faq__item" key={q}><summary>{q}<span className="rp-faq__arrow">⌄</span></summary><div className="rp-faq__answer">{a}</div></details>)}</div>
+          <div className="rp-faq__list">{faqs.map(([q,a]) => <details className="rp-faq__item" key={q}><summary>{q}<span className="faq-toggle-icon" aria-hidden="true" /></summary><div className="rp-faq__answer">{a}</div></details>)}</div>
         </div>
       </section>
 

@@ -384,7 +384,7 @@ function FAQSection() {
         </div>
         <div className="ci-faq__list">
           {faqs.map((faq) => <details className="ci-faq__item" key={faq.q}>
-            <summary>{faq.q}<span>＋</span></summary>
+            <summary>{faq.q}<span className="faq-toggle-icon" aria-hidden="true" /></summary>
             <p>{faq.a}</p>
           </details>)}
         </div>

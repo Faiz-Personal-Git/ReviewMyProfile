@@ -294,7 +294,7 @@ function TapOnnFAQ() {
               <button type="button" className="ton-faq__question" aria-expanded={openIndex === index} aria-controls={`ton-faq-answer-${index}`} onClick={() => setOpenIndex(openIndex === index ? -1 : index)}>
                 <span className="ton-faq__number">0{index + 1}</span>
                 <span>{faq.q}</span>
-                <ChevronDown size={18} />
+                <span className="faq-toggle-icon" aria-hidden="true" />
               </button>
               {openIndex === index && <div className="ton-faq__answer" id={`ton-faq-answer-${index}`}>{faq.a}</div>}
             </div>

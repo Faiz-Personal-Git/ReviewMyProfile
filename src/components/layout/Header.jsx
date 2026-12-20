@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ChevronDown, ShoppingCart } from "lucide-react";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import { useCart } from "../../cart/useCart.js";
@@ -14,7 +14,7 @@ const navLinks = [
   { label: "Google Review Cards", href: "/#shop" },
   { label: "How it works", href: "/#how-it-works" },
   { label: "Blogs", href: "/blogs" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export default function Header() {
@@ -22,14 +22,17 @@ export default function Header() {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
   const { session, signOut } = useAuth();
+  const navigate = useNavigate();
   const { count } = useCart();
 
   const closeMenu = () => setMenuOpen(false);
 
-  const handleSignOut = () => {
-    signOut();
+  const handleSignOut = async () => {
+    const signOutRequest = signOut({ redirectToHome: true });
     setProfileMenuOpen(false);
     closeMenu();
+    navigate("/", { replace: true });
+    await signOutRequest;
   };
 
   const firstName = session?.user?.name?.split(" ")[0] || "there";

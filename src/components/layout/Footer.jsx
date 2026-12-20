@@ -13,7 +13,7 @@ const footerLinks = {
   Company: [
     { label: "Shop all cards", href: "/#categories" },
     { label: "How it works", href: "/#how-it-works" },
-    { label: "Get in touch", href: "/#contact" },
+    { label: "Get in touch", href: "/contact" },
   ],
   Resources: [
     { label: "Blinq Journal", href: "/blogs" },
@@ -64,13 +64,13 @@ export default function Footer() {
               Make every connection count.
             </p>
 
-            <a
-              href="mailto:hello@blinq.com"
+            <Link
+              to="/contact"
               className="blinq-footer__contact-link"
             >
               Get in touch
               <span aria-hidden="true">↗</span>
-            </a>
+            </Link>
           </div>
 
           {/* Footer Navigation */}

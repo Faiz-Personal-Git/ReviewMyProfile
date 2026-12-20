@@ -25,6 +25,7 @@ import {
   Bell,
 } from "lucide-react";
 import SEO from "../../components/common/SEO.jsx";
+import DirectoryCardGrid from "../../components/common/DirectoryCardGrid.jsx";
 import "./FamilyProfile.css";
 
 const FAMILY_ASSETS = "https://profiletap-asset.s3.ap-south-1.amazonaws.com/website-assets";
@@ -659,7 +660,7 @@ function FamilyFAQ() {
         <div className="rp-faq__list">
           {familyFAQs.map((faq) => (
             <details className="rp-faq__item" key={faq.question}>
-              <summary><span>{faq.question}</span><span className="rp-faq__arrow">⌄</span></summary>
+              <summary><span>{faq.question}</span><span className="faq-toggle-icon" aria-hidden="true" /></summary>
               <div className="rp-faq__answer">{faq.answer}</div>
             </details>
           ))}
@@ -698,24 +699,14 @@ function FamilyGuides() {
 
 function FamilyResources() {
   const resources = [
-    { title: "QR Safety Tags Collection", href: "/collections/qr-tags" },
-    { title: "Pet ID Profile", href: "/pet-id-profile" },
-    { title: "Vehicle Profile", href: "/vehicle-profile" },
-    { title: "Travel Profile", href: "/travel-profile" },
-    { title: "Complete Home Safety Kit", href: "/products/complete-home-safety-kit" },
-    { title: "Child Safety Tags Guide", href: "/blog/child-safety-tags-guide-india" },
+    { title: "QR Safety Tags Collection", subtitle: "Safety collection", href: "/collections/qr-tags" },
+    { title: "Pet ID Profile", subtitle: "Pet safety", href: "/pet-id-profile" },
+    { title: "Vehicle Profile", subtitle: "Vehicle safety", href: "/vehicle-profile" },
+    { title: "Travel Profile", subtitle: "Travel safety", href: "/travel-profile" },
+    { title: "Complete Home Safety Kit", subtitle: "Family bundle", href: "/products/complete-home-safety-kit" },
+    { title: "Child Safety Tags Guide", subtitle: "Helpful guide", href: "/blog/child-safety-tags-guide-india" },
   ];
-  return (
-    <section className="family-resources">
-      <div className="family-resources__inner">
-        <span className="rp-eyebrow">EXPLORE MORE</span>
-        <h2>More Family Safety from Blinq</h2>
-        <div className="family-resources__links">
-          {resources.map((resource) => <Link to={resource.href} key={resource.title}>{resource.title}<ArrowUpRight size={13} /></Link>)}
-        </div>
-      </div>
-    </section>
-  );
+  return <DirectoryCardGrid eyebrow="EXPLORE MORE" title="More Family Safety" accentTitle="from Blinq." description="Explore profiles, products and helpful resources for keeping your family connected and safe." countLabel={`${resources.length} RESOURCES`} items={resources} />;
 }
 
 function FamilyCTA() {

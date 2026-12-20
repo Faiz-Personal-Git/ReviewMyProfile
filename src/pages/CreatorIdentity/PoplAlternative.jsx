@@ -326,7 +326,7 @@ function FAQSection() {
         <div className="ptp-faq__list">
           {faqItems.map((item, index) => (
             <details className="ptp-faq__item" key={item.question} open={index === 0}>
-              <summary><span>{item.question}</span><i>{index === 0 ? "−" : "+"}</i></summary>
+              <summary><span>{item.question}</span><span className="faq-toggle-icon" aria-hidden="true" /></summary>
               <div className="ptp-faq__answer">{item.answer}</div>
             </details>
           ))}

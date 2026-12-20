@@ -280,7 +280,7 @@ export default function Architects() {
       <section className="dt-faq" id="faqs">
         <div className="dt-faq__container">
           <div className="dt-faq__heading"><span className="dt-eyebrow">NEED TO KNOW MORE?</span><h2>Architect Visiting Card FAQs</h2><p>What architects and design studios ask before ordering.</p></div>
-          <div className="dt-faq__list">{faqs.map(([question, answer]) => <details className="dt-faq__item" key={question}><summary>{question}<span>+</span></summary><p>{answer}</p></details>)}</div>
+          <div className="dt-faq__list">{faqs.map(([question, answer]) => <details className="dt-faq__item" key={question}><summary>{question}<span className="faq-toggle-icon" aria-hidden="true" /></summary><p>{answer}</p></details>)}</div>
         </div>
       </section>
 

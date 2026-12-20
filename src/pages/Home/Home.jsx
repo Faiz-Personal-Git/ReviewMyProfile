@@ -19,8 +19,19 @@ import { Link, useNavigate } from "react-router-dom";
 import { useCatalogProducts } from "../../common/useCatalogProducts.js";
 import { apiRequest } from "../../api/client.js";
 import Loader from "../../components/common/Loader.jsx";
+import CatalogProductActions from "../../components/common/CatalogProductActions.jsx";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import SEO from "../../components/common/SEO.jsx";
+import Contact from "../Contact/Contact.jsx";
+import businessProfileImage from "../../assets/images/Blinq Scan to Review Desk Display.png";
+import professionalProfileImage from "../../assets/images/Professional Blinq NFC Card Close-Up.png";
+import creatorProfileImage from "../../assets/images/digital-business-card-for-freelancer.webp";
+import vehicleSafetyImage from "../../assets/images/Vehicle/carSticker.png";
+import petSafetyImage from "../../assets/images/petDog.png";
+import luggageSafetyImage from "../../assets/images/blinq_luggage_logo_replaced.png";
+import familySafetyImage from "../../assets/images/blinq_qr_keychain_logo_replaced.png";
+import claimProfileImage from "../../assets/images/digital-business-card-for-freelancer.webp";
+import claimCardImage from "../../assets/images/Professional Blinq NFC Card Close-Up.png";
 import "./Home.css";
 
 const identities = [
@@ -99,6 +110,18 @@ const useCases = [
     text: "After a successful visit or completed job."
   }
 ];
+
+const planImages = {
+  business_profile: businessProfileImage,
+  creator_profile: creatorProfileImage,
+  family_safety_tag: familySafetyImage,
+  google_review_card: businessProfileImage,
+  luggage_safety_tag: luggageSafetyImage,
+  pet_safety_tag: petSafetyImage,
+  professional_profile: professionalProfileImage,
+  social_media_card: creatorProfileImage,
+  vehicle_safety_tag: vehicleSafetyImage,
+};
 
 const blogPosts = [
   {
@@ -340,7 +363,7 @@ function FAQSection() {
             <details className="rp-faq__item" key={faq.question}>
               <summary>
                 <span>{faq.question}</span>
-                <span className="rp-faq__arrow">⌄</span>
+                <span className="faq-toggle-icon" aria-hidden="true" />
               </summary>
 
               <div className="rp-faq__answer">
@@ -403,7 +426,7 @@ function ProductCard({ product }) {
         <div className="catalog-product__saving">
           Save {formatPrice(product.saving)}
         </div>
-
+        <CatalogProductActions product={product} />
       </div>
     </article>
   );
@@ -498,7 +521,7 @@ function PlansSection() {
         <div className="rp-plans__heading">
           <div>
             <span className="rp-eyebrow">BLINQ PLANS & PACKAGES</span>
-            <h2>Choose the tools that fit</h2>
+            <h2>Choose the tools <em>that fit.</em></h2>
             <p>Every package has its own workspace for the profile, card and insights it supports.</p>
           </div>
           <Link to="/products" className="rp-plans__all">Explore physical cards <ArrowUpRight size={15} /></Link>
@@ -507,16 +530,30 @@ function PlansSection() {
         {loading ? <Loader variant="inline" label="Loading available plans..." />
           : plansLoadFailed ? <p className="rp-plans__state">Plans could not be loaded. Please try again shortly.</p>
             : plans.length ? <div className="rp-plans__grid">
-              {plans.map((item) => (
-                <article className="rp-plan-card" key={item.plan._id}>
-                  <p className="rp-plan-card__type">{item.productType?.replaceAll("_", " ") || "BLINQ PACKAGE"}</p>
-                  <h3>{item.plan.planName || item.name}</h3>
-                  <p className="rp-plan-card__description">{item.description}</p>
-                  <p className="rp-plan-card__price">₹{Number(item.plan.billingType === "recurring" ? item.plan.recurringPrice : item.plan.setupPrice).toLocaleString("en-IN")}<span>{item.plan.billingType === "recurring" ? ` / ${item.plan.billingInterval === "yearly" ? "year" : "month"}` : " · one time"}</span></p>
-                  <ul>{(item.plan.features || []).map((feature) => <li key={feature}>{feature}</li>)}</ul>
-                  <button className="rp-plan-card__action" type="button" onClick={() => beginPurchase(item.plan)} disabled={Boolean(startingPlan)}>{startingPlan === item.plan._id ? "Preparing checkout…" : "Get started"} <ArrowRight size={15} /></button>
-                </article>
-              ))}
+              {plans.map((item, index) => {
+                const image = item.images?.[0] || item.image || planImages[item.productType] || creatorProfileImage;
+                const price = Number(item.plan.billingType === "recurring" ? item.plan.recurringPrice : item.plan.setupPrice);
+                return (
+                  <article className="rp-plan-card" key={item.plan._id}>
+                    <div className="rp-plan-card__visual">
+                      <img src={image} alt={`${item.name} profile and package`} loading="lazy" decoding="async" />
+                      <span className="rp-plan-card__index">{String(index + 1).padStart(2, "0")} <i /> BLINQ PLAN</span>
+                      <span className="rp-plan-card__visual-icon" aria-hidden="true"><Nfc size={17} /></span>
+                    </div>
+                    <div className="rp-plan-card__content">
+                      <p className="rp-plan-card__type">{item.productType?.replaceAll("_", " ") || "BLINQ PACKAGE"}</p>
+                      <h3>{item.plan.planName || item.name}</h3>
+                      <p className="rp-plan-card__description">{item.description}</p>
+                      <div className="rp-plan-card__price-row">
+                        <p className="rp-plan-card__price">₹{price.toLocaleString("en-IN")}<span>{item.plan.billingType === "recurring" ? ` / ${item.plan.billingInterval === "yearly" ? "year" : "month"}` : " · one time"}</span></p>
+                        <span className="rp-plan-card__price-note">{item.plan.billingType === "recurring" ? "FLEXIBLE PLAN" : "ONE-TIME"}</span>
+                      </div>
+                      <ul>{(item.plan.features || []).map((feature) => <li key={feature}>{feature}</li>)}</ul>
+                      <button className="rp-plan-card__action" type="button" onClick={() => beginPurchase(item.plan)} disabled={Boolean(startingPlan)}>{startingPlan === item.plan._id ? "Preparing checkout…" : "Get started"} <ArrowRight size={15} /></button>
+                    </div>
+                  </article>
+                );
+              })}
             </div> : <p className="rp-plans__state">Plans will appear here as soon as they are available.</p>}
         {purchaseError && <p className="rp-plans__state" role="alert">{purchaseError}</p>}
       </div>
@@ -783,104 +820,6 @@ function BlogSection() {
 
 
 
-/* START WHERE YOU NEED IT */
-function StartWhereYouNeedIt() {
-  const startingPoints = [
-    {
-      number: "01",
-      eyebrow: "NETWORKING",
-      title: "NFC Business Cards",
-      description: "Share your details with one simple tap.",
-      to: "/products",
-      featured: true
-    },
-    {
-      number: "02",
-      eyebrow: "CUSTOMER REVIEWS",
-      title: "Google Review Cards",
-      description: "Make it easier for customers to leave a review.",
-      to: "/products"
-    },
-    {
-      number: "03",
-      eyebrow: "FOR BUSINESSES",
-      title: "Bulk & Team Orders",
-      description: "Bring your people and brand together.",
-      to: "/business-identity"
-    },
-    {
-      number: "04",
-      eyebrow: "EVERYDAY SAFETY",
-      title: "QR Safety Tags",
-      description: "Explore pet, vehicle, travel and family tags.",
-      to: "/collections"
-    },
-    {
-      number: "05",
-      eyebrow: "YOUR DIGITAL IDENTITY",
-      title: "Create Your Blinq Profile",
-      description: "Build your profile and start sharing.",
-      to: "/signup"
-    }
-  ];
-
-  return (
-    <section className="rp-start" id="start-here">
-      <div className="rp-start__inner">
-        <div className="rp-start__heading">
-          <span className="rp-eyebrow">
-            <span className="rp-eyebrow__dot" />
-            START HERE
-          </span>
-
-          <h2>
-            Start Where
-            <br />
-            <em>You Need It.</em>
-          </h2>
-
-          <p>
-            Every business and every person has a different first step.
-            Choose the Blinq solution that fits what you want to do today.
-          </p>
-
-          <span className="rp-start__note">
-            ONE PLATFORM <i /> MANY WAYS TO CONNECT
-          </span>
-        </div>
-
-        <div className="rp-start__tags" aria-label="Explore Blinq solutions">
-          {startingPoints.map((item) => (
-            <Link
-              key={item.number}
-              to={item.to}
-              className={`rp-start__tag ${item.featured ? "rp-start__tag--featured" : ""}`}
-            >
-              <span className="rp-start__tag-number">{item.number}</span>
-
-              <span className="rp-start__tag-copy">
-                <small>{item.eyebrow}</small>
-                <strong>{item.title}</strong>
-                <span>{item.description}</span>
-              </span>
-
-              <span className="rp-start__tag-arrow" aria-hidden="true">
-                <ArrowUpRight size={16} strokeWidth={1.8} />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      <div className="rp-start__bottom">
-        <span>01 / 05</span>
-        <div className="rp-start__bottom-line" />
-        <p>Pick a path. We’ll take it from there.</p>
-      </div>
-    </section>
-  );
-}
-
 /* HOME PAGE */
 export default function Home() {
   const [newsletterEmail, setNewsletterEmail] = useState("");
@@ -956,10 +895,9 @@ export default function Home() {
                 Explore products <ArrowRight size={16} />
               </Link>
 
-
-              <a className="rp-button rp-button--outline" href="#identities">
-                Explore profiles
-              </a>
+              <Link to="/collections" className="rp-button rp-button--outline">
+                Explore collection <ArrowRight size={16} />
+              </Link>
             </div>
 
             <div className="rp-hero__footnote">
@@ -1062,6 +1000,31 @@ export default function Home() {
           </div>
         </section>
 
+
+        {/* FREE DIGITAL PROFILE CTA */}
+        <section className="rp-claim" aria-labelledby="rp-claim-title">
+          <div className="rp-claim__copy">
+            <span className="rp-eyebrow"><i /> YOUR BLINQ PROFILE</span>
+            <h2 id="rp-claim-title">Your next hello is <em>one tap away.</em></h2>
+            <p>Create your free profile and share it by link, QR code, or NFC.</p>
+            <div className="rp-claim__url">
+              <span><small>YOUR PROFILE LINK</small><strong>blinq.com/<em>yourname</em></strong></span>
+              <Link to="/signup" aria-label="Claim your free Blinq profile">Claim it <ArrowRight size={16} /></Link>
+            </div>
+            <ul className="rp-claim__benefits">
+              <li>No app needed to view</li>
+              <li>Free digital profile</li>
+              <li>Share by link, QR or NFC</li>
+            </ul>
+          </div>
+          <div className="rp-claim__visual" aria-label="Preview of a Blinq digital profile and NFC card">
+            <img className="rp-claim__profile-image" src={claimProfileImage} alt="A digital profile displayed on a phone" loading="lazy" decoding="async" />
+            <span className="rp-claim__visual-label">YOUR DIGITAL PROFILE <i /> LIVE & READY</span>
+            <div className="rp-claim__card-image"><img src={claimCardImage} alt="Blinq NFC card" loading="lazy" decoding="async" /></div>
+            <div className="rp-claim__visual-note"><Nfc size={15} /><span>ONE PROFILE<small>Link · QR · NFC</small></span></div>
+          </div>
+        </section>
+
         {/* BLOG */}
         <BlogSection />
 
@@ -1073,12 +1036,6 @@ export default function Home() {
         {/* DIGITAL IDENTITY CTA */}
         <BlinqCTA />
 
-        {/* FREQUENTLY ASKED QUESTIONS */}
-        <FAQSection />
-
-        {/* START WHERE YOU NEED IT */}
-        <StartWhereYouNeedIt />
-
         <section className="rp-newsletter" aria-labelledby="rp-newsletter-title">
           <div className="rp-newsletter__copy"><span className="rp-eyebrow">THE BLINQ LETTER</span><h2 id="rp-newsletter-title">A little more <em>signal.</em></h2><p>Get product news, useful ideas and updates from Blinq in your inbox.</p></div>
           <form className="rp-newsletter__form" onSubmit={subscribeToNewsletter}>
@@ -1088,36 +1045,10 @@ export default function Home() {
           </form>
         </section>
 
-        {/* CONTACT */}
-        <section className="rp-contact" id="contact">
-          <div className="rp-contact__inner">
-            <div>
-              <span className="rp-eyebrow">
-                HAVE A QUESTION?
-              </span>
+        {/* FREQUENTLY ASKED QUESTIONS */}
+        <FAQSection />
 
-              <h2>
-                Let's find the right
-                <br />
-                <em>card for you.</em>
-              </h2>
-            </div>
-
-            <div className="rp-contact__action">
-              <p>
-                Tell us a little about your business and how you want
-                to use your card.
-              </p>
-
-              <a
-                className="rp-button rp-button--light"
-                href="mailto:hello@blinq.com"
-              >
-                Contact our team <ArrowUpRight size={16} />
-              </a>
-            </div>
-          </div>
-        </section>
+        <Contact embedded />
       </main>
     </>
   );

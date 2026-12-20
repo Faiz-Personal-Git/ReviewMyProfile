@@ -523,9 +523,10 @@ export default function PetSafetyTags({ product, onBuy }) {
               <button
                 type="button"
                 onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
+                aria-expanded={openFaq === index}
               >
                 <span>{faq.q}</span>
-                <ChevronDown size={16} />
+                <span className="faq-toggle-icon" aria-hidden="true" />
               </button>
               {openFaq === index && <p>{faq.a}</p>}
             </article>

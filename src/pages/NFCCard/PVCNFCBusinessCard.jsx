@@ -736,7 +736,7 @@ export default function PVCNFCBusinessCard() {
               {faqs.map((faq, index) => (
                 <details className="rp-pvc-faq__item" key={faq.question} open={openFaq === index}>
                   <summary onClick={(event) => { event.preventDefault(); setOpenFaq(openFaq === index ? -1 : index); }}>
-                    <span className="rp-pvc-faq__number">{String(index + 1).padStart(2, "0")}</span><span>{faq.question}</span><ChevronDown size={17} />
+                    <span className="rp-pvc-faq__number">{String(index + 1).padStart(2, "0")}</span><span>{faq.question}</span><span className="faq-toggle-icon" aria-hidden="true" />
                   </summary>
                   {openFaq === index && <div className="rp-pvc-faq__answer">{faq.answer}</div>}
                 </details>

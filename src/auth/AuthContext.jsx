@@ -1,4 +1,6 @@
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { clearRefreshSession, refreshAuthSession } from "../api/client.js";
+import Loader from "../components/common/Loader.jsx";
 
 const AuthContext = createContext(null);
 const SESSION_KEY = "blinq.session";
@@ -28,20 +30,75 @@ function readSession() {
   }
 }
 
+function tokenIsUsable(token) {
+  try {
+    const payloadPart = String(token || "").split(".")[1];
+    if (!payloadPart) return false;
+    const normalized = payloadPart.replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=")));
+    return Number.isFinite(payload.exp) && payload.exp * 1000 > Date.now();
+  } catch {
+    return false;
+  }
+}
+
 export function AuthProvider({ children }) {
   const [session, setSessionState] = useState(readSession);
+  const [isAuthReady, setIsAuthReady] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isSigningOutToHome, setIsSigningOutToHome] = useState(false);
 
   const setSession = useCallback((nextSession) => {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(omitContactData(nextSession)));
-    setSessionState(nextSession);
+    const safeSession = nextSession ? omitContactData(nextSession) : null;
+    if (safeSession) sessionStorage.setItem(SESSION_KEY, JSON.stringify(safeSession));
+    else sessionStorage.removeItem(SESSION_KEY);
+    setSessionState(nextSession || null);
+    setIsSigningOut(false);
+    setIsSigningOutToHome(false);
   }, []);
 
-  const signOut = useCallback(() => {
+  const signOut = useCallback(async ({ clearInMemorySession = true, redirectToHome = false } = {}) => {
+    setIsSigningOut(true);
+    setIsSigningOutToHome(redirectToHome);
+    await clearRefreshSession();
     sessionStorage.removeItem(SESSION_KEY);
-    setSessionState(null);
+    if (clearInMemorySession) setSessionState(null);
+    setIsSigningOut(false);
+    setIsSigningOutToHome(false);
   }, []);
 
-  const value = useMemo(() => ({ session, setSession, signOut }), [session, setSession, signOut]);
+  const refreshSession = useCallback(async () => {
+    const refreshed = await refreshAuthSession();
+    if (refreshed) setSession(refreshed);
+    return refreshed;
+  }, [setSession]);
+
+  useEffect(() => {
+    const onSessionRefreshed = (event) => setSession(event.detail);
+    window.addEventListener("blinq:session-refreshed", onSessionRefreshed);
+    return () => window.removeEventListener("blinq:session-refreshed", onSessionRefreshed);
+  }, [setSession]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function restoreSession() {
+      try {
+        if (session?.accessToken && tokenIsUsable(session.accessToken)) return;
+        const refreshed = await refreshAuthSession();
+        if (cancelled) return;
+        if (refreshed) setSession(refreshed);
+        else if (session) setSession(null);
+      } finally {
+        if (!cancelled) setIsAuthReady(true);
+      }
+    }
+    void restoreSession();
+    return () => { cancelled = true; };
+  }, []);
+
+  const value = useMemo(() => ({ session, setSession, signOut, refreshSession, isAuthReady, isSigningOut, isSigningOutToHome }), [session, setSession, signOut, refreshSession, isAuthReady, isSigningOut, isSigningOutToHome]);
+
+  if (!isAuthReady) return <Loader variant="page" label="Restoring your session" />;
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
