@@ -2,16 +2,35 @@
 .blinq-toast{--toast-accent:var(--color-accent,#798879);position:relative;display:grid;grid-template-columns:36px 1fr 28px;align-items:center;gap:12px;padding:14px 14px 15px;border:1px solid var(--border-color,rgba(32,43,39,.14));border-left:3px solid var(--toast-accent);background:#fbfaf6;color:var(--color-ink,#202b27);box-shadow:0 16px 40px rgba(24,34,29,.17);pointer-events:auto;animation:blinq-toast-in .22s ease-out}
 .blinq-toast::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--toast-accent);opacity:.32;transform-origin:left;animation:blinq-toast-progress var(--toast-duration,4800ms) linear forwards}
 .blinq-toast--success{--toast-accent:#4b7658}.blinq-toast--error,.blinq-toast--danger{--toast-accent:#a64c43}.blinq-toast--warning{--toast-accent:#b47b35}.blinq-toast--info{--toast-accent:#52718b}
-.blinq-toast__icon,.blinq-confirm__mark{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--toast-accent) 13%,white);color:var(--toast-accent);font-weight:800}
+.blinq-toast__icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--toast-accent) 13%,white);color:var(--toast-accent);font-weight:800}
 .blinq-toast p{margin:0;color:inherit;font-size:13px;line-height:1.5}.blinq-toast button{align-self:start;border:0;background:transparent;color:var(--color-muted,#667067);font-size:22px;line-height:1;cursor:pointer}
-.blinq-confirm__backdrop{position:fixed;z-index:10001;inset:0;display:grid;place-items:center;padding:20px;background:rgba(21,31,27,.54);backdrop-filter:blur(3px);animation:blinq-fade-in .16s ease-out}
-.blinq-confirm{width:min(460px,100%);padding:30px;border:1px solid rgba(32,43,39,.16);background:var(--bg-primary,#f3f0e7);color:var(--color-ink,#202b27);box-shadow:0 28px 90px rgba(12,22,18,.3);animation:blinq-toast-in .2s ease-out}
-.blinq-confirm__mark{width:42px;height:42px;margin-bottom:18px;background:rgba(180,123,53,.14);color:#9b6728;font-family:var(--font-display,Georgia,serif);font-size:22px}
-.blinq-confirm--danger .blinq-confirm__mark{background:rgba(166,76,67,.12);color:#a64c43}
-.blinq-confirm__eyebrow{margin:0 0 8px!important;color:var(--color-accent,#798879)!important;font-size:10px!important;font-weight:700;letter-spacing:.17em}
-.blinq-confirm h2{margin:0 0 10px;font-family:var(--font-display,Georgia,serif);font-size:30px;font-weight:500;line-height:1.1}
-.blinq-confirm>p:not(.blinq-confirm__eyebrow){margin:0;color:var(--color-muted,#667067);font-size:14px;line-height:1.65}
-.blinq-confirm__actions{display:flex;justify-content:flex-end;gap:10px;margin-top:26px}.blinq-confirm__actions button{min-height:44px;padding:0 17px;border:1px solid var(--border-color,rgba(32,43,39,.18));font-weight:650;cursor:pointer}.blinq-confirm__cancel{background:transparent;color:var(--color-ink,#202b27)}.blinq-confirm__accept{border-color:var(--color-ink,#202b27)!important;background:var(--color-ink,#202b27);color:#fff}.blinq-confirm--danger .blinq-confirm__accept{border-color:#913e36!important;background:#913e36}
-@keyframes blinq-toast-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}@keyframes blinq-fade-in{from{opacity:0}to{opacity:1}}@keyframes blinq-toast-progress{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-@media(max-width:600px){.blinq-notifications{top:12px;right:12px;left:12px;width:auto}.blinq-confirm{padding:24px}.blinq-confirm h2{font-size:26px}}
+.blinq-confirm__backdrop{position:fixed;z-index:10001;inset:0;display:grid;place-items:center;padding:20px;background:rgba(58,51,38,.26);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:blinq-fade-in .16s ease-out}
+.blinq-confirm{width:min(640px,100%);overflow:hidden;border:1px solid rgba(255,255,255,.88);border-radius:26px;background:#fbf8f1;color:#1e1d1a;font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,sans-serif;box-shadow:0 30px 75px -18px rgba(42,34,18,.28),0 2px 12px rgba(42,34,18,.08);animation:blinq-toast-in .2s ease-out}
+.blinq-confirm__header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 26px;border-bottom:1px solid #ede5d4}
+.blinq-confirm__header h2{margin:0;color:#1e1d1a;font-family:inherit;font-size:18px;font-weight:750;letter-spacing:-.015em;line-height:1.25}
+.blinq-confirm__close{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:#4f4b42;cursor:pointer;transition:background .15s ease,color .15s ease}
+.blinq-confirm__close:hover{background:#f1eadb;color:#1e1d1a}
+.blinq-confirm__body{padding:22px 26px}
+.blinq-confirm__callout{display:flex;align-items:flex-start;gap:15px;padding:18px 20px;border:1px solid #f2e2b6;border-radius:18px;background:#fef8e7}
+.blinq-confirm--danger .blinq-confirm__callout{border-color:#f2dcd7;background:#fdf3f1}
+.blinq-confirm--info .blinq-confirm__callout{border-color:#d5e6fc;background:#f2f7fe}
+.blinq-confirm--success .blinq-confirm__callout{border-color:#ccebd9;background:#effaf3}
+.blinq-confirm__mark{display:grid;flex:0 0 auto;place-items:center;width:40px;height:40px;border-radius:12px;background:#fcecb8;color:#b45309}
+.blinq-confirm--danger .blinq-confirm__mark{background:#f9e1dc;color:#a63d2d}
+.blinq-confirm--info .blinq-confirm__mark{background:#dceafe;color:#1d4ed8}
+.blinq-confirm--success .blinq-confirm__mark{background:#d8f3e3;color:#047857}
+.blinq-confirm__copy{min-width:0}
+.blinq-confirm__copy h3{margin:0 0 5px;color:#1e1d1a;font-family:inherit;font-size:15.5px;font-weight:700;line-height:1.35}
+.blinq-confirm__copy p{margin:0;color:#625c51;font-size:13.5px;font-weight:450;line-height:1.58}
+.blinq-confirm__actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:18px 26px;border-top:1px solid #ede5d4}
+.blinq-confirm__actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border-radius:12px;font-family:inherit;font-size:13.5px;font-weight:650;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .12s ease,filter .15s ease}
+.blinq-confirm__actions button:active{transform:scale(.99)}
+.blinq-confirm__cancel{border:1px solid #e3dac6;background:#fff;color:#1e1d1a}
+.blinq-confirm__cancel:hover{border-color:#d2c5a8;background:#fcfaf4}
+.blinq-confirm__accept{border:1px solid #f5c438;background:linear-gradient(180deg,#ffe066 0%,#f7be24 100%);color:#1e1d1a}
+.blinq-confirm__accept:hover{filter:brightness(1.03)}
+.blinq-confirm--danger .blinq-confirm__accept{border-color:#e8c4bd;background:#fdf6f5;color:#a63d2d}
+.blinq-confirm--danger .blinq-confirm__accept:hover{border-color:#dca79d;background:#faeae6}
+@keyframes blinq-toast-in{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes blinq-fade-in{from{opacity:0}to{opacity:1}}@keyframes blinq-toast-progress{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media(max-width:600px){.blinq-notifications{top:12px;right:12px;left:12px;width:auto}.blinq-confirm{border-radius:22px}.blinq-confirm__header{padding:16px 18px}.blinq-confirm__body{padding:18px}.blinq-confirm__callout{padding:15px}.blinq-confirm__actions{padding:14px 18px;flex-wrap:wrap}.blinq-confirm__actions button{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){.blinq-toast,.blinq-confirm__backdrop,.blinq-confirm{animation:none}.blinq-toast::after{animation-duration:0s}}

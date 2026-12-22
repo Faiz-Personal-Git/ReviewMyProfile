@@ -1,47 +1,26 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { Link, Navigate, useNavigate } from "react-router-dom";
-
-import { QRCodeSVG } from "qrcode.react";
+import { Navigate, useNavigate } from "react-router-dom";
 
 import {
-  ArrowLeft,
-  ArrowUpRight,
+  BarChart3,
   Box,
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Clock3,
   ExternalLink,
-  MapPin,
-  PackageCheck,
+  Megaphone,
   RefreshCw,
-  Search,
-  Truck,
+  Sparkles,
   QrCode,
   UserRound,
   ShoppingBag,
-  Download,
   Copy,
-  Link2,
   LayoutDashboard,
-  PanelLeftClose,
-  PanelLeftOpen,
   LockKeyhole,
   Package,
   Plus,
-  Pencil,
-  Trash2,
-  X,
-  ImagePlus,
-  Star,
-  Activity,
   Building2,
   CircleDollarSign,
   Eye,
   MapPinned,
-  TrendingUp,
   Users,
   CreditCard,
   Newspaper,
@@ -52,7 +31,6 @@ import {
 
 import {
   useNotificationMessage,
-  confirmAction,
   notifyError,
   notifySuccess,
 } from "../../../common/notifications.js";
@@ -65,31 +43,91 @@ import Loader from "../../../components/common/Loader.jsx";
 import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
 
 import { useAuth } from "../../../auth/AuthContext.jsx";
+import {
+  DashboardShell,
+  DonutStatusCard,
+  GreetingBar,
+  HeroStatCard,
+  MiniKpiTile,
+  ProgressListCard,
+  QuickActionsCard,
+  StatusFeedCard,
+  TopBuyingRegionsMap,
+  TopProductsCard,
+  TrendAreaCard,
+  formatINR,
+} from "../../../components/dashboard-shell/index.js";
+import isometricStudioImg from "../../../assets/images/blinq-isometric-studio.jpg";
 import BlogsManagement from "./BlogsManagement.jsx";
 import NewsletterManagement from "./NewsletterManagement.jsx";
 import ContactLeads from "./ContactLeads.jsx";
 import CouponsManagement from "./CouponsManagement.jsx";
+import ProductsPanel from "./ProductsPanel.jsx";
+import OrdersPanel from "./OrdersPanel.jsx";
+import QRGeneratorPanel from "./QRGeneratorPanel.jsx";
 
 import "./SuperAdminDashboard.css";
 
-const tabs = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { id: "profile", label: "My Profile", icon: UserRound },
-  { id: "orders", label: "Orders", icon: ShoppingBag },
-  { id: "qr", label: "QR Generator", icon: QrCode },
-  { id: "encryption", label: "Encrypt / Decrypt", icon: LockKeyhole },
-  { id: "products", label: "Products", icon: Package },
-  { id: "blogs", label: "Blogs", icon: Newspaper },
-  { id: "newsletter", label: "Newsletter", icon: Mail },
-  { id: "leads", label: "Leads", icon: Inbox },
-  { id: "coupons", label: "Coupons", icon: TicketPercent },
+const navGroups = [
+  {
+    label: "Operate",
+    items: [
+      { id: "dashboard", label: "Overview", icon: LayoutDashboard },
+      { id: "products", label: "Products", icon: Package },
+      { id: "orders", label: "Orders", icon: ShoppingBag },
+      { id: "leads", label: "Leads", icon: Inbox },
+    ],
+  },
+  {
+    label: "Commerce",
+    items: [
+      { id: "coupons", label: "Coupons", icon: TicketPercent },
+      { id: "qr", label: "QR Generator", icon: QrCode },
+      { id: "encryption", label: "Encrypt / Decrypt", icon: LockKeyhole },
+    ],
+  },
+  {
+    label: "Grow & connect",
+    items: [
+      { id: "blogs", label: "Blogs", icon: Newspaper },
+      { id: "newsletter", label: "Newsletter", icon: Mail },
+      { id: "profile", label: "My Profile", icon: UserRound, hasChevron: false },
+    ],
+  },
 ];
 
 export default function SuperAdminDashboard() {
-  const { session } = useAuth();
+  const { session, signOut } = useAuth();
+  const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("dashboard");
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [rangeDays, setRangeDays] = useState(30);
+  const [summaryStats, setSummaryStats] = useState(null);
+  const [accountProfile, setAccountProfile] = useState(null);
+
+  useEffect(() => {
+    if (!session?.accessToken) return undefined;
+    let cancelled = false;
+    apiRequest("/users/profile", { token: session.accessToken })
+      .then((res) => {
+        if (!cancelled && res?.data) setAccountProfile(res.data);
+      })
+      .catch(() => {
+        // Keep session fields if profile request fails transiently.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.accessToken]);
+
+  const shellUser = useMemo(
+    () => ({
+      name: accountProfile?.name || session?.user?.name || "",
+      email: accountProfile?.email || session?.user?.email || "",
+      profilePhoto: accountProfile?.profilePhoto || session?.user?.profilePhoto || "",
+    }),
+    [accountProfile, session?.user]
+  );
 
   if (!session?.accessToken) {
     return (
@@ -105,433 +143,444 @@ export default function SuperAdminDashboard() {
     return <Navigate to="/error/403" replace state={{ from: "/dashboard/superadmin" }} />;
   }
 
-  const activeItem = tabs.find((t) => t.id === activeTab);
+  const topStats = [
+    {
+      label: "Paid sales",
+      value: summaryStats ? Number(summaryStats.sales || 0).toLocaleString("en-IN") : "—",
+      icon: ShoppingBag,
+      tone: "mint",
+      tabId: "orders",
+    },
+    {
+      label: "Active subs",
+      value: summaryStats ? Number(summaryStats.activeSubscriptions || 0).toLocaleString("en-IN") : "—",
+      icon: CreditCard,
+      tone: "butter",
+      tabId: "orders",
+    },
+    {
+      label: "Users",
+      value: summaryStats ? Number(summaryStats.users || 0).toLocaleString("en-IN") : "—",
+      icon: Users,
+      tone: "peach",
+      tabId: "dashboard",
+    },
+  ];
+
+  const handleSignOut = () => {
+    signOut();
+    navigate("/signin", { replace: true });
+  };
 
   return (
-    <main className="master-dashboard superadmin-dashboard">
-      <div
-        className={`superadmin-layout ${sidebarCollapsed ? "sidebar-collapsed" : ""
-          }`}
-      >
-        {/* LEFT SIDEBAR */}
-        <aside className="superadmin-sidebar">
-          <div className="superadmin-sidebar__brand">
-            <div className="superadmin-sidebar__brand-icon">
-              <LayoutDashboard size={19} />
-            </div>
+    <DashboardShell
+      brandName="Blinq"
+      brandTagline="Super Admin Console"
+      navGroups={navGroups}
+      activeTab={activeTab}
+      onSelectTab={setActiveTab}
+      topStats={topStats}
+      rangeValue={rangeDays}
+      onRangeChange={setRangeDays}
+      searchPlaceholder="Search sections, orders, products…"
+      user={shellUser}
+      profileMenuItems={[
+        { label: "My profile", icon: UserRound, onClick: () => setActiveTab("profile"), arrow: true },
+        { label: "Orders console", icon: ShoppingBag, onClick: () => setActiveTab("orders") },
+        { label: "Manage products", icon: Package, onClick: () => setActiveTab("products") },
+        { label: "Back to store", icon: ExternalLink, onClick: () => navigate("/") },
+      ]}
+      onSignOut={handleSignOut}
+      backToStoreTo="/"
+      backToStoreLabel="Back to store"
+    >
+      {activeTab === "dashboard" && (
+        <AdminOverview
+          token={session.accessToken}
+          userName={shellUser.name || "Admin"}
+          rangeDays={rangeDays}
+          onSummaryLoaded={setSummaryStats}
+          onNavigateTab={setActiveTab}
+        />
+      )}
 
-            {!sidebarCollapsed && (
-              <div className="superadmin-sidebar__brand-text">
-                <strong>Blinq</strong>
-                <span>Admin Console</span>
-              </div>
-            )}
+      {activeTab === "profile" && <SuperAdminProfile onProfileChange={setAccountProfile} />}
 
-            <button
-              type="button"
-              className="superadmin-sidebar__toggle"
-              onClick={() =>
-                setSidebarCollapsed((prev) => !prev)
-              }
-              title={
-                sidebarCollapsed
-                  ? "Expand sidebar"
-                  : "Collapse sidebar"
-              }
-              aria-label={
-                sidebarCollapsed
-                  ? "Expand sidebar"
-                  : "Collapse sidebar"
-              }
-            >
-              {sidebarCollapsed ? (
-                <PanelLeftOpen size={18} />
-              ) : (
-                <PanelLeftClose size={18} />
-              )}
-            </button>
-          </div>
+      {activeTab === "orders" && <OrdersPanel />}
 
-          <p className="superadmin-sidebar__section-label">
-            WORKSPACE
-          </p>
+      {activeTab === "qr" && <QRGeneratorPanel />}
 
-          <nav
-            className="superadmin-sidebar__nav"
-            aria-label="Dashboard navigation"
-          >
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
+      {activeTab === "encryption" && <ContactDataTool />}
 
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  title={sidebarCollapsed ? tab.label : undefined}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`superadmin-sidebar__item ${activeTab === tab.id ? "is-active" : ""
-                    }`}
-                  aria-current={
-                    activeTab === tab.id ? "page" : undefined
-                  }
-                >
-                  <Icon size={18} />
+      {activeTab === "products" && <ProductsPanel />}
 
-                  {!sidebarCollapsed && (
-                    <span className="superadmin-sidebar__item-label">
-                      {tab.label}
-                    </span>
-                  )}
+      {activeTab === "blogs" && <BlogsManagement />}
 
-                  {activeTab === tab.id && <i />}
-                </button>
-              );
-            })}
-          </nav>
+      {activeTab === "newsletter" && <NewsletterManagement />}
 
-          <div className="superadmin-sidebar__bottom">
-            <Link
-              to="/"
-              className="superadmin-sidebar__store-link"
-              title={sidebarCollapsed ? "Back to store" : undefined}
-            >
-              <ArrowLeft size={16} />
+      {activeTab === "leads" && <ContactLeads />}
 
-              {!sidebarCollapsed && <span>Back to store</span>}
-            </Link>
-          </div>
-        </aside>
-
-        {/* MAIN CONTENT */}
-        <div className="superadmin-main">
-
-          <div className="superadmin-main__content">
-            {activeTab === "dashboard" && <AdminOverview token={session.accessToken} />}
-
-            {activeTab === "profile" && <SuperAdminProfile />}
-
-            {activeTab === "orders" && <OrdersDashboard />}
-
-            {activeTab === "qr" && <QRGenerator />}
-
-            {activeTab === "encryption" && <ContactDataTool />}
-
-            {activeTab === "products" && <ProductsDashboard />}
-
-            {activeTab === "blogs" && <BlogsManagement />}
-
-            {activeTab === "newsletter" && <NewsletterManagement />}
-
-            {activeTab === "leads" && <ContactLeads />}
-
-            {activeTab === "coupons" && <CouponsManagement />}
-          </div>
-        </div>
-      </div>
-    </main>
+      {activeTab === "coupons" && <CouponsManagement />}
+    </DashboardShell>
   );
 }
 
-function AdminOverview({ token }) {
+function AdminOverview({ token, userName, rangeDays, onSummaryLoaded, onNavigateTab }) {
   const [dashboard, setDashboard] = useState(null);
+  const [products, setProducts] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
-  const [rangeDays, setRangeDays] = useState(14);
-  const [hoveredView, setHoveredView] = useState(null);
 
   const loadDashboard = useCallback(async () => {
     setRefreshing(true);
     try {
-      const response = await apiRequest(`/admin/dashboard?days=${rangeDays}`, { token });
-      setDashboard(response.data);
-      setHoveredView(null);
-    } catch {
-      // apiRequest reports failures through the shared notification system.
+      const [dashboardRes, productsRes] = await Promise.allSettled([
+        apiRequest(`/admin/dashboard?days=${rangeDays}`, { token }),
+        apiRequest("/admin/products", { token }),
+      ]);
+      if (dashboardRes.status === "fulfilled") {
+        setDashboard(dashboardRes.value.data);
+        onSummaryLoaded?.(dashboardRes.value.data?.summary || null);
+      }
+      if (productsRes.status === "fulfilled") {
+        setProducts(productsRes.value.data || []);
+      }
     } finally {
       setRefreshing(false);
     }
-  }, [rangeDays, token]);
+  }, [rangeDays, token, onSummaryLoaded]);
 
-  useEffect(() => { loadDashboard(); }, [loadDashboard]);
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
 
   if (!dashboard && refreshing) return <Loader variant="inline" label="Loading dashboard" />;
-  if (!dashboard) return <section className="sa-overview-empty"><p>Dashboard data is unavailable.</p><button type="button" onClick={loadDashboard}>Try again</button></section>;
+  if (!dashboard) {
+    return (
+      <section className="bq-bento flex flex-col items-center justify-center gap-3 p-10 text-center">
+        <p className="text-[14px] font-medium text-[#6f6a5f]">Dashboard data is unavailable.</p>
+        <button
+          type="button"
+          onClick={loadDashboard}
+          className="rounded-full border-0 bg-[#1e1d1a] px-5 py-2.5 text-[13px] font-semibold text-[#fdfbf4]"
+        >
+          Try again
+        </button>
+      </section>
+    );
+  }
 
   const summary = dashboard.summary || {};
-  const maxViews = Math.max(1, ...(dashboard.chart || []).map((item) => item.views || 0));
-  const maxSales = Math.max(1, ...(dashboard.chart || []).map((item) => item.sales || 0));
-  const maxProfileViews = Math.max(1, ...(dashboard.mostViewed || []).map((item) => item.views || 0));
-  const maxCityViews = Math.max(1, ...(dashboard.activeCities || []).map((item) => item.views || 0));
-  const formatDate = (value) => value ? new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "—";
-  const formatTime = (value) => value ? new Date(value).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "—";
-  const viewCoordinates = (dashboard.chart || []).map((item, index, all) => ({
-    ...item,
-    x: all.length <= 1 ? 50 : (index / (all.length - 1)) * 560,
-    y: 104 - ((item.views || 0) / maxViews) * 88,
-  }));
-  const viewPoints = viewCoordinates.map((item) => `${item.x},${item.y}`).join(" ");
-  const hoveredViewIndex = hoveredView ? viewCoordinates.findIndex((item) => item.date === hoveredView.date) : -1;
+  const chart = dashboard.chart || [];
+  const firstName = (userName || "Admin").trim().split(/\s+/)[0];
+  const periodSales = chart.reduce((sum, item) => sum + Number(item.sales || 0), 0);
+  const periodRevenue = chart.reduce((sum, item) => sum + Number(item.revenue || 0), 0);
+  const periodViews = chart.reduce((sum, item) => sum + Number(item.views || 0), 0);
+  const formatDate = (value) =>
+    value ? new Date(value).toLocaleDateString("en-IN", { month: "short", day: "numeric" }) : "—";
+  const formatTime = (value) =>
+    value
+      ? new Date(value).toLocaleString("en-IN", {
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        })
+      : "—";
+
+  const hour = new Date().getHours();
+  const greetingPrefix = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+
+  const totalSubs = Number(summary.subscriptions || 0);
+  const activeSubs = Number(summary.activeSubscriptions || 0);
+  const otherSubs = Math.max(0, totalSubs - activeSubs);
+  const activeSubPct = totalSubs > 0 ? Math.round((activeSubs / totalSubs) * 100) : 0;
 
   return (
-    <section className="sa-overview">
-      <header className="sa-overview__header">
-        <div><span className="sa-overview__eyebrow">ADMIN OVERVIEW</span><h1>Dashboard</h1><p>Platform activity and performance · last {rangeDays} days</p></div>
-        <button className="sa-overview__refresh" type="button" onClick={loadDashboard} disabled={refreshing}><RefreshCw size={15} className={refreshing ? "is-spinning" : ""} /> Refresh</button>
-      </header>
+    <section className="flex flex-col gap-5">
+      {/* BAND 1: Left (Hero Revenue + Revenue Trend) | Right (Greeting Bar + 3D Isometric Blinq Studio) */}
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        <div className="flex flex-col gap-5 xl:col-span-5">
+          <HeroStatCard
+            icon={CircleDollarSign}
+            title="Collected Revenue"
+            subtitle="(All time)"
+            value={formatINR(summary.revenue || 0)}
+            trendLabel={`${formatINR(periodRevenue)} in last ${rangeDays} days`}
+            bars={chart.map((item) => ({
+              key: item.date,
+              value: item.revenue || item.sales || 0,
+              tooltip: `${formatDate(item.date)} · ${item.sales || 0} orders · ${formatINR(item.revenue || 0)}`,
+            }))}
+            footerStats={[
+              { label: "Paid sales", value: Number(summary.sales || 0).toLocaleString("en-IN") },
+              { label: `Period orders`, value: periodSales.toLocaleString("en-IN") },
+              { label: "Cards sold", value: Number(summary.cardsSold || 0).toLocaleString("en-IN") },
+            ]}
+            onAction={() => onNavigateTab("orders")}
+          />
 
-      <div className="sa-overview__metrics">
-        <MetricCard icon={Users} label="Total users" value={summary.users} tone="green" />
-        <MetricCard icon={Building2} label="Business profiles" value={summary.businesses} tone="sage" />
-        <MetricCard icon={CreditCard} label="Card buyers" value={summary.cardBuyers} detail={`${Number(summary.cardsSold || 0).toLocaleString()} cards sold`} tone="blue" />
-        <MetricCard icon={RefreshCw} label="Active subscriptions" value={summary.activeSubscriptions} detail={`${Number(summary.subscriptions || 0).toLocaleString()} total`} tone="violet" />
-        <MetricCard icon={ShoppingBag} label="Paid sales" value={summary.sales} tone="gold" />
-        <MetricCard icon={CircleDollarSign} label="Collected revenue" value={`₹${Number(summary.revenue || 0).toLocaleString("en-IN")}`} tone="green" />
-      </div>
+          <TrendAreaCard
+            title="Profile Views & Revenue Trend"
+            primaryLabel="Profile views"
+            secondaryLabel="Paid orders"
+            data={chart.map((item) => ({
+              label: formatDate(item.date),
+              views: Number(item.views || 0),
+              sales: Number(item.sales || 0),
+            }))}
+            primaryKey="views"
+            secondaryKey="sales"
+            formatValue={(v) => Number(v || 0).toLocaleString("en-IN")}
+            onAction={loadDashboard}
+          />
+        </div>
 
-      <div className="sa-overview__grid">
-        <article className="sa-overview__panel sa-overview__panel--trend">
-          <div className="sa-overview__panel-head"><div><h2>Paid sales</h2><p>Completed card and subscription purchases by day</p></div><span className="sa-overview__period"><Activity size={14} /> Last {rangeDays} days</span></div>
-          <div className="sa-overview__chart-legend"><span><i className="is-sales" /> Paid orders</span><strong>{(dashboard.chart || []).reduce((sum, item) => sum + (item.sales || 0), 0)} orders</strong></div>
-          <div className="sa-overview__chart">
-            <div className="sa-overview__chart-ylabels"><span>{maxSales}</span><span>{Math.ceil(maxSales / 2)}</span><span>0</span></div>
-            <div className="sa-overview__chart-bars" aria-label="Paid orders for each of the last 14 days">{(dashboard.chart || []).map((item) => <span key={item.date} title={`${formatDate(item.date)} · ${item.sales} paid orders · ₹${Number(item.revenue || 0).toLocaleString("en-IN")}`} style={{ height: item.sales ? `${Math.max(4, (item.sales / maxSales) * 100)}%` : "0%" }} />)}</div>
+        <div className="flex flex-col gap-4 xl:col-span-7">
+          <div className="relative">
+            <GreetingBar
+              greetingTitle={`${greetingPrefix}, ${firstName}`}
+              greetingSubtitle={`Your Blinq studio, in motion · ${periodViews.toLocaleString("en-IN")} visits in last ${rangeDays} days.`}
+              statusTitle={`${Number(summary.activeSubscriptions || 0).toLocaleString("en-IN")} active subscriptions`}
+              statusSubtitle={`${Number(summary.businesses || 0).toLocaleString("en-IN")} business profiles live across Blinq.`}
+            />
           </div>
-          <div className="sa-overview__chart-labels">{(dashboard.chart || []).filter((_, index, all) => index === 0 || index === Math.floor((all.length - 1) / 2) || index === all.length - 1).map((item) => <span key={item.date}>{formatDate(item.date)}</span>)}</div>
-          <div className="sa-overview__chart-footer"><span><CircleDollarSign size={14} /> ₹{Number((dashboard.chart || []).reduce((sum, item) => sum + (item.revenue || 0), 0)).toLocaleString("en-IN")} collected in this period</span></div>
-        </article>
 
-        <article className="sa-overview__panel sa-overview__panel--activity">
-          <div className="sa-overview__panel-head"><div><h2>Recent activity</h2><p>Latest profile visits and actions</p></div><Activity size={18} /></div>
-          <div className="sa-overview__activity-list">{dashboard.recentActivity?.length ? dashboard.recentActivity.map((item) => <div className="sa-overview__activity" key={item.id}><PersonAvatar name={item.name} image={item.image} className="sa-overview__activity-avatar" /><div><strong>{item.name}</strong><span>{item.label}{item.city && item.city !== "Unknown" ? ` · ${item.city}` : ""}</span></div><time>{formatTime(item.at)}</time></div>) : <EmptyNote>No activity has been recorded yet.</EmptyNote>}</div>
-        </article>
-
-        <article className="sa-overview__panel sa-overview__panel--signups">
-          <div className="sa-overview__panel-head"><div><h2>Recent signups</h2><p>Newest accounts on Blinq</p></div><Users size={18} /></div>
-          {dashboard.recentSignups?.length ? <div className="sa-overview__signup-list">{dashboard.recentSignups.map((user) => <div className="sa-overview__signup" key={user.id}><PersonAvatar name={user.name} image={user.image} className="sa-overview__avatar" /><div><strong>{user.name}</strong><span>{(user.accountType || "standard").replaceAll("_", " ")}</span></div><time>{formatDate(user.createdAt)}</time></div>)}</div> : <EmptyNote>No signups yet.</EmptyNote>}
-        </article>
-
-        <article className="sa-overview__panel sa-overview__panel--views">
-          <div className="sa-overview__panel-head"><div><h2>Profile views</h2><p>Daily public profile visits · last {rangeDays} days</p></div><div className="sa-overview__view-tools"><div className="sa-overview__range" aria-label="Profile view chart range">{[7, 14, 30].map((days) => <button type="button" key={days} className={rangeDays === days ? "is-active" : ""} aria-pressed={rangeDays === days} onClick={() => setRangeDays(days)}>{days}D</button>)}</div><Eye size={18} /></div></div>
-          <div className="sa-overview__chart sa-overview__chart--views"><div className="sa-overview__chart-ylabels"><span>{maxViews.toLocaleString()}</span><span>{Math.ceil(maxViews / 2).toLocaleString()}</span><span>0</span></div><svg viewBox="0 0 560 112" preserveAspectRatio="none" role="img" aria-label={`Profile views over the last ${rangeDays} days`}><path className="sa-overview__chart-fill" d={`M ${viewPoints} L 560,112 L 0,112 Z`} /><polyline points={viewPoints} />{viewCoordinates.map((item) => <circle key={item.date} cx={item.x} cy={item.y} r={hoveredView?.date === item.date ? 5 : 3} tabIndex={0} aria-label={`${formatDate(item.date)}: ${item.views} views`} onMouseEnter={() => setHoveredView(item)} onMouseLeave={() => setHoveredView(null)} onFocus={() => setHoveredView(item)} onBlur={() => setHoveredView(null)}><title>{`${formatDate(item.date)}: ${item.views} profile views`}</title></circle>)}</svg>{hoveredView && <div className="sa-overview__chart-tooltip" style={{ left: `${Math.min(91, Math.max(5, (hoveredViewIndex / Math.max(1, viewCoordinates.length - 1)) * 100))}%` }}><strong>{Number(hoveredView.views).toLocaleString()} views</strong><span>{formatDate(hoveredView.date)}</span></div>}</div>
-          <div className="sa-overview__chart-labels">{(dashboard.chart || []).filter((_, index, all) => index === 0 || index === Math.floor((all.length - 1) / 2) || index === all.length - 1).map((item) => <span key={item.date}>{formatDate(item.date)}</span>)}</div>
-          <div className="sa-overview__chart-footer"><span><Eye size={14} /> {(dashboard.chart || []).reduce((sum, item) => sum + (item.views || 0), 0).toLocaleString()} profile visits</span></div>
-        </article>
-
-        <article className="sa-overview__panel sa-overview__panel--rankings">
-          <div className="sa-overview__panel-head"><div><h2>Most viewed profiles</h2><p>All time profile visits</p></div><Eye size={18} /></div>
-          {dashboard.mostViewed?.length ? <div className="sa-overview__rank-list">{dashboard.mostViewed.map((item, index) => <div className="sa-overview__rank" key={item.slug}><div className="sa-overview__rank-label"><span><b>{String(index + 1).padStart(2, "0")}</b>{item.name}</span><strong>{Number(item.views).toLocaleString()}</strong></div><div className="sa-overview__bar"><i style={{ width: `${(item.views / maxProfileViews) * 100}%` }} /></div></div>)}</div> : <EmptyNote>No profile views have been recorded yet.</EmptyNote>}
-        </article>
-
-        <article className="sa-overview__panel sa-overview__panel--cities">
-          <div className="sa-overview__panel-head"><div><h2>Most active cities</h2><p>Recent profile views by visitor city</p></div><MapPinned size={18} /></div>
-          {dashboard.activeCities?.length ? <div className="sa-overview__city-chart">{dashboard.activeCities.map((item, index) => <div className="sa-overview__city-row" key={`${item._id || "city"}-${index}`}><div className="sa-overview__city-label"><span><MapPinned size={13} />{item._id || "Unreported location"}</span><strong>{Number(item.views).toLocaleString()} views</strong></div><div className="sa-overview__bar sa-overview__bar--city"><i style={{ width: `${(item.views / maxCityViews) * 100}%` }} /></div></div>)}</div> : <EmptyNote>City data appears when the deployment proxy provides visitor city details.</EmptyNote>}
-        </article>
+          {/* 3D Isometric Studio Centerpiece with subtle mint connector */}
+          <div className="relative flex min-h-[290px] flex-1 items-center justify-center overflow-hidden rounded-[24px]">
+            <img
+              src={isometricStudioImg}
+              alt="Blinq smart NFC card atelier studio"
+              className="bq-isometric-blend h-full max-h-[380px] w-full object-contain select-none"
+              loading="eager"
+            />
+            {/* Floating subtle refresh control matching Veylix pill */}
+            <button
+              type="button"
+              onClick={loadDashboard}
+              disabled={refreshing}
+              className="bq-glass-pill absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-semibold text-[#3c382f] transition hover:bg-white disabled:opacity-60"
+            >
+              <RefreshCw size={13} className={refreshing ? "bq-spin" : ""} />
+              {refreshing ? "Syncing…" : "Refresh live data"}
+            </button>
+            {/* Delicate mint connector node overlay */}
+            <div className="pointer-events-none hidden md:block">
+              <div className="absolute left-[46%] top-0 h-10 w-[1.5px] bg-[#10b981]/45" />
+              <span className="bq-pulse-dot absolute left-[calc(46%-4px)] top-[36px] h-2.5 w-2.5 rounded-full bg-[#10b981] ring-2 ring-white" />
+            </div>
+          </div>
+        </div>
       </div>
+
+      {/* BAND 2A: 4 Compact KPI Tiles */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <MiniKpiTile
+          icon={Users}
+          label="Total users"
+          value={Number(summary.users || 0).toLocaleString("en-IN")}
+          tone="butter"
+        />
+        <MiniKpiTile
+          icon={Building2}
+          label="Business profiles"
+          value={Number(summary.businesses || 0).toLocaleString("en-IN")}
+          tone="mint"
+        />
+        <MiniKpiTile
+          icon={CreditCard}
+          label="Card buyers"
+          value={Number(summary.cardBuyers || 0).toLocaleString("en-IN")}
+          meta={`${Number(summary.cardsSold || 0).toLocaleString("en-IN")} sold`}
+          tone="sky"
+        />
+        <MiniKpiTile
+          icon={Eye}
+          label={`Profile views (${rangeDays}d)`}
+          value={periodViews.toLocaleString("en-IN")}
+          tone="violet"
+        />
+      </div>
+
+      {/* BAND 2B: 3 Equal-Height Veylix Bento Cards (Most Viewed | Live Activity | Active Cities) */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <ProgressListCard
+          title="Most Viewed Profiles"
+          actionLabel="View all"
+          onAction={() => onNavigateTab("orders")}
+          items={(dashboard.mostViewed || []).slice(0, 5).map((item, idx) => ({
+            key: item.slug || idx,
+            badge: String(idx + 1),
+            label: item.name,
+            value: item.views || 0,
+            valueLabel: `${Number(item.views || 0).toLocaleString("en-IN")}`,
+          }))}
+          emptyText="No profile views have been recorded yet."
+        />
+
+        <StatusFeedCard
+          title="Live Activity"
+          actionLabel="Refresh"
+          onAction={loadDashboard}
+          items={(dashboard.recentActivity || []).slice(0, 5).map((item) => {
+            const isView = item.type === "profile_view";
+            return {
+              key: item.id,
+              title: item.name,
+              badgeLabel: item.label,
+              statusTone: isView ? "mint" : "sky",
+              meta: item.city && item.city !== "Unknown" ? item.city : "",
+              time: formatTime(item.at),
+              avatar: (
+                <PersonAvatar
+                  name={item.name}
+                  image={item.image}
+                  className="sa-overview__activity-avatar shrink-0"
+                />
+              ),
+            };
+          })}
+          emptyText="No activity has been recorded yet."
+        />
+
+        <ProgressListCard
+          title="Most Active Cities"
+          actionLabel="Last range"
+          onAction={loadDashboard}
+          items={(dashboard.activeCities || []).slice(0, 5).map((item, idx) => ({
+            key: `${item._id || "city"}-${idx}`,
+            icon: MapPinned,
+            label: item._id || "Unreported location",
+            value: item.views || 0,
+            valueLabel: `${Number(item.views || 0).toLocaleString("en-IN")} views`,
+          }))}
+          emptyText="City data appears when visitor location headers are available."
+        />
+      </div>
+
+      {/* BAND 3: Recent Signups + Subscriptions Donut */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <StatusFeedCard
+            title="Recent Signups"
+            actionLabel="Manage"
+            onAction={() => onNavigateTab("leads")}
+            items={(dashboard.recentSignups || []).slice(0, 5).map((u) => ({
+              key: u.id,
+              title: u.name,
+              badgeLabel: (u.accountType || "standard").replaceAll("_", " "),
+              statusTone: u.accountType === "business_owner" ? "butter" : "mint",
+              time: formatDate(u.createdAt),
+              avatar: (
+                <PersonAvatar
+                  name={u.name}
+                  image={u.image}
+                  className="sa-overview__avatar shrink-0"
+                />
+              ),
+            }))}
+            emptyText="No signups yet."
+          />
+        </div>
+
+        <div className="lg:col-span-5">
+          <DonutStatusCard
+            title="Subscription Status"
+            actionLabel="Orders"
+            onAction={() => onNavigateTab("orders")}
+            centerValue={`${activeSubPct}%`}
+            centerLabel="Active rate"
+            unitLabel="accounts"
+            segments={[
+              { label: "Active subscriptions", value: activeSubs, color: "#10b981" },
+              { label: "Inactive / other", value: otherSubs, color: "#fcd34d" },
+              { label: "Card buyers", value: Number(summary.cardBuyers || 0), color: "#fb923c" },
+            ]}
+            totalLabel="Total subscriptions"
+            totalValue={totalSubs.toLocaleString("en-IN")}
+          />
+        </div>
+      </div>
+
+      {/* BAND 4: Interactive World Map — Top Buying Regions (static demo breakdown, interactive hover & selection) */}
+      <TopBuyingRegionsMap
+        title="Top Buying Regions"
+        onViewAll={() => onNavigateTab("orders")}
+      />
+
+      {/* BAND 5: 2x2 Grid — Dynamic Top Products + Inventory Status + Low Stock Alerts + Payment Methods */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <TopProductsCard
+          title="Top Products"
+          products={products}
+          pageSize={3}
+          onViewAll={() => onNavigateTab("products")}
+          onSelectProduct={() => onNavigateTab("products")}
+        />
+
+        <DonutStatusCard
+          title="Inventory Status"
+          actionLabel="View all"
+          onAction={() => onNavigateTab("products")}
+          centerValue="84%"
+          centerLabel="In stock"
+          unitLabel="products"
+          segments={[
+            { label: "In Stock", value: 1420, color: "#22c55e" },
+            { label: "Low Stock", value: 230, color: "#fcd34d" },
+            { label: "Out of Stock", value: 48, color: "#f28b66" },
+          ]}
+          totalLabel="Total Products"
+          totalValue="1,698"
+        />
+
+        <StatusFeedCard
+          title="Low Stock Alerts"
+          actionLabel="View all"
+          onAction={() => onNavigateTab("products")}
+          items={[
+            { key: "ls-1", icon: Package, title: "Metal NFC Gold Card", badgeLabel: "5 left", statusTone: "peach", meta: "Reorder soon" },
+            { key: "ls-2", icon: Package, title: "Review Standee Acrylic", badgeLabel: "6 left", statusTone: "peach", meta: "Reorder soon" },
+            { key: "ls-3", icon: QrCode, title: "Vehicle QR Sticker", badgeLabel: "8 left", statusTone: "butter", meta: "Low stock" },
+            { key: "ls-4", icon: Package, title: "Child Safety QR Tag", badgeLabel: "12 left", statusTone: "butter", meta: "Low stock" },
+          ]}
+        />
+
+        <DonutStatusCard
+          title="Payment Methods"
+          actionLabel="View all"
+          onAction={() => onNavigateTab("orders")}
+          centerValue="68.4K"
+          centerLabel="Total sales"
+          unitLabel="share"
+          showPercentColumn
+          segments={[
+            { label: "Credit Card", value: 52, color: "#3b82f6", tooltipText: "52% · ₹35,568" },
+            { label: "PayPal / UPI", value: 22, color: "#60a5fa", tooltipText: "22% · ₹15,048" },
+            { label: "Apple Pay", value: 14, color: "#4ade80", tooltipText: "14% · ₹9,576" },
+            { label: "Bank Transfer", value: 8, color: "#fb923c", tooltipText: "8% · ₹5,472" },
+            { label: "Others", value: 4, color: "#a8a29e", tooltipText: "4% · ₹2,736" },
+          ]}
+        />
+      </div>
+
+      {/* BAND 6: Quick Actions (all buttons connected to real tabs) */}
+      <QuickActionsCard
+        title="Quick Actions"
+        actions={[
+          { label: "Add Product", icon: Plus, tone: "mint", onClick: () => onNavigateTab("products") },
+          { label: "Create Discount", icon: TicketPercent, tone: "sky", onClick: () => onNavigateTab("coupons") },
+          { label: "Manage Orders", icon: Box, tone: "violet", onClick: () => onNavigateTab("orders") },
+          { label: "Run Campaign", icon: Megaphone, tone: "peach", onClick: () => onNavigateTab("newsletter") },
+          { label: "View Reports", icon: BarChart3, tone: "butter", onClick: () => { loadDashboard(); window.scrollTo({ top: 0, behavior: "smooth" }); } },
+          { label: "Manage Leads", icon: Sparkles, tone: "sage", onClick: () => onNavigateTab("leads") },
+        ]}
+      />
     </section>
   );
 }
-
-function MetricCard({ icon: Icon, label, value, detail, tone }) {
-  return <article className={`sa-overview__metric sa-overview__metric--${tone}`}><span className="sa-overview__metric-icon"><Icon size={18} /></span><div><span>{label}</span><strong>{value ?? 0}</strong>{detail && <small>{detail}</small>}</div><TrendingUp className="sa-overview__metric-trend" size={15} /></article>;
-}
-
-function EmptyNote({ children }) { return <p className="sa-overview__empty-note">{children}</p>; }
 
 function PersonAvatar({ name, image, className = "" }) {
   return <span className={className}><span className="sa-overview__avatar-initial" aria-hidden="true">{(name || "U").trim().slice(0, 1).toUpperCase()}</span>{image && <img src={apiAssetUrl(image)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} />}</span>;
-}
-
-const emptyProduct = {
-  name: "", slug: "", category: "", productType: "business_card", badge: "",
-  description: "", price: "", originalPrice: "", saving: "", cardQuantity: "1",
-  images: [], image: "", features: [""], isActive: true,
-};
-
-const productTypeOptions = [
-  ["business_card", "Business card"], ["personal_card", "Personal card"],
-  ["google_review_card", "Google review"], ["vehicle_safety_tag", "Vehicle safety"],
-  ["pet_safety_tag", "Pet safety"], ["family_safety_tag", "Family safety"],
-  ["luggage_safety_tag", "Travel / luggage safety"],
-];
-
-function ProductsDashboard() {
-  const { session } = useAuth();
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [uploadingImages, setUploadingImages] = useState(false);
-  const [editingId, setEditingId] = useState("");
-  const [form, setForm] = useState(emptyProduct);
-  const [galleryPreview, setGalleryPreview] = useState(null);
-
-  const loadProducts = useCallback(async () => {
-    setLoading(true);
-    try {
-      const response = await apiRequest("/admin/products", { token: session.accessToken });
-      setProducts(response.data || []);
-    } catch (error) {
-      if (!error.notificationShown) notifyError(error.message || "Products could not be loaded.");
-    } finally { setLoading(false); }
-  }, [session.accessToken]);
-
-  useEffect(() => { loadProducts(); }, [loadProducts]);
-
-  useEffect(() => {
-    if (!galleryPreview) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") setGalleryPreview(null);
-      if (event.key === "ArrowLeft") setGalleryPreview((current) => ({ ...current, index: (current.index - 1 + current.product.images.length) % current.product.images.length }));
-      if (event.key === "ArrowRight") setGalleryPreview((current) => ({ ...current, index: (current.index + 1) % current.product.images.length }));
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [galleryPreview]);
-
-  const updateField = (event) => {
-    const { name, value, type, checked } = event.target;
-    setForm((current) => ({ ...current, [name]: type === "checkbox" ? checked : value }));
-  };
-
-  const resetForm = () => { setForm(emptyProduct); setEditingId(""); };
-
-  const editProduct = (product) => {
-    setEditingId(product._id);
-    setForm({
-      ...emptyProduct, ...product,
-      category: product.category || "", badge: product.badge || "", productType: product.productType || "business_card",
-      isActive: product.isActive !== false,
-      price: String(product.price ?? ""), originalPrice: String(product.originalPrice ?? ""),
-      saving: String(product.saving ?? ""), cardQuantity: String(product.cardQuantity || 1),
-      images: product.images || [], image: product.image || product.images?.[0] || "",
-      features: product.features?.length ? product.features : [""],
-    });
-    document.getElementById("superadmin-product-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const uploadProductImages = async (event) => {
-    const files = Array.from(event.target.files || []);
-    event.target.value = "";
-    if (!files.length) return;
-    if (form.images.length + files.length > 30) {
-      notifyError("A product can have up to 30 images.");
-      return;
-    }
-    const body = new FormData();
-    files.forEach((file) => body.append("images", file));
-    setUploadingImages(true);
-    try {
-      const response = await apiRequest("/admin/products/images", {
-        method: "POST", token: session.accessToken, body,
-      });
-      const uploadedImages = response.data.images || [];
-      setForm((current) => ({
-        ...current,
-        images: [...current.images, ...uploadedImages],
-        image: current.image || uploadedImages[0] || "",
-      }));
-      notifySuccess(`${uploadedImages.length} product image${uploadedImages.length === 1 ? "" : "s"} uploaded.`);
-    } catch (error) {
-      if (!error.notificationShown) notifyError(error.message || "Product images could not be uploaded.");
-    } finally { setUploadingImages(false); }
-  };
-
-  const updateFeature = (index, value) => setForm((current) => ({
-    ...current,
-    features: current.features.map((feature, featureIndex) => featureIndex === index ? value : feature),
-  }));
-
-  const removeProductImage = (image) => setForm((current) => {
-    const images = current.images.filter((item) => item !== image);
-    return { ...current, images, image: current.image === image ? (images[0] || "") : current.image };
-  });
-
-  const submitProduct = async (event) => {
-    event.preventDefault();
-    setSaving(true);
-    const body = {
-      name: form.name, slug: form.slug, category: form.category, productType: form.productType,
-      badge: form.badge, description: form.description, price: form.price,
-      originalPrice: form.originalPrice || form.price, saving: form.saving || 0,
-      cardQuantity: form.cardQuantity || 1,
-      images: form.images,
-      image: form.image,
-      features: form.features.map((value) => value.trim()).filter(Boolean),
-      isActive: form.isActive,
-    };
-    try {
-      await apiRequest(editingId ? `/admin/products/${editingId}` : "/admin/products", {
-        method: editingId ? "PATCH" : "POST", token: session.accessToken, body,
-      });
-      notifySuccess(editingId ? "Product updated." : "Product created.");
-      resetForm();
-      await loadProducts();
-    } catch (error) {
-      if (!error.notificationShown) notifyError(error.message || "Product could not be saved.");
-    } finally { setSaving(false); }
-  };
-
-  const removeProduct = async (product) => {
-    const confirmed = await confirmAction({
-      title: "Delete this product?",
-      message: `“${product.name}” will be permanently deleted, even if it has purchase history. Historical orders may no longer show this product’s details.`,
-      confirmLabel: "Delete product",
-      tone: "danger",
-    });
-    if (!confirmed) return;
-    try {
-      const response = await apiRequest(`/admin/products/${product._id}`, { method: "DELETE", token: session.accessToken });
-      notifySuccess(response.message || "Product permanently deleted.");
-      await loadProducts();
-    } catch (error) {
-      if (!error.notificationShown) notifyError(error.message || "Product could not be deleted.");
-    }
-  };
-
-  return (
-    <section className="sa-products-page">
-      <header className="sa-products-heading">
-        <div><p className="blinq-qr-eyebrow">SUPER ADMIN / CATALOG</p><h1>Products</h1><p>Manage the products shown across the Blinq store.</p></div>
-        <span>{products.length} products</span>
-      </header>
-
-      <form id="superadmin-product-form" className="sa-products-form" onSubmit={submitProduct}>
-        <div className="sa-products-form__title"><div><span>{editingId ? "EDIT PRODUCT" : "NEW PRODUCT"}</span><h2>{editingId ? "Update product" : "Add a product"}</h2></div>{editingId && <button type="button" className="sa-products-quiet" onClick={resetForm}><X size={16}/> Cancel edit</button>}</div>
-        <div className="sa-products-fields">
-          <label>Product name<input name="name" value={form.name} onChange={updateField} required maxLength={160}/></label>
-          <label>Product URL slug<input name="slug" value={form.slug} onChange={updateField} required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxLength={160} placeholder="custom-nfc-card"/></label>
-          <label>Category<input name="category" value={form.category} onChange={updateField} required maxLength={80} placeholder="Business Cards"/></label>
-          <label>Product type<select name="productType" value={form.productType} onChange={updateField}>{productTypeOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-          <label>Price (₹)<input type="number" name="price" value={form.price} onChange={updateField} min="0" step="1" required/></label>
-          <label>Original price (₹)<input type="number" name="originalPrice" value={form.originalPrice} onChange={updateField} min="0" step="1"/></label>
-          <label>Saving (₹)<input type="number" name="saving" value={form.saving} onChange={updateField} min="0" step="1"/></label>
-          <label>Cards per order<input type="number" name="cardQuantity" value={form.cardQuantity} onChange={updateField} min="1" step="1" required/></label>
-          <label>Badge<input name="badge" value={form.badge} onChange={updateField} maxLength={60} placeholder="Bestseller"/></label>
-          <label className="sa-products-fields__wide">Description<textarea name="description" value={form.description} onChange={updateField} rows="3" maxLength={2000}/></label>
-          <div className="sa-products-fields__wide sa-product-media">
-            <div className="sa-product-media__heading"><div><strong>Product images</strong><small>Upload several JPG, PNG, or WebP images (up to 5 MB each).</small></div><label className="sa-product-upload"><ImagePlus size={16}/>{uploadingImages ? "Uploading…" : "Upload images"}<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploadingImages || form.images.length >= 30} onChange={uploadProductImages}/></label></div>
-            {form.images.length > 0 ? <div className="sa-product-image-grid">{form.images.map((image, index) => <article className={`sa-product-image-card ${form.image === image ? "is-primary" : ""}`} key={`${image}-${index}`}>
-              <button type="button" className="sa-product-image-card__preview" onClick={() => setGalleryPreview({ product: { name: form.name || "Product images", images: form.images }, index })} aria-label={`Preview product image ${index + 1}`}><img src={image.startsWith("/src/") ? image : apiAssetUrl(image)} alt={`Product image ${index + 1}`}/></button>
-              <div className="sa-product-image-card__footer"><label><input type="radio" name="primaryProductImage" checked={form.image === image} onChange={() => setForm((current) => ({ ...current, image }))}/><Star size={14} fill={form.image === image ? "currentColor" : "none"}/>{form.image === image ? "Primary" : "Set primary"}</label><button type="button" onClick={() => removeProductImage(image)} aria-label={`Remove image ${index + 1}`}><X size={15}/></button></div>
-            </article>)}</div> : <div className="sa-product-media__empty">Uploaded product images will appear here.</div>}
-          </div>
-          <div className="sa-products-fields__wide sa-product-features"><div className="sa-product-media__heading"><div><strong>Product features</strong><small>Add each feature as its own item.</small></div></div>
-            <div className="sa-product-feature-list">{form.features.map((feature, index) => <div className="sa-product-feature-row" key={`feature-${index}`}><span>{String(index + 1).padStart(2, "0")}</span><input value={feature} onChange={(event) => updateFeature(index, event.target.value)} maxLength={300} aria-label={`Product feature ${index + 1}`} placeholder={`Feature ${index + 1}`}/><button type="button" onClick={() => setForm((current) => ({ ...current, features: current.features.filter((_, featureIndex) => featureIndex !== index) }))} aria-label={`Remove feature ${index + 1}`}><X size={15}/></button></div>)}</div>
-            <button type="button" className="sa-products-add-feature" onClick={() => setForm((current) => ({ ...current, features: [...current.features, ""] }))}><Plus size={15}/> Add feature</button>
-          </div>
-          <label className="sa-products-active"><input type="checkbox" name="isActive" checked={form.isActive} onChange={updateField}/> Visible in store</label>
-        </div>
-        <div className="sa-products-form__actions"><button type="submit" disabled={saving || uploadingImages}>{saving ? <Loader variant="button" label="Saving…" /> : editingId ? <Pencil size={16}/> : <Plus size={16}/>} {!saving && (editingId ? "Save changes" : "Create product")}</button></div>
-      </form>
-
-      <div className="sa-products-list-head"><div><span>CATALOG</span><h2>All products</h2></div><button type="button" onClick={loadProducts}><RefreshCw size={15}/> Refresh</button></div>
-      {loading ? <Loader variant="compact" label="Loading products" /> : products.length ? <div className="sa-products-list">{products.map((product) => <article className={`sa-products-row ${product.isActive ? "" : "is-inactive"}`} key={product._id}>
-        {product.images?.length ? <button type="button" className="sa-products-row__image" onClick={() => setGalleryPreview({ product, index: 0 })} aria-label={`View images for ${product.name}`}><img src={product.image?.startsWith("/src/") ? product.image : apiAssetUrl(product.image)} alt={product.name} loading="lazy"/><span>{product.images.length > 1 ? `${product.images.length} images` : "View image"}</span></button> : <div className="sa-products-row__no-image"><ImagePlus size={20}/></div>}
-        <div className="sa-products-row__main"><strong>{product.name}</strong><small>/{product.slug} · {product.category || "Other"}</small><span>{product.description}</span></div>
-        <div className="sa-products-row__price"><strong>₹{Number(product.price || 0).toLocaleString("en-IN")}</strong><small>{product.isActive ? "Visible" : "Archived"}</small></div>
-        <div className="sa-products-row__actions"><button type="button" onClick={() => editProduct(product)} aria-label={`Edit ${product.name}`}><Pencil size={16}/></button><button type="button" onClick={() => removeProduct(product)} aria-label={`Delete ${product.name}`}><Trash2 size={16}/></button></div>
-      </article>)}</div> : <div className="sa-products-empty"><Package size={24}/><p>No products yet. Add the first product above.</p></div>}
-      {galleryPreview && <div className="sa-product-gallery-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setGalleryPreview(null); }}><section className="sa-product-gallery" role="dialog" aria-modal="true" aria-label={`${galleryPreview.product.name} images`}><header><div><span>PRODUCT IMAGES</span><strong>{galleryPreview.product.name}</strong></div><button type="button" onClick={() => setGalleryPreview(null)} aria-label="Close image gallery"><X size={19}/></button></header><div className="sa-product-gallery__stage"><button type="button" aria-label="Previous image" disabled={galleryPreview.product.images.length < 2} onClick={() => setGalleryPreview((current) => ({ ...current, index: (current.index - 1 + current.product.images.length) % current.product.images.length }))}><ChevronLeft size={23}/></button><img src={galleryPreview.product.images[galleryPreview.index]?.startsWith("/src/") ? galleryPreview.product.images[galleryPreview.index] : apiAssetUrl(galleryPreview.product.images[galleryPreview.index])} alt={`${galleryPreview.product.name} image ${galleryPreview.index + 1}`}/><button type="button" aria-label="Next image" disabled={galleryPreview.product.images.length < 2} onClick={() => setGalleryPreview((current) => ({ ...current, index: (current.index + 1) % current.product.images.length }))}><ChevronRight size={23}/></button></div><footer><span>Use ← → keys to browse</span><strong>{galleryPreview.index + 1} / {galleryPreview.product.images.length}</strong></footer></section></div>}
-    </section>
-  );
 }
 
 function ContactDataTool() {
@@ -640,7 +689,7 @@ function PasswordField({
   );
 }
 
-function SuperAdminProfile() {
+function SuperAdminProfile({ onProfileChange }) {
   const { session, setSession } = useAuth();
 
   const [profile, setProfile] = useState(initialProfile);
@@ -711,6 +760,7 @@ function SuperAdminProfile() {
   }, [session?.accessToken]);
 
   function syncSession(next) {
+    onProfileChange?.(next);
     setProfile({
       ...initialProfile,
       ...next,
@@ -1033,949 +1083,6 @@ function SuperAdminProfile() {
           </div>
         </form>
       </section>
-    </div>
-  );
-}
-
-const shippingStatuses = [
-  "pending",
-  "processing",
-  "shipped",
-  "in_transit",
-  "out_for_delivery",
-  "delivered",
-  "failed",
-  "returned",
-  "cancelled",
-];
-
-const orderStatuses = [
-  "pending",
-  "confirmed",
-  "processing",
-  "completed",
-  "cancelled",
-];
-
-const pretty = (v = "") =>
-  v.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
-
-const formatDate = (v) =>
-  v
-    ? new Intl.DateTimeFormat("en-IN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }).format(new Date(v))
-    : "—";
-
-const formatAmount = (v) =>
-  `₹${Number(v || 0).toLocaleString("en-IN")}`;
-
-function OrdersDashboard() {
-  const { session } = useAuth();
-  const navigate = useNavigate();
-
-  const [orders, setOrders] = useState([]);
-  const [drafts, setDrafts] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [savingId, setSavingId] = useState("");
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-
-  const loadOrders = useCallback(async () => {
-    const res = await apiRequest("/admin/orders", {
-      token: session?.accessToken,
-    });
-
-    const data = res.data || [];
-
-    setOrders(data);
-
-    setDrafts(
-      Object.fromEntries(
-        data.map((o) => [
-          o._id,
-          {
-            orderStatus: o.orderStatus || "pending",
-            shipmentStatus:
-              o.shipment?.shipmentStatus ||
-              o.shippingStatus ||
-              "pending",
-            courierName: o.shipment?.courierName || "",
-            trackingNumber: o.shipment?.trackingNumber || "",
-            trackingUrl: o.shipment?.trackingUrl || "",
-          },
-        ])
-      )
-    );
-  }, [session?.accessToken]);
-
-  useEffect(() => {
-    if (!session?.accessToken) {
-      navigate("/signin", {
-        replace: true,
-        state: {
-          from: {
-            pathname: "/dashboard/superadmin",
-          },
-        },
-      });
-
-      return;
-    }
-
-    let cancelled = false;
-
-    loadOrders()
-      .catch((e) => {
-        if (!cancelled) {
-          notifyError(e.message || "Could not load orders.");
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [loadOrders, navigate, session?.accessToken]);
-
-  const stats = useMemo(
-    () => ({
-      total: orders.length,
-      pending: orders.filter(
-        (o) => o.orderStatus === "pending"
-      ).length,
-      processing: orders.filter(
-        (o) => o.orderStatus === "processing"
-      ).length,
-      completed: orders.filter(
-        (o) => o.orderStatus === "completed"
-      ).length,
-    }),
-    [orders]
-  );
-
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-
-    return orders.filter((o) => {
-      const found =
-        !q ||
-        [
-          o.orderNumber,
-          o.productId?.name,
-          o.packageId?.name,
-          o.userId?.name,
-          o.userId?.email,
-          o.userId?.phone,
-          o.shippingSnapshot?.fullName,
-        ]
-          .filter(Boolean)
-          .some((v) => String(v).toLowerCase().includes(q));
-
-      return (
-        found &&
-        (statusFilter === "all" ||
-          o.orderStatus === statusFilter)
-      );
-    });
-  }, [orders, search, statusFilter]);
-
-  function edit(id, key, value) {
-    setDrafts((p) => ({
-      ...p,
-      [id]: {
-        ...p[id],
-        [key]: value,
-      },
-    }));
-  }
-
-  async function refresh() {
-    setRefreshing(true);
-
-    try {
-      await loadOrders();
-    } catch (e) {
-      notifyError(e.message || "Could not refresh.");
-    } finally {
-      setRefreshing(false);
-    }
-  }
-
-  async function saveOrder(id) {
-    setSavingId(id);
-
-    try {
-      await apiRequest(`/admin/orders/${id}`, {
-        method: "PATCH",
-        token: session.accessToken,
-        body: drafts[id],
-      });
-
-      await loadOrders();
-
-      notifySuccess("Order and shipping details saved.");
-    } catch (e) {
-      notifyError(e.message || "Could not save order.");
-    } finally {
-      setSavingId("");
-    }
-  }
-
-  if (loading) {
-    return (
-      <main className="admin-orders">
-        <Loader label="Loading orders..." />
-      </main>
-    );
-  }
-
-  return (
-    <main className="admin-orders">
-      <div className="admin-orders__wrap">
-        <header className="admin-orders__header">
-          <div className="admin-orders__header-top">
-            <Link to="/" className="admin-orders__back">
-              <ArrowLeft size={15} />
-              Back to store
-            </Link>
-
-            <button
-              className="admin-orders__refresh"
-              onClick={refresh}
-              disabled={refreshing}
-            >
-              <RefreshCw
-                size={14}
-                className={refreshing ? "is-spinning" : ""}
-              />
-
-              {refreshing ? "Refreshing" : "Refresh"}
-            </button>
-          </div>
-
-          <div className="admin-orders__heading">
-            <div>
-              <p className="admin-orders__eyebrow">
-                BLINQ / ADMINISTRATION
-              </p>
-
-              <h1>
-                Orders <span>&</span> shipping
-              </h1>
-
-              <p className="admin-orders__description">
-                Manage customer orders, fulfillment and delivery details.
-              </p>
-            </div>
-
-            <div className="admin-orders__header-mark">
-              <PackageCheck size={25} />
-            </div>
-          </div>
-        </header>
-
-        {/* ORDER STATS */}
-        <section className="admin-orders__stats">
-          <article className="admin-orders__stat admin-orders__stat--total">
-            <div className="admin-orders__stat-icon">
-              <Box size={18} />
-            </div>
-
-            <div>
-              <span>Total orders</span>
-              <strong>{stats.total}</strong>
-              <small>All orders</small>
-            </div>
-          </article>
-
-          <article className="admin-orders__stat">
-            <div className="admin-orders__stat-icon">
-              <Clock3 size={18} />
-            </div>
-
-            <div>
-              <span>Pending</span>
-              <strong>{stats.pending}</strong>
-              <small>Awaiting action</small>
-            </div>
-          </article>
-
-          <article className="admin-orders__stat">
-            <div className="admin-orders__stat-icon">
-              <Truck size={18} />
-            </div>
-
-            <div>
-              <span>Processing</span>
-              <strong>{stats.processing}</strong>
-              <small>Being fulfilled</small>
-            </div>
-          </article>
-
-          <article className="admin-orders__stat">
-            <div className="admin-orders__stat-icon">
-              <PackageCheck size={18} />
-            </div>
-
-            <div>
-              <span>Completed</span>
-              <strong>{stats.completed}</strong>
-              <small>Completed orders</small>
-            </div>
-          </article>
-        </section>
-
-        {/* ORDER MANAGEMENT */}
-        <section className="admin-orders__workspace">
-          <div className="admin-orders__toolbar">
-            <div>
-              <p className="admin-orders__eyebrow">
-                ORDER MANAGEMENT
-              </p>
-
-              <h2>
-                All orders <span>({filtered.length})</span>
-              </h2>
-            </div>
-
-            <div className="admin-orders__filters">
-              <label className="admin-orders__search">
-                <Search size={16} />
-
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search orders..."
-                />
-              </label>
-
-              <label className="admin-orders__status-filter">
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                >
-                  <option value="all">All statuses</option>
-
-                  {orderStatuses.map((s) => (
-                    <option key={s} value={s}>
-                      {pretty(s)}
-                    </option>
-                  ))}
-                </select>
-
-                <ChevronDown size={14} />
-              </label>
-            </div>
-          </div>
-
-          {filtered.length ? (
-            <div className="admin-orders__list">
-              {filtered.map((order) => {
-                const d = drafts[order._id] || {};
-                const a = order.shippingSnapshot || {};
-                const busy = savingId === order._id;
-
-                return (
-                  <article
-                    className="admin-order"
-                    key={order._id}
-                  >
-                    <div className="admin-order__top">
-                      <div className="admin-order__identity">
-                        <div className="admin-order__number">
-                          <span>ORDER</span>
-                          <strong>
-                            {order.orderNumber || "—"}
-                          </strong>
-                        </div>
-
-                        <span className="admin-order__date">
-                          {formatDate(order.createdAt)}
-                        </span>
-                      </div>
-
-                      <div className="admin-order__amount">
-                        <span>Order total</span>
-                        <strong>
-                          {formatAmount(order.totalAmount)}
-                        </strong>
-                      </div>
-                    </div>
-
-                    <div className="admin-order__product">
-                      <div className="admin-order__product-icon">
-                        <PackageCheck size={19} />
-                      </div>
-
-                      <div className="admin-order__product-info">
-                        <h3>
-                          {order.productId?.name ||
-                            order.packageId?.name ||
-                            "Product"}
-                        </h3>
-
-                        {order.planId?.planName && (
-                          <span>{order.planId.planName}</span>
-                        )}
-
-                        {order.lineItems?.length > 1 && (
-                          <ul className="admin-order__line-items">
-                            {order.lineItems.map((it, i) => (
-                              <li
-                                key={`${it.productId?._id || i}-${i}`}
-                              >
-                                {it.productId?.name || "Item"} ×{" "}
-                                {it.quantity}
-                                {it.variant
-                                  ? ` · ${it.variant}`
-                                  : ""}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-
-                      <div className="admin-order__customer">
-                        <span>Customer</span>
-
-                        <strong>
-                          {order.userId?.name || "Customer"}
-                        </strong>
-
-                        <small>
-                          {order.userId?.email || "—"}
-                        </small>
-
-                        {order.userId?.phone && (
-                          <small>{order.userId.phone}</small>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="admin-order__content">
-                      {/* DELIVERY ADDRESS */}
-                      <section className="admin-order__address">
-                        <div className="admin-order__section-heading">
-                          <MapPin size={15} />
-                          <h4>Delivery address</h4>
-                        </div>
-
-                        <strong>{a.fullName || "—"}</strong>
-
-                        {a.phone && <span>{a.phone}</span>}
-
-                        <p>
-                          {[
-                            a.addressLine1,
-                            a.addressLine2,
-                            a.city,
-                            a.state,
-                            a.postalCode,
-                            a.country,
-                          ]
-                            .filter(Boolean)
-                            .join(", ") ||
-                            "Shipping address not recorded"}
-                        </p>
-                      </section>
-
-                      {/* FULFILLMENT & TRACKING */}
-                      <section className="admin-order__editor">
-                        <div className="admin-order__section-heading">
-                          <Truck size={15} />
-                          <h4>Fulfilment & tracking</h4>
-                        </div>
-
-                        <div className="admin-order__fields">
-                          <label>
-                            <span>Order status</span>
-
-                            <select
-                              value={d.orderStatus || "pending"}
-                              onChange={(e) =>
-                                edit(
-                                  order._id,
-                                  "orderStatus",
-                                  e.target.value
-                                )
-                              }
-                            >
-                              {orderStatuses.map((s) => (
-                                <option key={s} value={s}>
-                                  {pretty(s)}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-
-                          <label>
-                            <span>Shipping status</span>
-
-                            <select
-                              value={d.shipmentStatus || "pending"}
-                              onChange={(e) =>
-                                edit(
-                                  order._id,
-                                  "shipmentStatus",
-                                  e.target.value
-                                )
-                              }
-                            >
-                              {shippingStatuses.map((s) => (
-                                <option key={s} value={s}>
-                                  {pretty(s)}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-
-                          <label>
-                            <span>Courier partner</span>
-
-                            <input
-                              value={d.courierName || ""}
-                              onChange={(e) =>
-                                edit(
-                                  order._id,
-                                  "courierName",
-                                  e.target.value
-                                )
-                              }
-                              placeholder="e.g. Delhivery"
-                            />
-                          </label>
-
-                          <label>
-                            <span>Tracking number</span>
-
-                            <input
-                              value={d.trackingNumber || ""}
-                              onChange={(e) =>
-                                edit(
-                                  order._id,
-                                  "trackingNumber",
-                                  e.target.value
-                                )
-                              }
-                              placeholder="Enter tracking number"
-                            />
-                          </label>
-
-                          <label className="admin-order__tracking">
-                            <span>Tracking URL</span>
-
-                            <input
-                              type="url"
-                              value={d.trackingUrl || ""}
-                              onChange={(e) =>
-                                edit(
-                                  order._id,
-                                  "trackingUrl",
-                                  e.target.value
-                                )
-                              }
-                              placeholder="https://courier.example/track/..."
-                            />
-                          </label>
-                        </div>
-
-                        <div className="admin-order__actions">
-                          {d.trackingUrl && (
-                            <a
-                              href={d.trackingUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="admin-order__preview-link"
-                            >
-                              Preview tracking link
-                              <ExternalLink size={13} />
-                            </a>
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={() => saveOrder(order._id)}
-                            disabled={busy}
-                          >
-                            {busy ? (
-                              <Loader
-                                variant="button"
-                                label="Saving"
-                              />
-                            ) : (
-                              <>
-                                <Check size={15} />
-                                Save changes
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      </section>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="admin-orders__empty">
-              <div className="admin-orders__empty-icon">
-                <Search size={22} />
-              </div>
-
-              <h3>
-                {orders.length
-                  ? "No matching orders"
-                  : "No orders yet"}
-              </h3>
-
-              <p>
-                {orders.length
-                  ? "Try changing your search or status filter."
-                  : "New customer orders will appear here."}
-              </p>
-
-              {(search || statusFilter !== "all") && (
-                <button
-                  onClick={() => {
-                    setSearch("");
-                    setStatusFilter("all");
-                  }}
-                >
-                  Clear filters
-                  <ArrowUpRight size={14} />
-                </button>
-              )}
-            </div>
-          )}
-        </section>
-
-        <footer className="admin-orders__footer">
-          <span>BLINQ ADMIN</span>
-          <span>Order management</span>
-        </footer>
-      </div>
-    </main>
-  );
-}
-
-function QRGenerator() {
-  const [url, setUrl] = useState("");
-  const [generatedUrl, setGeneratedUrl] = useState("");
-  const [copied, setCopied] = useState(false);
-  const [size, setSize] = useState(280);
-
-  function generate(e) {
-    e.preventDefault();
-
-    let value = url.trim();
-
-    if (!value) {
-      notifyError("Enter a URL to generate QR.");
-      return;
-    }
-
-    if (!/^https?:\/\//i.test(value)) {
-      value = `https://${value}`;
-    }
-
-    try {
-      const u = new URL(value);
-
-      if (!["http:", "https:"].includes(u.protocol)) {
-        throw new Error();
-      }
-
-      setGeneratedUrl(u.href);
-      setCopied(false);
-    } catch {
-      notifyError("Please enter a valid website URL.");
-    }
-  }
-
-  function download() {
-    const svg = document.querySelector("#blinq-qr-svg");
-
-    if (!svg) return;
-
-    const xml = new XMLSerializer().serializeToString(svg);
-
-    const blob = new Blob([xml], {
-      type: "image/svg+xml;charset=utf-8",
-    });
-
-    const objectUrl = URL.createObjectURL(blob);
-    const qrImage = new Image();
-
-    qrImage.onload = () => {
-      const canvas = document.createElement("canvas");
-
-      canvas.width = 1200;
-      canvas.height = 1200;
-
-      const ctx = canvas.getContext("2d");
-
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0, 0, 1200, 1200);
-
-      ctx.drawImage(qrImage, 40, 40, 1120, 1120);
-
-      const logo = new Image();
-
-      logo.onload = () => {
-        const logoSize = 220;
-        const x = (canvas.width - logoSize) / 2;
-        const y = (canvas.height - logoSize) / 2;
-
-        const pad = 24;
-        const radius = 28;
-
-        ctx.fillStyle = "#ffffff";
-
-        ctx.beginPath();
-
-        ctx.roundRect(
-          x - pad,
-          y - pad,
-          logoSize + pad * 2,
-          logoSize + pad * 2,
-          radius
-        );
-
-        ctx.fill();
-
-        ctx.drawImage(logo, x, y, logoSize, logoSize);
-
-        const a = document.createElement("a");
-
-        a.href = canvas.toDataURL("image/png");
-        a.download = "blinq-qr-code.png";
-        a.click();
-
-        URL.revokeObjectURL(objectUrl);
-      };
-
-      logo.onerror = () => {
-        URL.revokeObjectURL(objectUrl);
-        notifyError("Could not load Blinq logo for export.");
-      };
-
-      logo.src =
-        "/src/assets/Blinq_Logo_Pack/02_Symbol_Only/Transparent/blinq-symbol-512px.png";
-    };
-
-    qrImage.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      notifyError("Could not export QR image.");
-    };
-
-    qrImage.src = objectUrl;
-  }
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(generatedUrl);
-
-      setCopied(true);
-
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      notifyError("Unable to copy URL.");
-    }
-  }
-
-  return (
-    <div className="blinq-qr-page">
-      <div className="blinq-qr-heading">
-        <div>
-          <span className="blinq-qr-eyebrow">
-            QUICK TOOL / QR
-          </span>
-
-          <h2>Create a QR code</h2>
-
-          <p>
-            Turn any website link into a clean, downloadable QR code.
-          </p>
-        </div>
-
-        <div className="blinq-qr-heading-icon">
-          <QrCode size={23} />
-        </div>
-      </div>
-
-      <div className="blinq-qr-grid">
-        {/* QR DETAILS */}
-        <section className="blinq-qr-form-card">
-          <div className="blinq-qr-card-heading">
-            <span className="blinq-qr-step">01</span>
-
-            <div>
-              <h3>QR details</h3>
-              <p>Enter the destination link below.</p>
-            </div>
-          </div>
-
-          <form onSubmit={generate} className="blinq-qr-form">
-            <label htmlFor="blinq-qr-url">Website URL</label>
-
-            <div className="blinq-qr-input-wrap">
-              <Link2 size={17} />
-
-              <input
-                id="blinq-qr-url"
-                type="text"
-                inputMode="url"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://yourwebsite.com"
-              />
-            </div>
-
-            <div className="blinq-qr-hint">
-              You can enter a URL with or without https://
-            </div>
-
-            <button className="blinq-qr-generate" type="submit">
-              <QrCode size={17} />
-              Generate QR code
-            </button>
-          </form>
-
-          {/* PREVIEW SIZE */}
-          <div className="blinq-qr-size">
-            <label htmlFor="blinq-qr-size">Preview size</label>
-
-            <select
-              id="blinq-qr-size"
-              value={size}
-              onChange={(e) => setSize(Number(e.target.value))}
-            >
-              <option value={220}>Small</option>
-              <option value={280}>Medium</option>
-              <option value={340}>Large</option>
-            </select>
-          </div>
-
-          {/* DESTINATION */}
-          {generatedUrl && (
-            <div className="blinq-qr-destination">
-              <span>DESTINATION</span>
-
-              <a
-                href={generatedUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {generatedUrl}
-                <ExternalLink size={13} />
-              </a>
-            </div>
-          )}
-        </section>
-
-        {/* QR PREVIEW */}
-        <section className="blinq-qr-preview-card">
-          <div className="blinq-qr-preview-top">
-            <div>
-              <span className="blinq-qr-step">02</span>
-
-              <div>
-                <h3>QR preview</h3>
-                <p>Your generated code appears here.</p>
-              </div>
-            </div>
-
-            <span className="blinq-qr-live">
-              {generatedUrl ? "Generated" : "Preview"}
-            </span>
-          </div>
-
-          <div className="blinq-qr-preview-stage">
-            {generatedUrl ? (
-              <div className="blinq-qr-code-box">
-                <div className="blinq-qr-mark-wrap">
-                  <QRCodeSVG
-                    id="blinq-qr-svg"
-                    value={generatedUrl}
-                    size={size}
-                    level="H"
-                    includeMargin
-                    fgColor="#173d31"
-                    bgColor="#ffffff"
-                  />
-
-                  <span
-                    className="blinq-qr-logo-badge"
-                    style={{
-                      width: size * 0.23,
-                      height: size * 0.23,
-                    }}
-                  >
-                    <img
-                      src="/src/assets/Blinq_Logo_Pack/02_Symbol_Only/Transparent/blinq-symbol-512px.png"
-                      alt="Blinq logo"
-                    />
-                  </span>
-                </div>
-
-                <small>Scan to open link</small>
-              </div>
-            ) : (
-              <div className="blinq-qr-placeholder">
-                <QrCode size={48} strokeWidth={1.1} />
-
-                <strong>Your QR code will appear here</strong>
-
-                <span>Enter a URL and generate your code</span>
-              </div>
-            )}
-          </div>
-
-          {/* ACTIONS */}
-          {generatedUrl && (
-            <div className="blinq-qr-preview-actions">
-              <button
-                type="button"
-                className="blinq-qr-download"
-                onClick={download}
-              >
-                <Download size={17} />
-                Download PNG
-              </button>
-
-              <button
-                type="button"
-                className="blinq-qr-copy"
-                onClick={copy}
-              >
-                <Copy size={16} />
-                {copied ? "Copied!" : "Copy link"}
-              </button>
-
-              <button
-                type="button"
-                className="blinq-qr-reset"
-                onClick={() => {
-                  setUrl("");
-                  setGeneratedUrl("");
-                  setCopied(false);
-                }}
-              >
-                Clear
-              </button>
-            </div>
-          )}
-        </section>
-      </div>
     </div>
   );
 }

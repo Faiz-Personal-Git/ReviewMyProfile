@@ -27,6 +27,7 @@ export function useNotificationMessage(type = "error", { preserveState = false, 
 }
 
 export function confirmAction({
+  heading = "",
   title = "Are you sure?",
   message = "Please confirm that you want to continue.",
   confirmLabel = "Confirm",
@@ -36,7 +37,7 @@ export function confirmAction({
   if (typeof window === "undefined") return Promise.resolve(false);
   return new Promise((resolve) => {
     window.dispatchEvent(new CustomEvent(CONFIRM_EVENT, {
-      detail: { title, message, confirmLabel, cancelLabel, tone, resolve }
+      detail: { heading, title, message, confirmLabel, cancelLabel, tone, resolve }
     }));
   });
 }

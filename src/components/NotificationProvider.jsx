@@ -1,8 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AlertTriangle, CheckCircle2, Info, Trash2, X } from "lucide-react";
 import { notificationEvents } from "../common/notifications.js";
 import "./notifications.css";
 
 const icons = { success: "✓", error: "!", info: "i", warning: "!" };
+
+const CONFIRM_ICON = {
+  danger: Trash2,
+  warning: AlertTriangle,
+  info: Info,
+  success: CheckCircle2,
+};
+
+const DEFAULT_HEADING = {
+  danger: "Confirm deletion",
+  warning: "Confirm action",
+  info: "Please confirm",
+  success: "Confirm action",
+};
 
 export default function NotificationProvider() {
   const [items, setItems] = useState([]);
@@ -68,20 +83,44 @@ export default function NotificationProvider() {
           </section>
         ))}
       </div>
-      {confirmation && (
-        <div className="blinq-confirm__backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) resolveConfirmation(false); }}>
-          <section className={`blinq-confirm blinq-confirm--${confirmation.tone || "warning"}`} role="alertdialog" aria-modal="true" aria-labelledby="blinq-confirm-title" aria-describedby="blinq-confirm-message">
-            <span className="blinq-confirm__mark" aria-hidden="true">{confirmation.tone === "danger" ? "!" : "?"}</span>
-            <p className="blinq-confirm__eyebrow">BLINQ · CONFIRMATION</p>
-            <h2 id="blinq-confirm-title">{confirmation.title}</h2>
-            <p id="blinq-confirm-message">{confirmation.message}</p>
-            <div className="blinq-confirm__actions">
-              <button type="button" className="blinq-confirm__cancel" onClick={() => resolveConfirmation(false)}>{confirmation.cancelLabel}</button>
-              <button type="button" className="blinq-confirm__accept" onClick={() => resolveConfirmation(true)}>{confirmation.confirmLabel}</button>
-            </div>
-          </section>
-        </div>
-      )}
+      {confirmation && (() => {
+        const tone = confirmation.tone || "warning";
+        const ToneIcon = CONFIRM_ICON[tone] || AlertTriangle;
+        const headerTitle = confirmation.heading || DEFAULT_HEADING[tone] || "Confirm action";
+        const isDanger = tone === "danger";
+        return (
+          <div className="blinq-confirm__backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) resolveConfirmation(false); }}>
+            <section className={`blinq-confirm blinq-confirm--${tone}`} role="alertdialog" aria-modal="true" aria-labelledby="blinq-confirm-heading" aria-describedby="blinq-confirm-message">
+              <header className="blinq-confirm__header">
+                <h2 id="blinq-confirm-heading">{headerTitle}</h2>
+                <button type="button" className="blinq-confirm__close" aria-label="Close confirmation dialog" onClick={() => resolveConfirmation(false)}>
+                  <X size={18} strokeWidth={1.8} />
+                </button>
+              </header>
+              <div className="blinq-confirm__body">
+                <div className="blinq-confirm__callout">
+                  <span className="blinq-confirm__mark" aria-hidden="true">
+                    <ToneIcon size={18} strokeWidth={1.9} />
+                  </span>
+                  <div className="blinq-confirm__copy">
+                    <h3>{confirmation.title}</h3>
+                    <p id="blinq-confirm-message">{confirmation.message}</p>
+                  </div>
+                </div>
+              </div>
+              <footer className="blinq-confirm__actions">
+                <button type="button" className="blinq-confirm__cancel" onClick={() => resolveConfirmation(false)}>
+                  {confirmation.cancelLabel}
+                </button>
+                <button type="button" className="blinq-confirm__accept" onClick={() => resolveConfirmation(true)}>
+                  {isDanger && <Trash2 size={15} strokeWidth={1.9} aria-hidden="true" />}
+                  <span>{confirmation.confirmLabel}</span>
+                </button>
+              </footer>
+            </section>
+          </div>
+        );
+      })()}
     </>
   );
 }

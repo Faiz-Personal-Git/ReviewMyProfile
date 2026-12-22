@@ -247,9 +247,15 @@ function RouteScrollManager() {
 }
 
 
+function isFullScreenDashboardRoute(pathname) {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return path === "/dashboard/superadmin";
+}
+
 function App() {
   const location = useLocation();
   const isPublicProfile = isPublicProfileRoute(location.pathname);
+  const hideSiteChrome = isPublicProfile || isFullScreenDashboardRoute(location.pathname);
 
   return (
     <>
@@ -260,7 +266,7 @@ function App() {
 
           <RouteScrollManager />
 
-          {!isPublicProfile && <Header />}
+          {!hideSiteChrome && <Header />}
 
           <SessionExpiryHandler />
           <Suspense fallback={<Loader />}>
@@ -391,7 +397,7 @@ function App() {
 
           <ScrollToTopButton />
 
-          {!isPublicProfile && <Footer />}
+          {!hideSiteChrome && <Footer />}
 
         </AuthProvider>
       </CartProvider>

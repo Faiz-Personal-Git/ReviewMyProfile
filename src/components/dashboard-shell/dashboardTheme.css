@@ -1,0 +1,295 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap");
+
+/* Tailwind CSS v4 without preflight so existing site pages remain 100% untouched.
+   Unlayered utilities ensure legacy unlayered rules in src/styles/main.css
+   (like `p { color: var(--color-muted); }`) never override dashboard text colors or sizes. */
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css";
+
+@theme {
+  --color-cream-50: #fdfbf4;
+  --color-cream-100: #faf5e8;
+  --color-cream-200: #f3ede0;
+  --color-cream-300: #e8e0cc;
+  --color-butter-100: #fff5cc;
+  --color-butter-200: #fee9a8;
+  --color-butter-300: #fce08b;
+  --color-butter-500: #eab308;
+  --color-butter-600: #d99b06;
+  --color-mint-100: #e6f8ef;
+  --color-mint-500: #16a34a;
+  --color-mint-600: #10b981;
+  --color-sky-100: #e8f3fe;
+  --color-sky-600: #2563eb;
+  --color-peach-100: #fcebe6;
+  --color-peach-600: #dc2626;
+  --color-violet-100: #f2edfe;
+  --color-violet-600: #7c3aed;
+  --color-ink-900: #1e1d1a;
+  --color-ink-700: #46433c;
+  --color-ink-500: #6f6a5f;
+  --color-ink-400: #938c7e;
+  --font-bq: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.bq-shell {
+  --bq-canvas: #f2eadd;
+  --bq-canvas-deep: #d8c9b4;
+  --bq-card: rgba(246, 239, 224, 0.72);
+  --bq-card-solid: #f6efdf;
+  --bq-card-border: rgba(255, 255, 255, 0.78);
+  --bq-card-stroke: rgba(160, 142, 108, 0.22);
+  --bq-shadow: 0 12px 30px -14px rgba(84, 68, 38, 0.16), 0 2px 6px rgba(84, 68, 38, 0.05);
+  --bq-shadow-soft: 0 8px 22px -10px rgba(84, 68, 38, 0.14), 0 1px 3px rgba(84, 68, 38, 0.05);
+  --bq-shadow-float: 0 20px 44px -14px rgba(72, 56, 28, 0.24), 0 4px 12px rgba(72, 56, 28, 0.08);
+  --bq-ink: #1e1d1a;
+  --bq-ink-soft: #595449;
+  --bq-muted: #766e60;
+  --bq-gold: #eab308;
+  --bq-gold-deep: #ca8a04;
+  --bq-mint: #10b981;
+  --bq-mint-soft: #e6f8ef;
+  --bq-butter-soft: #fef4d1;
+  --bq-peach-soft: #fcebe6;
+  --bq-sky-soft: #e8f3fe;
+
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  color: var(--bq-ink);
+  min-height: 100vh;
+  /* Exact sampled multi-stop ambient wash from reference dashboard */
+  background:
+    radial-gradient(ellipse 46% 48% at 0% 0%, #cdc5ae 0%, rgba(216, 201, 180, 0.72) 48%, rgba(216, 201, 180, 0) 82%),
+    radial-gradient(ellipse 38% 36% at 24% 10%, rgba(218, 205, 186, 0.78) 0%, rgba(218, 205, 186, 0) 75%),
+    radial-gradient(ellipse 38% 42% at 54% 84%, rgba(232, 218, 192, 0.65) 0%, rgba(239, 230, 213, 0) 75%),
+    radial-gradient(ellipse 52% 60% at 96% 28%, #f5f1e6 0%, rgba(242, 234, 221, 0) 72%),
+    radial-gradient(ellipse 40% 38% at 0% 100%, #e6decb 0%, rgba(239, 230, 213, 0) 72%),
+    linear-gradient(125deg, #d8cbb6 0%, #ece3d2 36%, #f2eadd 68%, #f3ede1 100%);
+  -webkit-font-smoothing: antialiased;
+}
+
+.bq-shell *,
+.bq-shell *::before,
+.bq-shell *::after {
+  box-sizing: border-box;
+}
+
+/* Remove main.css top/bottom margins inside shell while letting unlayered
+   Tailwind utility classes (0,1,0) beat legacy bare element rules (0,0,1). */
+.bq-shell h1,
+.bq-shell h2,
+.bq-shell h3,
+.bq-shell h4,
+.bq-shell p {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.bq-shell button {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.bq-sidebar {
+  background: linear-gradient(
+    180deg,
+    rgba(250, 242, 224, 0.78) 0%,
+    rgba(221, 206, 185, 0.74) 48%,
+    rgba(236, 227, 212, 0.82) 100%
+  );
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 18px 44px -18px rgba(84, 68, 38, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(160, 142, 108, 0.16);
+}
+
+.bq-logo-badge {
+  background: linear-gradient(145deg, #ffe066 0%, #f5b301 52%, #d98d00 100%);
+  box-shadow:
+    0 8px 18px -6px rgba(217, 141, 0, 0.55),
+    inset 0 2px 3px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 4px rgba(146, 86, 0, 0.28);
+}
+
+.bq-nav-active {
+  background: linear-gradient(90deg, #fff6d1 0%, #fee391 100%);
+  box-shadow:
+    0 6px 16px -8px rgba(217, 155, 6, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  color: #1e1d1a;
+}
+
+.bq-nav-active::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3.5px;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+}
+
+.bq-glass-pill {
+  background: rgba(246, 238, 227, 0.74);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 8px 24px -10px rgba(84, 68, 38, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.bq-bento {
+  background: linear-gradient(
+    180deg,
+    rgba(248, 242, 230, 0.76) 0%,
+    rgba(241, 233, 217, 0.68) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.74);
+  box-shadow: var(--bq-shadow);
+  border-radius: 22px;
+}
+
+.bq-avatar-gold {
+  background: linear-gradient(145deg, #ffe37a 0%, #f5be2e 60%, #e09f0b 100%);
+  box-shadow:
+    0 6px 14px -5px rgba(217, 141, 0, 0.5),
+    inset 0 1px 2px rgba(255, 255, 255, 0.6);
+}
+
+.bq-collapse-btn {
+  background: rgba(255, 253, 247, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 16px -6px rgba(90, 72, 36, 0.22);
+}
+
+.bq-isometric-blend {
+  mix-blend-mode: multiply;
+  mask-image: radial-gradient(ellipse 86% 84% at 52% 52%, #000 68%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 86% 84% at 52% 52%, #000 68%, transparent 100%);
+}
+
+@keyframes bq-pulse-ring {
+  0% { transform: scale(0.92); opacity: 0.7; }
+  70% { transform: scale(1.65); opacity: 0; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+.bq-pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 2px solid #10b981;
+  animation: bq-pulse-ring 2.2s ease-out infinite;
+}
+
+@keyframes bq-spin {
+  to { transform: rotate(360deg); }
+}
+
+.bq-spin {
+  animation: bq-spin 0.85s linear infinite;
+}
+
+/* Harmonize all existing inner SuperAdmin tab panels inside the warm glass shell */
+.bq-shell .sa-products-page,
+.bq-shell .sa-orders-page,
+.bq-shell .sa-blogs-page,
+.bq-shell .sa-newsletter-page,
+.bq-shell .sa-leads-page,
+.bq-shell .sa-coupons-page,
+.bq-shell .sa-profile-page,
+.bq-shell .blinq-qr-page,
+.bq-shell .sa-crypto-page {
+  background: transparent;
+  padding: 0;
+  color: var(--bq-ink);
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+
+.bq-shell .sa-products-page h1,
+.bq-shell .sa-orders-page h1,
+.bq-shell .sa-blogs-page h1,
+.bq-shell .sa-newsletter-page h1,
+.bq-shell .sa-leads-page h1,
+.bq-shell .sa-coupons-page h1,
+.bq-shell .sa-profile-page h1,
+.bq-shell .blinq-qr-page h1,
+.bq-shell .sa-crypto-page h1 {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #1e1d1a;
+}
+
+.bq-shell .sa-products-form,
+.bq-shell .sa-products-row,
+.bq-shell .sa-products-empty,
+.bq-shell .sa-orders-card,
+.bq-shell .sa-order-card,
+.bq-shell .sa-blogs-panel,
+.bq-shell .sa-leads-panel,
+.bq-shell .sa-coupons-card,
+.bq-shell .sa-newsletter-panel,
+.bq-shell .sa-profile-card,
+.bq-shell .blinq-qr-panel,
+.bq-shell .sa-crypto-card {
+  background: rgba(246, 239, 224, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--bq-shadow-soft) !important;
+  backdrop-filter: blur(18px);
+}
+
+.bq-shell .sa-products-form__actions button,
+.bq-shell .sa-products-list-head button,
+.bq-shell .sa-overview__refresh {
+  border-radius: 999px;
+}
+
+.bq-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.bq-shell select,
+.bq-shell textarea {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+
+/* Custom sleek thin scrollbar inside shell */
+.bq-shell ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+.bq-shell ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.bq-shell ::-webkit-scrollbar-thumb {
+  background: rgba(155, 138, 102, 0.28);
+  border-radius: 999px;
+}
+.bq-shell ::-webkit-scrollbar-thumb:hover {
+  background: rgba(155, 138, 102, 0.45);
+}
+
+/* Ensure sidebar nav button text contrast */
+.bq-shell .bq-nav-item {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.bq-shell .bq-nav-item:hover:not(.bq-nav-active) {
+  background: rgba(255, 255, 255, 0.5);
+  color: #1e1d1a;
+}
+
+.bq-shell button {
+  cursor: pointer;
+}
+.bq-shell button:disabled {
+  cursor: not-allowed;
+}
