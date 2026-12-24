@@ -375,6 +375,187 @@
 }
 
 /* =========================================
+   TWO-FACTOR AUTHENTICATION
+========================================= */
+
+.gr-profile-2fa-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gr-profile-2fa-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border: 1px solid rgba(121, 136, 121, 0.2);
+  border-radius: 14px;
+  background: #edf3e8;
+  color: #526d56;
+}
+
+.gr-profile-2fa-status {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid var(--profile-border);
+  border-radius: 999px;
+  background: var(--profile-card);
+  color: var(--profile-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.gr-profile-2fa-status.is-enabled {
+  border-color: #b8dfc6;
+  background: #e5f5e9;
+  color: #176a43;
+}
+
+.gr-profile-2fa-form,
+.gr-profile-2fa-disable {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 16px 20px;
+}
+
+.gr-profile-2fa-copy {
+  grid-column: 1 / -1;
+  max-width: 760px;
+  margin: 0;
+  color: var(--profile-muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.gr-profile-2fa-form .gr-profile-form-actions,
+.gr-profile-2fa-disable .gr-profile-form-actions {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+.gr-profile-2fa-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gr-profile-secondary,
+.gr-profile-danger {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid var(--profile-border);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--profile-ink);
+  font-family: var(--profile-body);
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.gr-profile-secondary:hover:not(:disabled) {
+  background: var(--profile-card);
+}
+
+.gr-profile-danger {
+  border-color: #c98276;
+  color: #994a40;
+}
+
+.gr-profile-danger:hover:not(:disabled) {
+  background: #fbefec;
+}
+
+.gr-profile-secondary:disabled,
+.gr-profile-danger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.gr-profile-2fa-setup {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+}
+
+.gr-profile-2fa-qr-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 15px;
+  border: 1px solid var(--profile-border);
+  border-radius: 3px;
+  background: #fffdf8;
+}
+
+.gr-profile-2fa-qr-wrap img {
+  display: block;
+  width: min(100%, 180px);
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.gr-profile-2fa-qr-wrap p {
+  margin: 0;
+  color: var(--profile-muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.gr-profile-2fa-setup-details {
+  display: grid;
+  gap: 16px;
+}
+
+.gr-profile-recovery {
+  display: grid;
+  gap: 14px;
+  padding: 17px;
+  border: 1px solid #d9c98e;
+  border-radius: 3px;
+  background: #fff9e7;
+}
+
+.gr-profile-recovery strong {
+  color: var(--profile-ink);
+  font-size: 12px;
+}
+
+.gr-profile-recovery p {
+  margin: 5px 0 0;
+  color: var(--profile-muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.gr-profile-recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gr-profile-recovery-codes code {
+  padding: 9px 10px;
+  border: 1px solid rgba(32, 43, 39, 0.1);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--profile-ink);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+/* =========================================
    LOADING STATE
 ========================================= */
 
@@ -455,6 +636,37 @@
   }
 
   .gr-profile-primary {
+    width: 100%;
+  }
+
+  .gr-profile-section-heading:has(.gr-profile-2fa-heading) {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .gr-profile-2fa-form,
+  .gr-profile-2fa-disable {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .gr-profile-2fa-setup {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .gr-profile-2fa-qr-wrap {
+    justify-self: start;
+    width: 100%;
+  }
+
+  .gr-profile-2fa-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .gr-profile-secondary,
+  .gr-profile-danger {
     width: 100%;
   }
 }

@@ -97,7 +97,7 @@ const navGroups = [
     items: [
       { id: "blogs", label: "Blogs", icon: Newspaper },
       { id: "newsletter", label: "Newsletter", icon: Mail },
-      { id: "profile", label: "My Profile", icon: UserRound, hasChevron: false },
+      { id: "profile", label: "Profile & Settings", icon: UserRound, hasChevron: false },
     ],
   },
 ];
@@ -192,7 +192,7 @@ export default function SuperAdminDashboard() {
       searchPlaceholder="Search sections, orders, products…"
       user={shellUser}
       profileMenuItems={[
-        { label: "My profile", icon: UserRound, onClick: () => setActiveTab("profile"), arrow: true },
+        { label: "Profile & Settings", icon: UserRound, onClick: () => setActiveTab("profile"), arrow: true },
         { label: "Orders console", icon: ShoppingBag, onClick: () => setActiveTab("orders") },
         { label: "Manage products", icon: Package, onClick: () => setActiveTab("products") },
         { label: "Back to store", icon: ExternalLink, onClick: () => navigate("/") },
@@ -211,7 +211,7 @@ export default function SuperAdminDashboard() {
         />
       )}
 
-      {activeTab === "profile" && <ProfilePanel onProfileChange={setAccountProfile} />}
+      {activeTab === "profile" && <ProfilePanel onProfileChange={setAccountProfile} showTwoFactor />}
 
       {activeTab === "orders" && <OrdersPanel />}
 

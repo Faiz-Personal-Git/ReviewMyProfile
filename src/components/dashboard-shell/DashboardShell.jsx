@@ -1179,7 +1179,7 @@ export default function DashboardShell({
                         ? profileMenuItems
                         : [
                             {
-                              label: "My profile",
+                              label: "Profile & Settings",
                               icon: UserRound,
                               onClick: () => pickTab("profile"),
                               arrow: true,

@@ -15,6 +15,7 @@ import { notifyError, notifySuccess } from "../../../common/notifications.js";
 import MediaPicker from "../../../components/MediaPicker.jsx";
 import Loader from "../../../components/common/Loader.jsx";
 import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
+import UserTwoFactorSection from "../UserTwoFactorSection.jsx";
 import {
   PageHeader,
   PrimaryButton,
@@ -27,6 +28,8 @@ const initialProfile = {
   phone: "",
   phoneCountryCode: "+91",
   profilePhoto: "",
+  twoFactorEnabled: false,
+  twoFactorRecoveryCodesRemaining: null,
 };
 
 const inputClass =
@@ -64,7 +67,7 @@ function PasswordField({ label, value, onChange, autoComplete, minLength }) {
   );
 }
 
-export default function ProfilePanel({ onProfileChange }) {
+export default function ProfilePanel({ onProfileChange, showTwoFactor = false }) {
   const { session, setSession } = useAuth();
 
   const [profile, setProfile] = useState(initialProfile);
@@ -110,7 +113,9 @@ export default function ProfilePanel({ onProfileChange }) {
 
   useEffect(() => {
     if (loading) return undefined;
-    const sectionIds = ["photo", "personal", "security"];
+    const sectionIds = showTwoFactor
+      ? ["photo", "personal", "security", "two-factor"]
+      : ["photo", "personal", "security"];
     let ticking = false;
 
     const updateActiveFromScroll = () => {
@@ -154,7 +159,7 @@ export default function ProfilePanel({ onProfileChange }) {
       window.removeEventListener("resize", onScroll);
       window.cancelAnimationFrame(raf);
     };
-  }, [loading]);
+  }, [loading, showTwoFactor]);
 
   function syncSession(next) {
     onProfileChange?.(next);
@@ -263,7 +268,7 @@ export default function ProfilePanel({ onProfileChange }) {
   if (loading) {
     return (
       <section className="flex flex-col gap-5">
-        <PageHeader breadcrumbs={["Workspace", "My Profile"]} title="My Profile" />
+        <PageHeader breadcrumbs={["Workspace", "Profile & Settings"]} title="Profile & Settings" />
         <div className="bq-bento py-10">
           <Loader variant="compact" label="Loading your profile" />
         </div>
@@ -299,6 +304,16 @@ export default function ProfilePanel({ onProfileChange }) {
       done: true,
       badge: "Active",
     },
+    ...(showTwoFactor
+      ? [{
+          id: "two-factor",
+          num: 4,
+          label: "Two-factor authentication",
+          sub: "Authenticator app sign-in",
+          done: Boolean(profile.twoFactorEnabled),
+          badge: profile.twoFactorEnabled ? "Enabled" : "Optional",
+        }]
+      : []),
   ];
 
   const completedCount = profileSections.filter((s) => s.done).length;
@@ -315,9 +330,9 @@ export default function ProfilePanel({ onProfileChange }) {
   return (
     <section className="flex flex-col gap-5">
       <PageHeader
-        breadcrumbs={["Workspace", "My Profile"]}
-        title="My Profile"
-        actions={<StatusPill tone="mint">Super Admin</StatusPill>}
+        breadcrumbs={["Workspace", "Profile & Settings"]}
+        title="Profile & Settings"
+        actions={<StatusPill tone="mint">{session?.user?.role === "superadmin" ? "Super Admin" : "Master Dashboard"}</StatusPill>}
       />
 
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
@@ -608,6 +623,20 @@ export default function ProfilePanel({ onProfileChange }) {
               </div>
             </form>
           </article>
+          {showTwoFactor && (
+            <div id="bq-prof-sec-two-factor">
+              <UserTwoFactorSection
+                enabled={Boolean(profile.twoFactorEnabled)}
+                recoveryCodesRemaining={profile.twoFactorRecoveryCodesRemaining}
+                onEnabledChange={(twoFactorEnabled) =>
+                  setProfile((current) => ({ ...current, twoFactorEnabled }))
+                }
+                onRecoveryCodesRemainingChange={(twoFactorRecoveryCodesRemaining) =>
+                  setProfile((current) => ({ ...current, twoFactorRecoveryCodesRemaining }))
+                }
+              />
+            </div>
+          )}
         </div>
       </div>
     </section>

@@ -63,7 +63,13 @@ export default function PublicDigitalProfile() {
     const route = businessSlug
       ? `/public/digital-profile/business/${encodeURIComponent(businessSlug)}/${encodeURIComponent(slug)}`
       : `/public/digital-profile/${encodeURIComponent(slug)}`;
-    apiRequest(`${route}?source=${source}&sessionId=${encodeURIComponent(getSessionId())}`)
+    const params = new URLSearchParams({ source, sessionId: getSessionId() });
+    ["utm_source", "utm_medium", "utm_campaign", "tag"].forEach((k) => {
+      const val = query.get(k);
+      if (val) params.set(k, val);
+    });
+    if (document.referrer) params.set("referrer", document.referrer);
+    apiRequest(`${route}?${params.toString()}`)
       .then((result) => {
         if (alive) setPayload(result.data);
       })

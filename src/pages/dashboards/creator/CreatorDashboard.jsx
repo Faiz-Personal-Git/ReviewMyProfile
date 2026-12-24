@@ -66,6 +66,7 @@ import {
 import DigitalProfileLeads from "../DigitalProfileLeads.jsx";
 import DashboardHome from "../DashboardHome.jsx";
 import EmailSignaturePanel from "../../../components/email-signature/EmailSignaturePanel.jsx";
+import ProfileAnalyticsPanel from "../../../components/analytics/ProfileAnalyticsPanel.jsx";
 
 const productSlug = "creator-profile";
 const kind = "creator";
@@ -1590,7 +1591,9 @@ export default function CreatorDashboard() {
           />
         )}
 
-        {activeTab === "analytics" && <CreatorInsights />}
+        {activeTab === "analytics" && (
+        <ProfileAnalyticsPanel productSlug={productSlug} profileUrl={savedPublicUrl} />
+      )}
 
         {activeTab === "plan" && dashboard?.canManageSubscription && (
           <PlanDetailsPanel

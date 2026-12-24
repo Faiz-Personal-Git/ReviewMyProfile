@@ -91,6 +91,7 @@ import {
 } from "./categoryBlockUtils.jsx";
 import DigitalProfileLeads from "../DigitalProfileLeads.jsx";
 import EmailSignaturePanel from "../../../components/email-signature/EmailSignaturePanel.jsx";
+import ProfileAnalyticsPanel from "../../../components/analytics/ProfileAnalyticsPanel.jsx";
 import DashboardHome from "../DashboardHome.jsx";
 import "./ProfessionalDashboard.css";
 
@@ -2731,7 +2732,9 @@ export default function ProfessionalDashboard() {
           />
         )}
 
-        {activeTab === "analytics" && <ProfessionalInsights />}
+        {activeTab === "analytics" && (
+        <ProfileAnalyticsPanel productSlug={productSlug} profileUrl={savedPublicUrl} />
+      )}
 
         {activeTab === "plan" && dashboard?.canManageSubscription && (
           <PlanDetailsPanel

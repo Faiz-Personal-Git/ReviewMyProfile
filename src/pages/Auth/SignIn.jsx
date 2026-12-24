@@ -117,6 +117,9 @@ export default function SignIn() {
   const [signInMethod, setSignInMethod] = useState("password");
   const [otpRequested, setOtpRequested] = useState(false);
   const [otpCode, setOtpCode] = useState("");
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [mfaChallengeToken, setMfaChallengeToken] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
   const [resendSeconds, setResendSeconds] = useState(0);
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
@@ -234,30 +237,46 @@ export default function SignIn() {
     const isEmail = identifierType === "email";
     const normalizedPhone = `${phoneCountryCode}${normalizedIdentifier.replace(/\D/g, "")}`;
 
-    if (!normalizedIdentifier) {
+    if (!mfaRequired && !normalizedIdentifier) {
       notifyError("Enter your email address or phone number.");
       return;
     }
-    if (signInMethod === "password" && !password) {
+    if (!mfaRequired && signInMethod === "password" && !password) {
       notifyError("Enter your password.");
       return;
     }
-    if (signInMethod === "otp" && otpRequested && !/^\d{6}$/.test(otpCode)) {
+    if (!mfaRequired && signInMethod === "otp" && otpRequested && !/^\d{6}$/.test(otpCode)) {
       notifyError("Enter the six-digit code from your email.");
       return;
     }
-    if (isEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedIdentifier.toLowerCase())) {
+    if (!mfaRequired && isEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedIdentifier.toLowerCase())) {
       notifyError("Enter a valid email address or phone number.");
       return;
     }
-    if (!isEmail && !/^\+\d{7,15}$/.test(normalizedPhone)) {
+    if (!mfaRequired && !isEmail && !/^\+\d{7,15}$/.test(normalizedPhone)) {
       notifyError("Enter a valid email address or phone number.");
+      return;
+    }
+    if (mfaRequired && !mfaCode.trim()) {
+      notifyError("Enter the code from your authenticator app or a recovery code.");
       return;
     }
 
     setIsSubmitting(true);
     try {
       const signInIdentifier = isEmail ? normalizedIdentifier.toLowerCase() : normalizedPhone;
+      if (mfaRequired) {
+        const result = await apiRequest("/auth/signin/totp/verify", {
+          method: "POST",
+          body: { challengeToken: mfaChallengeToken, code: mfaCode.trim() },
+        });
+        if (!result?.data?.accessToken || !result?.data?.user) {
+          throw new Error("The API response was missing your sign-in session. Please try again.");
+        }
+        notifySuccess("Signed in successfully.");
+        setSession(result.data);
+        return;
+      }
       if (signInMethod === "otp" && !otpRequested) {
         const result = await apiRequest("/auth/signin/otp/request", {
           method: "POST",
@@ -279,6 +298,14 @@ export default function SignIn() {
             method: "POST",
             body: { identifier: signInIdentifier, password, rememberMe },
           });
+
+      if (result?.data?.mfaRequired && result?.data?.challengeToken) {
+        setMfaChallengeToken(result.data.challengeToken);
+        setMfaRequired(true);
+        setMfaCode("");
+        notifyInfo("Enter your authenticator code to finish signing in.");
+        return;
+      }
 
       if (!result?.data?.accessToken || !result?.data?.user) {
         throw new Error(
@@ -324,24 +351,25 @@ export default function SignIn() {
           <div className="auth-card">
             <div className="auth-card__heading">
               <span className="auth-card__eyebrow">YOUR BLINQ ACCOUNT</span>
-              <h1 id="signin-title">Welcome back<span>.</span></h1>
+              <h1 id="signin-title">{mfaRequired ? <>Verify it’s you<span>.</span></> : <>Welcome back<span>.</span></>}</h1>
               <p className="auth-card__intro">
-                Sign in to view your purchases and access the features
-                included with your cards.
+                {mfaRequired
+                  ? "Enter the code from your authenticator app or use one of your recovery codes."
+                  : "Sign in to view your purchases and access the features included with your cards."}
               </p>
             </div>
 
             <form className="auth-form" noValidate onSubmit={handleSubmit}>
-              <div className="auth-method-toggle" role="group" aria-label="Sign-in method">
+              {!mfaRequired && <div className="auth-method-toggle" role="group" aria-label="Sign-in method">
                 <button type="button" aria-pressed={signInMethod === "password"} onClick={() => { setSignInMethod("password"); setOtpRequested(false); setOtpCode(""); setResendSeconds(0); }} disabled={isSubmitting}>
                   <LockKeyhole size={17} aria-hidden="true" /><span>Password</span>
                 </button>
                 <button type="button" aria-pressed={signInMethod === "otp"} onClick={() => { setSignInMethod("otp"); setIdentifierType("email"); setIdentifier(""); setOtpRequested(false); setOtpCode(""); setResendSeconds(0); }} disabled={isSubmitting}>
                   <Smartphone size={17} aria-hidden="true" /><span>One-time password</span>
                 </button>
-              </div>
+              </div>}
 
-              <div className="auth-field">
+              {!mfaRequired && <><div className="auth-field">
                 {signInMethod === "password" && <div className="auth-signin-method" role="group" aria-label="Sign in using">
                   <span className="auth-signin-method__label">Sign in with</span>
                   <div className="auth-signin-method__options">
@@ -418,9 +446,29 @@ export default function SignIn() {
                     <p className="auth-otp-help">We’ll email a one-time code to the address registered with your account.</p>
                   )}
                 </div>
+              )}</>}
+
+              {mfaRequired && (
+                <div className="auth-field">
+                  <label htmlFor="signin-mfa-code">Authenticator or recovery code</label>
+                  <input
+                    id="signin-mfa-code"
+                    type="text"
+                    inputMode="text"
+                    autoComplete="one-time-code"
+                    maxLength={32}
+                    placeholder="6-digit code or recovery code"
+                    value={mfaCode}
+                    onChange={(event) => setMfaCode(event.target.value.replace(/\s/g, "").slice(0, 32))}
+                    required
+                    disabled={isSubmitting}
+                    autoFocus
+                  />
+                  <p className="auth-otp-help">Authenticator codes refresh every 30 seconds. Recovery codes work once.</p>
+                </div>
               )}
 
-              <div className="auth-signin-options">
+              {!mfaRequired && <div className="auth-signin-options">
                 <label className="auth-consent auth-remember-me">
                   <input
                     type="checkbox"
@@ -431,16 +479,26 @@ export default function SignIn() {
                   <span>Remember me for 30 days</span>
                 </label>
                 {signInMethod === "password" && <div className="auth-forgot-link"><Link to="/forgot-password">Forgot password?</Link></div>}
-              </div>
+              </div>}
 
               <button
                 className="auth-submit"
                 type="submit"
                 disabled={isSubmitting}
               >
-                <span>{isSubmitting ? (signInMethod === "otp" && !otpRequested ? "Sending code..." : "Signing in...") : signInMethod === "password" ? "Sign in" : otpRequested ? "Verify & sign in" : "Send one-time code"}</span>
+                <span>{isSubmitting ? (signInMethod === "otp" && !otpRequested && !mfaRequired ? "Sending code..." : "Verifying...") : mfaRequired ? "Verify & sign in" : signInMethod === "password" ? "Sign in" : otpRequested ? "Verify & sign in" : "Send one-time code"}</span>
                 {!isSubmitting && <span aria-hidden="true">↗</span>}
               </button>
+              {mfaRequired && (
+                <button
+                  type="button"
+                  className="auth-otp-resend"
+                  onClick={() => { setMfaRequired(false); setMfaChallengeToken(""); setMfaCode(""); setPassword(""); setOtpCode(""); setOtpRequested(false); }}
+                  disabled={isSubmitting}
+                >
+                  Back to sign in
+                </button>
+              )}
             </form>
 
             <p className="auth-card__switch">

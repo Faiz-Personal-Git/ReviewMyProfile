@@ -272,6 +272,31 @@ export default function UsersPanel({ onNavigateOrders, onOpenSegments, onMessage
     }
   };
 
+  const resetUserTwoFactor = async (user) => {
+    const confirmed = await confirmAction({
+      heading: "Reset 2FA",
+      title: `Reset two-factor authentication for ${user.name}?`,
+      message:
+        "This disables their authenticator app and deletes all backup recovery codes so they can sign in with password/OTP again.",
+      confirmLabel: "Reset 2FA",
+      cancelLabel: "Cancel",
+      tone: "danger",
+    });
+    if (!confirmed) return;
+    try {
+      const res = await apiRequest(`/admin/users/${user._id}/two-factor/reset`, {
+        method: "POST",
+        token: session?.accessToken,
+      });
+      notifySuccess(res?.message || "Two-factor authentication reset.");
+      await reload();
+    } catch (error) {
+      if (!error.notificationShown) {
+        notifyError(error.message || "Could not reset two-factor authentication.");
+      }
+    }
+  };
+
   const toggleActive = async (user) => {
     const next = !user.isActive;
     const confirmed = await confirmAction({
@@ -805,6 +830,23 @@ export default function UsersPanel({ onNavigateOrders, onOpenSegments, onMessage
                   <StatusPill tone={selectedUser.hasPassword ? "mint" : "peach"} dot={false}>
                     {selectedUser.hasPassword ? "Protected (bcrypt)" : "Not set"}
                   </StatusPill>
+                </div>
+                <div className="mt-2 flex items-center justify-between border-t border-[#ece4d3] pt-2">
+                  <span className="font-semibold text-[#3c382f]">Two-factor (2FA)</span>
+                  <div className="flex items-center gap-2">
+                    <StatusPill tone={selectedUser.twoFactorEnabled ? "mint" : "neutral"} dot={false}>
+                      {selectedUser.twoFactorEnabled ? "Enabled" : "Off"}
+                    </StatusPill>
+                    {selectedUser.twoFactorEnabled && (
+                      <button
+                        type="button"
+                        onClick={() => void resetUserTwoFactor(selectedUser)}
+                        className="cursor-pointer rounded-lg border border-solid border-[#f3c6b9] bg-[#fff5f2] px-2 py-0.5 text-[11px] font-bold text-[#b91c1c] hover:bg-[#fee2e2]"
+                      >
+                        Reset 2FA
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#7a7364]">
                   For security, existing passwords are stored as one-way encrypted hashes and cannot be read back in plain text. You can set a new password below anytime.

@@ -81,6 +81,7 @@ import DigitalProfileLeads from "../DigitalProfileLeads.jsx";
 import DashboardHome from "../DashboardHome.jsx";
 import BusinessTeamPanel from "./BusinessTeamPanel.jsx";
 import EmailSignaturePanel from "../../../components/email-signature/EmailSignaturePanel.jsx";
+import ProfileAnalyticsPanel from "../../../components/analytics/ProfileAnalyticsPanel.jsx";
 
 const productSlug = "business-profile";
 const kind = "business";
@@ -2645,7 +2646,9 @@ export default function BusinessDashboard() {
           />
         )}
 
-        {activeTab === "analytics" && <BusinessInsights />}
+        {activeTab === "analytics" && (
+        <ProfileAnalyticsPanel productSlug={productSlug} profileUrl={publicUrl} />
+      )}
 
         {activeTab === "plan" && dashboard?.canManageSubscription && (
           <PlanDetailsPanel

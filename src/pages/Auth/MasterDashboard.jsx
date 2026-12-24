@@ -78,7 +78,7 @@ const masterNavGroups = [
       { id: "orders", label: "Purchased Cards", icon: CreditCard },
       { id: "explore", label: "Explore Plans", icon: Compass },
       { id: "shipping", label: "Shipping Details", icon: Truck },
-      { id: "profile", label: "My Profile", icon: User },
+      { id: "profile", label: "Profile & Settings", icon: User },
     ],
   },
 ];
@@ -588,7 +588,7 @@ export default function MasterDashboard({ initialTab = "overview" }) {
             onClick: () => setActiveTab("shipping"),
           },
           {
-            label: "My Profile",
+            label: "Profile & Settings",
             icon: User,
             onClick: () => setActiveTab("profile"),
           },
@@ -1221,7 +1221,7 @@ export default function MasterDashboard({ initialTab = "overview" }) {
         )}
 
         {/* ======================== MY PROFILE TAB ======================== */}
-        {activeTab === "profile" && <ProfilePanel />}
+        {activeTab === "profile" && <ProfilePanel showTwoFactor />}
       </DashboardShell>
     </>
   );

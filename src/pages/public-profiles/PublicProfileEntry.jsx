@@ -28,6 +28,11 @@ export default function PublicProfileEntry() {
     const query = new URLSearchParams(location.search);
     const source = ["nfc", "qr"].includes(query.get("source")) ? query.get("source") : "link";
     const params = new URLSearchParams({ source, sessionId: getSessionId() });
+    ["utm_source", "utm_medium", "utm_campaign", "tag"].forEach((k) => {
+      const val = query.get(k);
+      if (val) params.set(k, val);
+    });
+    if (document.referrer) params.set("referrer", document.referrer);
     apiRequest(`/public/digital-profile/${encodeURIComponent(slug)}?${params}`)
       .then((result) => { if (alive) setPayload(result.data); })
       .catch((requestError) => { if (alive) { setError(requestError.message || "This profile is unavailable."); setErrorStatus(requestError.status || 404); } })
