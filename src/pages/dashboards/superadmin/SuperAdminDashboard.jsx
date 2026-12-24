@@ -25,6 +25,7 @@ import {
   Newspaper,
   Mail,
   Inbox,
+  MessageCircle,
   TicketPercent,
 } from "lucide-react";
 
@@ -33,6 +34,7 @@ import { apiAssetUrl, apiRequest } from "../../../api/client.js";
 import Loader from "../../../components/common/Loader.jsx";
 
 import { useAuth } from "../../../auth/AuthContext.jsx";
+import { useChat } from "../../../context/ChatContext.jsx";
 import {
   DashboardShell,
   DonutStatusCard,
@@ -57,6 +59,8 @@ import OrdersPanel from "./OrdersPanel.jsx";
 import QRGeneratorPanel from "./QRGeneratorPanel.jsx";
 import ContactDataToolPanel from "./ContactDataToolPanel.jsx";
 import ProfilePanel from "./ProfilePanel.jsx";
+import UsersPanel from "./UsersPanel.jsx";
+import CustomerSegmentsPanel from "./CustomerSegmentsPanel.jsx";
 
 import "./SuperAdminDashboard.css";
 
@@ -67,7 +71,17 @@ const navGroups = [
       { id: "dashboard", label: "Overview", icon: LayoutDashboard },
       { id: "products", label: "Products", icon: Package },
       { id: "orders", label: "Orders", icon: ShoppingBag },
+      {
+        id: "users-menu",
+        label: "Customers",
+        icon: Users,
+        children: [
+          { id: "users", label: "Customers" },
+          { id: "segments", label: "Customer segments" },
+        ],
+      },
       { id: "leads", label: "Leads", icon: Inbox },
+      { id: "chat", label: "Messages", icon: MessageCircle, hasChevron: false },
     ],
   },
   {
@@ -90,6 +104,7 @@ const navGroups = [
 
 export default function SuperAdminDashboard() {
   const { session, signOut } = useAuth();
+  const chat = useChat();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("dashboard");
@@ -199,6 +214,21 @@ export default function SuperAdminDashboard() {
       {activeTab === "profile" && <ProfilePanel onProfileChange={setAccountProfile} />}
 
       {activeTab === "orders" && <OrdersPanel />}
+
+      {activeTab === "users" && (
+        <UsersPanel
+          onNavigateOrders={() => setActiveTab("orders")}
+          onOpenSegments={() => setActiveTab("segments")}
+          onMessageUser={(userId) => {
+            chat?.requestOpenChatWithUser?.(userId);
+            setActiveTab("chat");
+          }}
+        />
+      )}
+
+      {activeTab === "segments" && (
+        <CustomerSegmentsPanel onBack={() => setActiveTab("users")} />
+      )}
 
       {activeTab === "qr" && <QRGeneratorPanel />}
 

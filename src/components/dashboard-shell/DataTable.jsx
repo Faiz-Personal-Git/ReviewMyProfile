@@ -148,18 +148,18 @@ export default function DataTable({
   }
 
   return (
-    <section className="bq-bento flex flex-col overflow-hidden p-5">
+    <section className="bq-bento flex flex-col overflow-hidden px-4 py-3.5">
       {/* Header */}
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+      <div className="mb-2.5 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <span className="block text-[10.5px] font-bold tracking-[0.14em] text-[#a16207]">
+          <span className="block text-[10px] font-bold tracking-[0.14em] text-[#a16207]">
             {eyebrow}
           </span>
-          <h2 className="mt-0.5 text-[18px] font-bold tracking-[-0.015em] text-[#1e1d1a]">
+          <h2 className="mt-0.5 text-[16.5px] font-bold tracking-[-0.015em] text-[#1e1d1a]">
             {title}
           </h2>
         </div>
-        <span className="text-[12.5px] font-medium text-[#6f6a5f]">
+        <span className="text-[12px] font-medium text-[#6f6a5f]">
           {selectedIds.size > 0
             ? `${selectedIds.size} selected · `
             : ""}
@@ -168,10 +168,10 @@ export default function DataTable({
       </div>
 
       {/* Scrollable Table */}
-      <div className="overflow-x-auto pb-2">
-        <div className="min-w-[820px]">
+      <div className="overflow-x-auto pb-1">
+        <div className="min-w-full w-max">
           {/* Header Row */}
-          <div className="mb-2 flex items-center gap-3 rounded-xl bg-[#f3ede0]/75 px-3.5 py-2.5 text-[11px] font-semibold tracking-[0.06em] text-[#6f6a5f]">
+          <div className="mb-1.5 flex w-full items-center gap-2.5 rounded-xl bg-[#f3ede0]/75 px-3 py-1.5 text-[10.5px] font-semibold tracking-[0.06em] text-[#6f6a5f]">
             {selectable && (
               <div className="flex w-6 shrink-0 items-center justify-center">
                 <input
@@ -218,7 +218,7 @@ export default function DataTable({
 
           {/* Data Rows */}
           {pageRows.length ? (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1.5">
               {pageRows.map((row, idx) => {
                 const id = getRowId(row);
                 const isSelected = selectedIds.has(id);
@@ -228,7 +228,7 @@ export default function DataTable({
                 return (
                   <div
                     key={id}
-                    className={`relative flex items-center gap-3 rounded-2xl border px-3.5 py-3 transition ${
+                    className={`relative flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 transition ${
                       isSelected
                         ? "border-[#eab308]/60 bg-[#fef4d1]/95"
                         : `border-white/85 ${tint}`
@@ -269,11 +269,11 @@ export default function DataTable({
                           aria-label="Row actions"
                           aria-expanded={isMenuOpen}
                           onClick={() => openRowMenu(id, row)}
-                          className={`flex h-9 w-9 items-center justify-center rounded-xl border border-white/85 text-[#4f4b42] shadow-xs transition hover:bg-white hover:text-[#1e1d1a] ${
+                          className={`flex h-7.5 w-7.5 items-center justify-center rounded-lg border border-white/85 text-[#4f4b42] shadow-xs transition hover:bg-white hover:text-[#1e1d1a] ${
                             isMenuOpen ? "bg-white text-[#1e1d1a]" : "bg-[#fffdf8]/90"
                           }`}
                         >
-                          <MoreVertical size={16} />
+                          <MoreVertical size={15} />
                         </button>
                       </div>
                     )}
@@ -294,7 +294,7 @@ export default function DataTable({
       </div>
 
       {/* Pagination Bar */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#ece4d2] pt-3.5 text-[12.5px] font-medium text-[#6f6a5f]">
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#ece4d2] pt-2.5 text-[12px] font-medium text-[#6f6a5f]">
         <span>
           {sortedRows.length === 0
             ? `0 of 0 ${itemLabel}`
@@ -358,10 +358,21 @@ export default function DataTable({
             className="z-[9999] rounded-2xl border border-[#ece5d5] bg-[#fffdf8] p-1.5 shadow-[0_18px_40px_-10px_rgba(40,32,16,0.26)]"
           >
             {rowActions.map((action, aIdx) => {
-              const Icon = action.icon;
-              const isDanger = action.tone === "danger";
+              const label =
+                typeof action.label === "function"
+                  ? action.label(openMenu.row)
+                  : action.label;
+              const tone =
+                typeof action.tone === "function"
+                  ? action.tone(openMenu.row)
+                  : action.tone;
+              const Icon =
+                typeof action.icon === "function"
+                  ? action.icon(openMenu.row)
+                  : action.icon;
+              const isDanger = tone === "danger";
               return (
-                <div key={action.label}>
+                <div key={`${label || "action"}-${aIdx}`}>
                   {action.dividerBefore && aIdx > 0 && (
                     <div className="my-1 h-px bg-[#ece5d5]" />
                   )}
@@ -380,7 +391,7 @@ export default function DataTable({
                     }`}
                   >
                     {Icon && <Icon size={15} />}
-                    <span>{action.label}</span>
+                    <span>{label}</span>
                   </button>
                 </div>
               );

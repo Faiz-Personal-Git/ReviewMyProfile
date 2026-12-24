@@ -8,6 +8,7 @@ import {
   GripVertical,
   Image as ImageIcon,
   Layers,
+  Lock,
   Moon,
   Palette,
   Pencil,
@@ -695,6 +696,7 @@ export default function DynamicBuilderPanel({
   profileType = "creator",
   extraBlockDefs = [],
   addFieldHint = "Choose from your existing sections",
+  designLocked = false,
 }) {
   const [internalTab, setInternalTab] = useState("content");
   const builderTab = controlledTab ?? internalTab;
@@ -840,14 +842,30 @@ export default function DynamicBuilderPanel({
           className={builderTab === "design" ? "is-active" : ""}
           onClick={() => setBuilderTab("design")}
         >
-          <Palette size={15} />
+          {designLocked ? <Lock size={14} /> : <Palette size={15} />}
           Design &amp; Look
+          {designLocked && (
+            <span
+              style={{
+                marginLeft: 4,
+                fontSize: 10,
+                fontWeight: 700,
+                padding: "1px 6px",
+                borderRadius: 999,
+                background: "#fef3c7",
+                color: "#92400e",
+              }}
+            >
+              Locked
+            </span>
+          )}
         </button>
       </div>
 
       {builderTab === "content" ? (
         <>
-          {/* Quick Templates Strip (All 23) */}
+          {/* Quick Templates Strip (hidden when Company Theme Lock is ON) */}
+          {!designLocked && (
           <article className="bq-bento dbp-card" data-tour="templates">
             <div className="dbp-tpl-top">
               <span className="dbp-eyebrow">TEMPLATES ({BUILDER_TEMPLATES.length})</span>
@@ -912,6 +930,7 @@ export default function DynamicBuilderPanel({
               </div>
             </div>
           </article>
+          )}
 
           {/* Header Cover Toolbar */}
           <article className="bq-bento dbp-card" data-tour="header">
@@ -1168,6 +1187,46 @@ export default function DynamicBuilderPanel({
             </button>
           </article>
         </>
+      ) : designLocked ? (
+        <article className="bq-bento dbp-card" style={{ textAlign: "center", padding: "36px 24px" }}>
+          <div
+            style={{
+              width: 52,
+              height: 52,
+              borderRadius: 16,
+              background: "#fef3c7",
+              color: "#92400e",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              margin: "0 auto 12px",
+            }}
+          >
+            <Lock size={24} />
+          </div>
+          <h3 style={{ margin: "0 0 6px", fontSize: 16, fontWeight: 800, color: "#1e1d1a" }}>
+            Design locked by your company
+          </h3>
+          <p style={{ margin: "0 auto 16px", maxWidth: 380, fontSize: 13, color: "#6f6a5f", lineHeight: 1.5 }}>
+            Your business owner enabled <strong>Theme Lock</strong> so every team card shares the same approved template, colors, fonts, and cover. You can update your personal name, designation, photo, phone, bio, and links inside <strong>Content &amp; Sections</strong>.
+          </p>
+          <button
+            type="button"
+            onClick={() => setBuilderTab("content")}
+            style={{
+              border: 0,
+              cursor: "pointer",
+              borderRadius: 12,
+              padding: "9px 18px",
+              fontSize: 13,
+              fontWeight: 700,
+              background: "linear-gradient(180deg, #fde047 0%, #eab308 100%)",
+              color: "#1e1d1a",
+            }}
+          >
+            Back to Content &amp; Sections
+          </button>
+        </article>
       ) : (
         /* ---------- DESIGN & LOOK TAB ---------- */
         <>

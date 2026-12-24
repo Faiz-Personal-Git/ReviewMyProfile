@@ -90,6 +90,7 @@ import {
   renderCategoryBlockContent,
 } from "./categoryBlockUtils.jsx";
 import DigitalProfileLeads from "../DigitalProfileLeads.jsx";
+import EmailSignaturePanel from "../../../components/email-signature/EmailSignaturePanel.jsx";
 import DashboardHome from "../DashboardHome.jsx";
 import "./ProfessionalDashboard.css";
 
@@ -1910,6 +1911,7 @@ export default function ProfessionalDashboard() {
       ...(!savedCategory ? { badge: "Setup" } : {}),
     },
     { id: "leads", label: "Leads", icon: Inbox },
+    { id: "email-signature", label: "Email Signature", icon: Mail },
     { id: "analytics", label: "Analytics", icon: BarChart3 },
     ...(dashboard?.canManageSubscription
       ? [{ id: "plan", label: "Plan details", icon: Receipt }]
@@ -2202,9 +2204,18 @@ export default function ProfessionalDashboard() {
 
   if (loading) {
     return (
-      <div className="bq-shell flex min-h-screen items-center justify-center p-6">
-        <Loader label="Loading your Professional Profile..." />
-      </div>
+      <>
+        <SEO
+          title="Professional Profile Studio | Blinq"
+          description="Manage your tailored professional digital profile, portfolio, leads, and analytics."
+          robots="noindex,nofollow"
+        />
+        <div className="bq-shell flex min-h-screen items-center justify-center p-6">
+          <div className="bq-bento px-8 py-10">
+            <Loader label="Loading your Professional Profile" />
+          </div>
+        </div>
+      </>
     );
   }
 
@@ -2690,6 +2701,34 @@ export default function ProfessionalDashboard() {
 
         {activeTab === "leads" && (
           <DigitalProfileLeads productSlug={productSlug} />
+        )}
+
+        {activeTab === "email-signature" && (
+          <EmailSignaturePanel
+            breadcrumbs={["Workspace", "Email Signature"]}
+            data={{
+              name: profile.displayName || dashboard?.user?.name || "",
+              title: profile.headline || profile.designation || savedCategory || "",
+              company: profile.companyName || profile.firmName || profile.clinicName || profile.studioName || "",
+              phone: profile.contactPhone
+                ? `${profile.contactPhoneCountryCode || "+91"} ${profile.contactPhone}`.trim()
+                : "",
+              email: profile.contactEmail || dashboard?.user?.email || "",
+              website: savedPublicUrl || profile.website || "",
+              address:
+                typeof profile.location === "string"
+                  ? profile.location
+                  : profile.address || "",
+              photoUrl: profile.profilePhoto ? apiAssetUrl(profile.profilePhoto) : "",
+              logoUrl: profile.logo ? apiAssetUrl(profile.logo) : "",
+              coverUrl: profile.coverPhoto ? apiAssetUrl(profile.coverPhoto) : "",
+              tagline: profile.tagline || "",
+              qrCodeImage: dashboard?.qrCodeImage || "",
+              socials: (builderConfig?.actions || [])
+                .filter((a) => a.visible !== false && a.value)
+                .map((a) => ({ platform: a.type || a.label, url: a.value })),
+            }}
+          />
         )}
 
         {activeTab === "analytics" && <ProfessionalInsights />}

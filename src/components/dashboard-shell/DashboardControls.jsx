@@ -151,30 +151,30 @@ export function SummaryStatCard({
 }) {
   const palette = STAT_TONES[tone] || STAT_TONES.mint;
   return (
-    <article className="bq-bento relative overflow-hidden p-5">
+    <article className="bq-bento relative overflow-hidden px-4 py-3">
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute -bottom-7 -right-7 h-24 w-24 rounded-full ${palette.wash}`}
+        className={`pointer-events-none absolute -bottom-6 -right-6 h-20 w-20 rounded-full ${palette.wash}`}
       />
-      <div className="relative flex items-start justify-between gap-3">
+      <div className="relative flex items-center justify-between gap-2.5">
         {Icon && (
           <span
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${palette.icon}`}
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${palette.icon}`}
           >
-            <Icon size={17} strokeWidth={2} />
+            <Icon size={15} strokeWidth={2} />
           </span>
         )}
         {meta && (
-          <span className="text-right text-[12px] font-medium text-[#6f6a5f]">
+          <span className="truncate text-right text-[11px] font-medium text-[#6f6a5f]">
             {meta}
           </span>
         )}
       </div>
-      <div className="relative mt-5">
-        <strong className="block text-[26px] font-extrabold leading-none tracking-[-0.025em] text-[#1e1d1a] tabular-nums">
+      <div className="relative mt-2.5">
+        <strong className="block text-[22px] font-extrabold leading-none tracking-[-0.025em] text-[#1e1d1a] tabular-nums">
           {value}
         </strong>
-        <span className="mt-1.5 block text-[13px] font-medium text-[#6f6a5f]">
+        <span className="mt-1 block text-[12px] font-medium text-[#6f6a5f]">
           {label}
         </span>
       </div>
@@ -187,7 +187,7 @@ export function SummaryStatCard({
  */
 export function FilterToolbar({ children, right }) {
   return (
-    <div className="bq-bento flex flex-col gap-3 p-3.5 md:flex-row md:items-center md:justify-between">
+    <div className="bq-bento flex flex-col gap-2.5 px-3.5 py-2.5 md:flex-row md:items-center md:justify-between">
       <div className="flex flex-wrap items-center gap-2.5">{children}</div>
       {right && (
         <div className="flex flex-wrap items-center gap-2.5 md:justify-end">

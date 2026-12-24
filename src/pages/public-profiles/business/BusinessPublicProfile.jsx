@@ -509,8 +509,31 @@ export default function PublicDigitalProfile() {
     </>
   );
 
+  const isRedirectedLeaver = payload?.state === "redirected_to_company";
+
   return (
     <>
+      {isRedirectedLeaver && (
+        <div
+          role="status"
+          style={{
+            background: "linear-gradient(90deg, #fef3c7 0%, #fde68a 100%)",
+            color: "#3c2a00",
+            borderBottom: "1px solid #f2d079",
+            padding: "10px 16px",
+            textAlign: "center",
+            fontSize: "13px",
+            fontWeight: 600,
+            lineHeight: 1.45,
+          }}
+        >
+          {payload?.formerMemberName
+            ? `${payload.formerMemberName} is no longer active here. `
+            : "This team member is no longer active here. "}
+          You&apos;re connected directly to{" "}
+          <strong>{company?.companyName || "the company"}</strong>&apos;s main profile.
+        </div>
+      )}
       <DynamicProfileView
         profile={builderProfile}
         builderConfig={builderConfig}
@@ -520,7 +543,7 @@ export default function PublicDigitalProfile() {
         footerSlot={extraSections}
       />
       <LeadCapturePopup
-        slug={slug}
+        slug={profile?.slug || slug}
         profileName={data.displayName || company?.companyName || "this profile"}
       />
     </>

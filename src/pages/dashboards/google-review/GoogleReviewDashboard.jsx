@@ -44,6 +44,7 @@ import {
   TrendAreaCard,
 } from "../../../components/dashboard-shell/index.js";
 import DashboardHome from "../DashboardHome.jsx";
+import ReviewsRatingsPanel from "./ReviewsRatingsPanel.jsx";
 
 const productSlug = "google-review-card";
 
@@ -53,6 +54,7 @@ const reviewNavGroups = [
     items: [
       { id: "home", label: "Home", icon: Home },
       { id: "overview", label: "Review Studio", icon: LayoutDashboard },
+      { id: "reviews", label: "Reviews & ratings", icon: Star },
       { id: "insights", label: "Insights", icon: BarChart3 },
       { id: "plan", label: "Plan details", icon: Receipt },
     ],
@@ -1573,6 +1575,13 @@ export default function GoogleReviewDashboard() {
               </aside>
             </div>
           </section>
+        )}
+
+        {activeTab === "reviews" && (
+          <ReviewsRatingsPanel
+            businessName={business.businessName || "Your business"}
+            onSwitchTab={setActiveTab}
+          />
         )}
 
         {activeTab === "insights" && <GoogleReviewInsights />}

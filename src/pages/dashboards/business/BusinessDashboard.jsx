@@ -79,6 +79,8 @@ import {
 } from "./profileDesign.js";
 import DigitalProfileLeads from "../DigitalProfileLeads.jsx";
 import DashboardHome from "../DashboardHome.jsx";
+import BusinessTeamPanel from "./BusinessTeamPanel.jsx";
+import EmailSignaturePanel from "../../../components/email-signature/EmailSignaturePanel.jsx";
 
 const productSlug = "business-profile";
 const kind = "business";
@@ -2102,6 +2104,7 @@ export default function BusinessDashboard() {
       ? [{ id: "business", label: "Business Details", icon: Building2 }]
       : []),
     { id: "leads", label: "Leads", icon: Inbox },
+    { id: "email-signature", label: "Email Signature", icon: Mail },
     { id: "analytics", label: "Analytics", icon: BarChart3 },
     ...(dashboard?.canManageSubscription
       ? [{ id: "plan", label: "Plan details", icon: Receipt }]
@@ -2519,6 +2522,13 @@ export default function BusinessDashboard() {
                     </article>
 
                     {/* Dynamic Profile Builder (31 Templates, Colors, Fonts, Career & Body Blocks) */}
+                    {Boolean(dashboard?.themeLockedForUser) && (
+                      <div className="mb-3 flex items-center gap-2.5 rounded-2xl border border-[#f2d079] bg-[#fef9e7] px-4 py-3 text-[12.5px] font-semibold text-[#78350f]">
+                        <span>
+                          <strong>Company Theme Lock is ON:</strong> Your brand colors, template, and layout are managed by your business owner. You can freely edit your name, phone, email, photo, designation, bio, and sections.
+                        </span>
+                      </div>
+                    )}
                     <DynamicBuilderPanel
                       profile={builderProfile}
                       config={builderConfig}
@@ -2535,6 +2545,7 @@ export default function BusinessDashboard() {
                       onTabChange={setBuilderTab}
                       profileType="business"
                       addFieldHint="Add experience, education, certifications, FAQs & gallery"
+                      designLocked={Boolean(dashboard?.themeLockedForUser)}
                     />
                   </>
                 )}
@@ -2589,6 +2600,51 @@ export default function BusinessDashboard() {
           <DigitalProfileLeads productSlug={productSlug} />
         )}
 
+        {activeTab === "email-signature" && (
+          <EmailSignaturePanel
+            breadcrumbs={["Workspace", "Email Signature"]}
+            data={{
+              name: profile.displayName || dashboard?.user?.name || company.companyName || "",
+              title: profile.designation || profile.headline || "",
+              company: company.companyName || "",
+              phone:
+                profile.contactPhone
+                  ? `${profile.contactPhoneCountryCode || "+91"} ${profile.contactPhone}`.trim()
+                  : company.contact?.phone
+                    ? `${company.contact.phoneCountryCode || "+91"} ${company.contact.phone}`.trim()
+                    : "",
+              email: profile.contactEmail || company.contact?.email || dashboard?.user?.email || "",
+              website: publicUrl || company.contact?.website || "",
+              address:
+                company.location && typeof company.location === "object"
+                  ? [company.location.address, company.location.city, company.location.state, company.location.country]
+                      .filter(Boolean)
+                      .join(", ")
+                  : "",
+              photoUrl: profile.profilePhoto
+                ? apiAssetUrl(profile.profilePhoto)
+                : company.logo
+                  ? apiAssetUrl(company.logo)
+                  : "",
+              logoUrl: company.logo ? apiAssetUrl(company.logo) : "",
+              coverUrl:
+                profile.coverPhoto
+                  ? apiAssetUrl(profile.coverPhoto)
+                  : company.coverImages?.[0]
+                    ? apiAssetUrl(company.coverImages[0]?.image || company.coverImages[0])
+                    : "",
+              tagline: company.tagline || "",
+              qrCodeImage: dashboard?.qrCodeImage || "",
+              socials: [
+                ...(builderConfig?.actions || [])
+                  .filter((a) => a.visible !== false && a.value)
+                  .map((a) => ({ platform: a.type || a.label, url: a.value })),
+                ...((company.socialLinks || []).filter((s) => s?.url)),
+              ],
+            }}
+          />
+        )}
+
         {activeTab === "analytics" && <BusinessInsights />}
 
         {activeTab === "plan" && dashboard?.canManageSubscription && (
@@ -2599,180 +2655,15 @@ export default function BusinessDashboard() {
         )}
 
         {activeTab === "team" && isBusinessOwner && (
-          <section className="flex flex-col gap-5">
-            <PageHeader
-              breadcrumbs={["Workspace", "Team"]}
-              title="Team"
-              actions={
-                <StatusPill tone="mint">{members.length} members</StatusPill>
-              }
-            />
-
-            <article className="bq-bento flex flex-col gap-5 p-6">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#fef0b8] text-[#92400e]">
-                  <UserPlus size={18} />
-                </span>
-                <div>
-                  <h2 className="text-[17px] font-bold text-[#1e1d1a]">
-                    Add employee profile
-                  </h2>
-                  <p className="text-[12.5px] text-[#6f6a5f]">
-                    Each employee gets a separate login and their own ₹99/month profile subscription.
-                  </p>
-                </div>
-              </div>
-
-              <form
-                onSubmit={addMember}
-                className="grid grid-cols-1 gap-4 md:grid-cols-2"
-              >
-                <label className={labelClass}>
-                  <span>Employee name</span>
-                  <input
-                    required
-                    value={memberForm.name}
-                    onChange={(e) =>
-                      setMemberForm({ ...memberForm, name: e.target.value })
-                    }
-                    className={inputClass}
-                  />
-                </label>
-                <label className={labelClass}>
-                  <span>Employee email</span>
-                  <input
-                    type="email"
-                    required
-                    value={memberForm.email}
-                    onChange={(e) =>
-                      setMemberForm({ ...memberForm, email: e.target.value })
-                    }
-                    className={inputClass}
-                  />
-                </label>
-                <label className={labelClass}>
-                  <span>Designation</span>
-                  <input
-                    value={memberForm.designation}
-                    onChange={(e) =>
-                      setMemberForm({
-                        ...memberForm,
-                        designation: e.target.value,
-                      })
-                    }
-                    className={inputClass}
-                  />
-                </label>
-                <label className={labelClass}>
-                  <span>Initial password (10+ characters)</span>
-                  <input
-                    type="password"
-                    minLength={10}
-                    required
-                    value={memberForm.password}
-                    onChange={(e) =>
-                      setMemberForm({
-                        ...memberForm,
-                        password: e.target.value,
-                      })
-                    }
-                    className={inputClass}
-                  />
-                </label>
-                <div className="rounded-2xl border border-[#ccebd9] bg-[#eaf7f0]/80 px-4 py-3 text-[12.5px] font-medium text-[#047857] md:col-span-2">
-                  Share the login details directly with the employee. They can change their password in My Profile.
-                </div>
-                <div className="md:col-span-2">
-                  <PrimaryButton type="submit" disabled={addingMember}>
-                    <UserPlus size={15} />
-                    {addingMember
-                      ? "Creating account…"
-                      : "Create employee account"}
-                  </PrimaryButton>
-                </div>
-              </form>
-            </article>
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {members.map((member) => (
-                <article
-                  key={member._id}
-                  className="bq-bento flex flex-col gap-3.5 p-5"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bq-avatar-gold text-[15px] font-extrabold text-[#1e1d1a]">
-                        {(member.employeeUserId?.name || "E")
-                          .charAt(0)
-                          .toUpperCase()}
-                      </span>
-                      <div className="min-w-0 leading-tight">
-                        <strong className="block truncate text-[15px] font-bold text-[#1e1d1a]">
-                          {member.employeeUserId?.name || "Employee"}
-                        </strong>
-                        <span className="mt-0.5 block truncate text-[12px] text-[#6f6a5f]">
-                          {member.employeeUserId?.email || "Email unavailable"} ·{" "}
-                          {member.designation || "Team member"}
-                        </span>
-                      </div>
-                    </div>
-                    <StatusPill
-                      tone={
-                        member.status === "suspended"
-                          ? "peach"
-                          : member.subscription?.status === "active"
-                            ? "mint"
-                            : "butter"
-                      }
-                    >
-                      {member.status === "suspended"
-                        ? "Suspended"
-                        : member.subscription?.status || "Pending"}
-                    </StatusPill>
-                  </div>
-
-                  <p className="text-[12px] font-medium text-[#7a7364]">
-                    Profile:{" "}
-                    <strong className="text-[#1e1d1a]">
-                      {member.profileId?.slug || "Set up after subscription"}
-                    </strong>
-                    {member.subscription?.cancelAtPeriodEnd
-                      ? " · Cancels at period end"
-                      : ""}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    {member.status === "pending_payment" && (
-                      <PrimaryButton onClick={() => purchaseEmployee(member)}>
-                        Purchase profile · ₹99/mo
-                      </PrimaryButton>
-                    )}
-                    {member.subscription &&
-                      ["active", "authenticated"].includes(
-                        member.subscription.status
-                      ) &&
-                      !member.subscription.cancelAtPeriodEnd && (
-                        <button
-                          type="button"
-                          disabled={cancellingMemberId === member._id}
-                          onClick={() => cancelEmployee(member)}
-                          className="rounded-xl border border-[#f3c5c5] bg-[#fdf0f0] px-3 py-2 text-[12.5px] font-semibold text-[#b91c1c] transition hover:bg-[#fbe1e1]"
-                        >
-                          {cancellingMemberId === member._id
-                            ? "Cancelling…"
-                            : "Cancel subscription"}
-                        </button>
-                      )}
-                    <SecondaryButton onClick={() => toggleMember(member)}>
-                      {member.status === "suspended"
-                        ? "Restore access"
-                        : "Suspend access"}
-                    </SecondaryButton>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
+          <BusinessTeamPanel
+            company={company}
+            members={members}
+            onReload={refresh}
+            onPurchase={purchaseEmployee}
+            onCancel={cancelEmployee}
+            onToggleStatus={toggleMember}
+            cancellingMemberId={cancellingMemberId}
+          />
         )}
       </DashboardShell>
 

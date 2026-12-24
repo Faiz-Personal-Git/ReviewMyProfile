@@ -13,6 +13,7 @@ import {
   ChevronRight,
   LogOut,
   Menu,
+  MessageCircle,
   Search,
   Settings,
   UserRound,
@@ -20,6 +21,8 @@ import {
 } from "lucide-react";
 import { apiAssetUrl, apiRequest } from "../../api/client.js";
 import { useAuth } from "../../auth/AuthContext.jsx";
+import { useChat } from "../../context/ChatContext.jsx";
+import ChatInboxPanel from "../chat/ChatInboxPanel.jsx";
 import { notifyError } from "../../common/notifications.js";
 import Loader from "../common/Loader.jsx";
 import { DashboardNavContext } from "./DashboardNavContext.js";
@@ -184,9 +187,16 @@ export default function DashboardShell({
   children,
 }) {
   const { session } = useAuth();
+  const chat = useChat();
   const token = session?.accessToken;
+  const chatUnread = Number(chat?.unreadTotal || 0);
+  const isAdminSession = session?.user?.role === "superadmin";
+  const isBusinessSession =
+    session?.user?.accountType === "business_owner" ||
+    session?.user?.accountType === "business_employee";
 
   const [collapsed, setCollapsed] = useState(false);
+  const [expandedNavIds, setExpandedNavIds] = useState({});
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -293,9 +303,47 @@ export default function DashboardShell({
 
   const hasUnreadNotifications = unreadCount > 0;
 
+  const effectiveNavGroups = useMemo(() => {
+    let hasChatItem = false;
+    const mapped = navGroups.map((group) => ({
+      ...group,
+      items: (group.items || []).map((item) => {
+        if (item.id === "chat") {
+          hasChatItem = true;
+          return {
+            ...item,
+            badge: chatUnread > 0 ? chatUnread : item.badge,
+          };
+        }
+        return item;
+      }),
+    }));
+
+    if (!hasChatItem && token) {
+      const chatLabel = isAdminSession
+        ? "Messages"
+        : isBusinessSession
+          ? "Messages"
+          : "Support Chat";
+      mapped.push({
+        label: isAdminSession ? "Communication" : "Help & Chat",
+        items: [
+          {
+            id: "chat",
+            label: chatLabel,
+            icon: MessageCircle,
+            badge: chatUnread > 0 ? chatUnread : undefined,
+            hasChevron: false,
+          },
+        ],
+      });
+    }
+    return mapped;
+  }, [navGroups, chatUnread, token, isAdminSession, isBusinessSession]);
+
   const allNavItems = useMemo(
-    () => navGroups.flatMap((group) => group.items || []),
-    [navGroups]
+    () => effectiveNavGroups.flatMap((group) => group.items || []),
+    [effectiveNavGroups]
   );
 
   const filteredNavItems = useMemo(() => {
@@ -389,6 +437,16 @@ export default function DashboardShell({
 
   function renderSidebarBody(isMobile = false) {
     const isNarrow = !isMobile && collapsed;
+    const quickTourItem = effectiveNavGroups
+      .flatMap((group) => group.items || [])
+      .find((item) => item.id === "quick-tour");
+    const QuickTourIcon = quickTourItem?.icon;
+    const sidebarNavGroups = effectiveNavGroups
+      .map((group) => ({
+        ...group,
+        items: (group.items || []).filter((item) => item.id !== "quick-tour"),
+      }))
+      .filter((group) => group.items.length > 0);
     return (
       <div className="flex h-full flex-col px-3.5 py-5">
         {/* Brand */}
@@ -422,7 +480,7 @@ export default function DashboardShell({
           className="flex flex-1 flex-col gap-5 overflow-y-auto px-1 pb-4 pt-1"
           aria-label="Dashboard navigation"
         >
-          {navGroups.map((group) => (
+          {sidebarNavGroups.map((group) => (
             <div key={group.label} className="flex flex-col gap-1">
               {!isNarrow ? (
                 <p className="px-2.5 pb-1 text-[11px] font-semibold tracking-[0.01em] text-[#46433c]">
@@ -435,77 +493,179 @@ export default function DashboardShell({
               {(group.items || []).map((item) => {
                 const Icon = item.icon;
                 const isAction = typeof item.onClick === "function";
-                const isActive = !isAction && activeTab === item.id;
+                const hasChildren = Array.isArray(item.children) && item.children.length > 0;
+                const isChildActive =
+                  hasChildren && item.children.some((child) => child.id === activeTab);
+                const isExpanded =
+                  hasChildren &&
+                  (expandedNavIds[item.id] !== undefined
+                    ? expandedNavIds[item.id]
+                    : isChildActive);
+                const isActive = !isAction && !hasChildren && activeTab === item.id;
+
                 return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-label={isNarrow ? t(item.label) : undefined}
-                    onMouseEnter={
-                      isNarrow
-                        ? (e) => showTooltip(e, t(item.label), item.badge)
-                        : undefined
-                    }
-                    onMouseLeave={isNarrow ? hideTooltip : undefined}
-                    onFocus={
-                      isNarrow
-                        ? (e) => showTooltip(e, t(item.label), item.badge)
-                        : undefined
-                    }
-                    onBlur={isNarrow ? hideTooltip : undefined}
-                    onClick={() => {
-                      if (isAction) {
-                        setMobileOpen(false);
-                        setSidebarTooltip(null);
-                        item.onClick();
-                      } else {
-                        pickTab(item.id);
+                  <div key={item.id} className="flex flex-col gap-1">
+                    <button
+                      type="button"
+                      aria-label={isNarrow ? t(item.label) : undefined}
+                      aria-expanded={hasChildren ? isExpanded : undefined}
+                      onMouseEnter={
+                        isNarrow
+                          ? (e) => showTooltip(e, t(item.label), item.badge)
+                          : undefined
                       }
-                    }}
-                    aria-current={isActive ? "page" : undefined}
-                    className={`bq-nav-item relative flex w-full items-center gap-2.5 rounded-[13px] text-left transition-all duration-150 ${
-                      isNarrow ? "justify-center px-2 py-2.5" : "px-3 py-2.5"
-                    } ${
-                      isActive
-                        ? "bq-nav-active font-semibold text-[#1e1d1a]"
-                        : "font-medium text-[#4f4b42]"
-                    }`}
-                  >
-                    {Icon && (
-                      <Icon
-                        size={17}
-                        strokeWidth={isActive ? 2.1 : 1.75}
-                        className={
-                          isActive
-                            ? "shrink-0 text-[#926100]"
-                            : "shrink-0 text-[#6c665a]"
+                      onMouseLeave={isNarrow ? hideTooltip : undefined}
+                      onFocus={
+                        isNarrow
+                          ? (e) => showTooltip(e, t(item.label), item.badge)
+                          : undefined
+                      }
+                      onBlur={isNarrow ? hideTooltip : undefined}
+                      onClick={() => {
+                        if (isAction) {
+                          setMobileOpen(false);
+                          setSidebarTooltip(null);
+                          item.onClick();
+                        } else if (hasChildren) {
+                          if (isNarrow) {
+                            pickTab(item.children[0].id);
+                          } else {
+                            const nextExpanded = !isExpanded;
+                            setExpandedNavIds((prev) => ({
+                              ...prev,
+                              [item.id]: nextExpanded,
+                            }));
+                            if (nextExpanded && !isChildActive && item.children[0]?.id) {
+                              pickTab(item.children[0].id);
+                            }
+                          }
+                        } else {
+                          pickTab(item.id);
                         }
-                      />
-                    )}
-                    {!isNarrow && (
-                      <>
-                        <span className="flex-1 truncate text-[13.5px]">
-                          {t(item.label)}
-                        </span>
-                        {item.badge !== undefined && item.badge !== null && (
-                          <span className="rounded-full bg-[#efe7d3] px-2 py-0.5 text-[10.5px] font-semibold text-[#5e5645]">
-                            {item.badge}
-                          </span>
-                        )}
-                        {!isActive && item.hasChevron !== false && (
-                          <ChevronDown
-                            size={13}
-                            className="shrink-0 text-[#9a9282]"
+                      }}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`bq-nav-item relative flex w-full items-center gap-2.5 rounded-[13px] text-left transition-all duration-150 ${
+                        isNarrow ? "justify-center px-2 py-2.5" : "px-3 py-2.5"
+                      } ${
+                        isActive
+                          ? "bq-nav-active font-semibold text-[#1e1d1a]"
+                          : isChildActive
+                            ? "bg-[#ede5d4]/70 font-semibold text-[#1e1d1a]"
+                            : "font-medium text-[#4f4b42]"
+                      }`}
+                    >
+                      {Icon && (
+                        <span className="relative shrink-0">
+                          <Icon
+                            size={17}
+                            strokeWidth={isActive || isChildActive ? 2.1 : 1.75}
+                            className={
+                              isActive || isChildActive
+                                ? "text-[#926100]"
+                                : "text-[#6c665a]"
+                            }
                           />
-                        )}
-                      </>
+                          {isNarrow && item.id === "chat" && chatUnread > 0 && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-[#f3ebd8] bg-[#eab308]"
+                            />
+                          )}
+                        </span>
+                      )}
+                      {!isNarrow && (
+                        <>
+                          <span className="flex-1 truncate text-[13.5px]">
+                            {t(item.label)}
+                          </span>
+                          {item.badge !== undefined && item.badge !== null && (
+                            <span className="rounded-full bg-[#efe7d3] px-2 py-0.5 text-[10.5px] font-semibold text-[#5e5645]">
+                              {item.badge}
+                            </span>
+                          )}
+                          {(hasChildren || (!isActive && item.hasChevron !== false)) && (
+                            <ChevronDown
+                              size={13}
+                              className={`shrink-0 text-[#8a8272] transition-transform duration-150 ${
+                                isExpanded ? "rotate-180" : ""
+                              }`}
+                            />
+                          )}
+                        </>
+                      )}
+                    </button>
+
+                    {hasChildren && isExpanded && !isNarrow && (
+                      <div className="ml-3 flex flex-col gap-1 border-0 border-l-2 border-solid border-[#e3dac6] pl-2.5 pt-0.5">
+                        {item.children.map((child) => {
+                          const childActive = activeTab === child.id;
+                          return (
+                            <button
+                              key={child.id}
+                              type="button"
+                              onClick={() => pickTab(child.id)}
+                              aria-current={childActive ? "page" : undefined}
+                              className={`relative flex w-full cursor-pointer items-center rounded-[12px] border-0 px-3 py-2 text-left text-[13px] outline-none transition ${
+                                childActive
+                                  ? "bq-nav-active font-semibold text-[#1e1d1a] before:absolute before:-left-[12px] before:top-1.5 before:bottom-1.5 before:w-[2px] before:rounded-full before:bg-[#eab308]"
+                                  : "bg-transparent font-medium text-[#4f4b42] hover:bg-white/55 hover:text-[#1e1d1a]"
+                              }`}
+                            >
+                              <span className="truncate">{t(child.label)}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     )}
-                  </button>
+                  </div>
                 );
               })}
             </div>
           ))}
         </nav>
+
+        {quickTourItem && (
+          <div className="border-t border-[#d8cfb9]/60 px-1 pb-2 pt-3">
+            {!isNarrow && (
+              <p className="px-2.5 pb-1 text-[11px] font-semibold tracking-[0.01em] text-[#46433c]">
+                {t("Help")}
+              </p>
+            )}
+            <button
+              type="button"
+              aria-label={isNarrow ? t(quickTourItem.label) : undefined}
+              onMouseEnter={
+                isNarrow
+                  ? (event) => showTooltip(event, t(quickTourItem.label))
+                  : undefined
+              }
+              onMouseLeave={isNarrow ? hideTooltip : undefined}
+              onFocus={
+                isNarrow
+                  ? (event) => showTooltip(event, t(quickTourItem.label))
+                  : undefined
+              }
+              onBlur={isNarrow ? hideTooltip : undefined}
+              onClick={() => {
+                setMobileOpen(false);
+                setSidebarTooltip(null);
+                quickTourItem.onClick();
+              }}
+              className={`bq-nav-item relative flex w-full items-center gap-2.5 rounded-[13px] text-left font-medium text-[#4f4b42] transition-all duration-150 hover:bg-white/55 hover:text-[#1e1d1a] ${
+                isNarrow ? "justify-center px-2 py-2.5" : "px-3 py-2.5"
+              }`}
+            >
+              {QuickTourIcon && (
+                <QuickTourIcon size={17} strokeWidth={1.75} className="shrink-0 text-[#6c665a]" />
+              )}
+              {!isNarrow && (
+                <span className="flex-1 truncate text-[13.5px]">
+                  {t(quickTourItem.label)}
+                </span>
+              )}
+            </button>
+          </div>
+        )}
 
         {/* Bottom Store Link */}
         <div className="mt-auto border-t border-[#d8cfb9]/60 pt-3">
@@ -1078,7 +1238,29 @@ export default function DashboardShell({
         </header>
 
         {/* Main Scrollable Content */}
-        <main className="flex min-w-0 flex-1 flex-col gap-5 pb-8">{children}</main>
+        <main className="flex min-w-0 flex-1 flex-col gap-5 pb-8">
+          {activeTab === "chat" ? (
+            <ChatInboxPanel
+              title={
+                isAdminSession
+                  ? "Messages."
+                  : isBusinessSession
+                    ? "Messages."
+                    : "Support Chat."
+              }
+              breadcrumbs={[
+                "Workspace",
+                isAdminSession
+                  ? "Messages"
+                  : isBusinessSession
+                    ? "Messages"
+                    : "Support Chat",
+              ]}
+            />
+          ) : (
+            children
+          )}
+        </main>
       </div>
     </div>
     {sidebarTooltip &&

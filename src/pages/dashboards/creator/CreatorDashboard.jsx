@@ -65,6 +65,7 @@ import {
 } from "../../../components/profile-builder/index.js";
 import DigitalProfileLeads from "../DigitalProfileLeads.jsx";
 import DashboardHome from "../DashboardHome.jsx";
+import EmailSignaturePanel from "../../../components/email-signature/EmailSignaturePanel.jsx";
 
 const productSlug = "creator-profile";
 const kind = "creator";
@@ -1083,6 +1084,7 @@ export default function CreatorDashboard() {
     { id: "home", label: "Home", icon: Home },
     { id: "edit-content", label: "Creator Studio", icon: LayoutDashboard },
     { id: "leads", label: "Leads", icon: Inbox },
+    { id: "email-signature", label: "Email Signature", icon: Mail },
     { id: "analytics", label: "Analytics", icon: BarChart3 },
     ...(dashboard?.canManageSubscription
       ? [{ id: "plan", label: "Plan details", icon: Receipt }]
@@ -1558,6 +1560,34 @@ export default function CreatorDashboard() {
 
         {activeTab === "leads" && (
           <DigitalProfileLeads productSlug={productSlug} />
+        )}
+
+        {activeTab === "email-signature" && (
+          <EmailSignaturePanel
+            breadcrumbs={["Workspace", "Email Signature"]}
+            data={{
+              name: profile.displayName || dashboard?.user?.name || "",
+              title: profile.niche || profile.headline || "Content Creator",
+              company: profile.audience || "",
+              phone: profile.contactPhone
+                ? `${profile.contactPhoneCountryCode || "+91"} ${profile.contactPhone}`.trim()
+                : "",
+              email: profile.collaborationEmail || profile.contactEmail || dashboard?.user?.email || "",
+              website: savedPublicUrl || profile.website || "",
+              address: "",
+              photoUrl: profile.profilePhoto ? apiAssetUrl(profile.profilePhoto) : "",
+              logoUrl: profile.logo ? apiAssetUrl(profile.logo) : "",
+              coverUrl: profile.coverPhoto ? apiAssetUrl(profile.coverPhoto) : "",
+              tagline: profile.tagline || profile.bio?.slice(0, 56) || "",
+              qrCodeImage: dashboard?.qrCodeImage || "",
+              socials: [
+                ...(builderConfig?.actions || [])
+                  .filter((a) => a.visible !== false && a.value)
+                  .map((a) => ({ platform: a.type || a.label, url: a.value })),
+                ...((profile.socialLinks || []).filter((s) => s?.url)),
+              ],
+            }}
+          />
         )}
 
         {activeTab === "analytics" && <CreatorInsights />}

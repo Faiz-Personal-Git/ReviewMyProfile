@@ -118,6 +118,7 @@ import {
 } from "./common";
 
 import Contact from "./pages/Contact/Contact.jsx";
+import { ChatProvider } from "./context/ChatContext.jsx";
 import { useAuth } from "./auth/AuthContext.jsx";
 import DashboardRouteGuard from "./components/routing/DashboardRouteGuard.jsx";
 import RouteErrorBoundary from "./components/routing/RouteErrorBoundary.jsx";
@@ -153,7 +154,15 @@ function SessionExpiryHandler() {
 function isPublicProfileRoute(pathname) {
   const path = pathname.replace(/\/+$/, "") || "/";
 
-  if (path === "/blogs" || path.startsWith("/blogs/")) return false;
+  if (
+    path === "/blogs" ||
+    path.startsWith("/blogs/") ||
+    path === "/journal" ||
+    path.startsWith("/journal/") ||
+    path === "/guides" ||
+    path.startsWith("/guides/")
+  )
+    return false;
 
   // Business Identity pages should show Header and Footer
   if (
@@ -202,6 +211,8 @@ function isPublicProfileRoute(pathname) {
     "/cart",
     "/products",
     "/blogs",
+    "/journal",
+    "/guides",
     "/contact",
     "/dashboard",
     "/vehicle-profile",
@@ -276,6 +287,7 @@ function App() {
 
       <CartProvider>
         <AuthProvider>
+          <ChatProvider>
 
           <RouteScrollManager />
 
@@ -293,8 +305,13 @@ function App() {
               <Route path="/reset-password/:token" element={<ResetPassword />} />
               <Route path="/payment" element={<PaymentPage />} />
               <Route path="/cart" element={<CartPage />} />
-              <Route path="/blogs" element={<Blogs />} />
-              <Route path="/blogs/:slug" element={<BlogDetail />} />
+              <Route path="/blogs" element={<Blogs categorySlug="blogs" />} />
+              <Route path="/blogs/category/:categorySlug" element={<Blogs />} />
+              <Route path="/blogs/:slug" element={<BlogDetail categorySlug="blogs" />} />
+              <Route path="/journal" element={<Blogs categorySlug="journal" />} />
+              <Route path="/journal/:slug" element={<BlogDetail categorySlug="journal" />} />
+              <Route path="/guides" element={<Blogs categorySlug="guides" />} />
+              <Route path="/guides/:slug" element={<BlogDetail categorySlug="guides" />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/error" element={<RouteErrorPage code="404" />} />
               <Route path="/error/:code" element={<RouteErrorPage />} />
@@ -412,6 +429,7 @@ function App() {
 
           {!hideSiteChrome && <Footer />}
 
+          </ChatProvider>
         </AuthProvider>
       </CartProvider>
     </>

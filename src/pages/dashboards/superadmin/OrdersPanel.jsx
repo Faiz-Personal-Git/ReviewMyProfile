@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
+  ArrowRight,
   Box,
   Check,
   CheckCircle2,
   ClipboardList,
+  Clock,
   Copy,
   CreditCard,
   Download,
@@ -12,9 +14,12 @@ import {
   Eye,
   Package,
   Pencil,
+  Percent,
   RefreshCw,
+  RotateCcw,
   Search,
   ShoppingBag,
+  TrendingUp,
   Truck,
   Users,
   X,
@@ -35,7 +40,6 @@ import {
   PrimaryButton,
   SecondaryButton,
   StatusPill,
-  SummaryStatCard,
   formatINR,
 } from "../../../components/dashboard-shell/index.js";
 
@@ -310,30 +314,151 @@ export default function OrdersPanel() {
     }
   };
 
+  // Chart hover state & table scroll ref (popups/modals remain untouched)
+  const [hoveredBarIdx, setHoveredBarIdx] = useState(null);
+  const tableSectionRef = useRef(null);
+
+  const scrollToOrdersTable = () => {
+    tableSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const stats = useMemo(() => {
     const activeOrders = orders.filter((o) => o.orderStatus !== "cancelled");
     const orderValue = activeOrders.reduce(
       (sum, o) => sum + Number(o.totalAmount || 0),
       0
     );
-    const toFulfill = orders.filter((o) =>
+    const paidOrders = activeOrders.filter((o) => o.paymentStatus === "paid");
+    const paidRevenue = paidOrders.reduce(
+      (sum, o) => sum + Number(o.totalAmount || 0),
+      0
+    );
+    const pendingOrders = orders.filter((o) =>
       ["pending", "confirmed", "processing"].includes(o.orderStatus)
+    );
+    const pendingValue = pendingOrders.reduce(
+      (sum, o) => sum + Number(o.totalAmount || 0),
+      0
+    );
+    const fulfilledOrders = orders.filter(
+      (o) =>
+        o.orderStatus === "completed" ||
+        getOrderShipmentStatus(o) === "delivered"
     ).length;
+    const toFulfill = pendingOrders.length;
     const paymentReview = orders.filter((o) =>
       ["failed", "refunded", "partially_refunded"].includes(o.paymentStatus)
     ).length;
     const returnedOrFailed = orders.filter((o) =>
       ["failed", "returned"].includes(getOrderShipmentStatus(o))
     ).length;
+    const cancelledCount = orders.filter(
+      (o) =>
+        o.orderStatus === "cancelled" ||
+        getOrderShipmentStatus(o) === "cancelled"
+    ).length;
+    const avgOrderValue = activeOrders.length
+      ? orderValue / activeOrders.length
+      : 0;
+    const fulfillmentRate = activeOrders.length
+      ? Math.round((fulfilledOrders / activeOrders.length) * 100)
+      : 0;
+    const pendingOnly = orders.filter((o) => o.orderStatus === "pending").length;
+    const processingOnly = orders.filter((o) =>
+      ["confirmed", "processing"].includes(o.orderStatus)
+    ).length;
+
     return {
       total: orders.length,
       active: activeOrders.length,
       orderValue,
+      paidCount: paidOrders.length,
+      paidRevenue,
+      pendingValue,
+      fulfilledOrders,
+      fulfillmentRate,
+      avgOrderValue,
       toFulfill,
+      pendingOnly,
+      processingOnly,
       needsAttention: paymentReview + returnedOrFailed,
       paymentReview,
+      returnedOrFailed,
+      cancelledCount,
     };
   }, [orders]);
+
+  // 10-bucket bar chart series from real order dates
+  const chartBuckets = useMemo(() => {
+    const active = orders.filter((o) => o.orderStatus !== "cancelled");
+    const byDay = new Map();
+    active.forEach((o) => {
+      const d = o.createdAt ? new Date(o.createdAt) : new Date();
+      const key = d.toISOString().slice(0, 10);
+      const curr = byDay.get(key) || {
+        key,
+        label: new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(d),
+        revenue: 0,
+        count: 0,
+      };
+      curr.revenue += Number(o.totalAmount || 0);
+      curr.count += 1;
+      byDay.set(key, curr);
+    });
+    const sorted = Array.from(byDay.values()).sort((a, b) => a.key.localeCompare(b.key));
+    const sliced = sorted.slice(-10);
+    if (!sliced.length) {
+      return Array.from({ length: 10 }, (_, idx) => ({
+        key: `empty-${idx}`,
+        label: `Day ${idx + 1}`,
+        revenue: 0,
+        count: 0,
+      }));
+    }
+    while (sliced.length < 10) {
+      sliced.unshift({
+        key: `pad-${sliced.length}`,
+        label: "—",
+        revenue: 0,
+        count: 0,
+      });
+    }
+    return sliced;
+  }, [orders]);
+
+  const maxBucketRevenue = useMemo(
+    () => Math.max(1, ...chartBuckets.map((b) => b.revenue)),
+    [chartBuckets]
+  );
+
+  // Top 3 customers ranked by real active order spend
+  const topCustomers = useMemo(() => {
+    const map = new Map();
+    orders
+      .filter((o) => o.orderStatus !== "cancelled")
+      .forEach((o) => {
+        const name = o.userId?.name || o.shippingSnapshot?.fullName || "Customer";
+        const email = o.userId?.email || o.shippingSnapshot?.email || "";
+        const key = (email || name).toLowerCase();
+        const curr = map.get(key) || {
+          key,
+          name,
+          email,
+          ordersCount: 0,
+          paidCount: 0,
+          spend: 0,
+        };
+        curr.ordersCount += 1;
+        if (o.paymentStatus === "paid") curr.paidCount += 1;
+        curr.spend += Number(o.totalAmount || 0);
+        map.set(key, curr);
+      });
+    return Array.from(map.values())
+      .sort((a, b) => b.spend - a.spend)
+      .slice(0, 3);
+  }, [orders]);
+
+  const topSpendMax = Math.max(1, topCustomers[0]?.spend || 1);
 
   const tabCounts = useMemo(() => {
     return {
@@ -1144,7 +1269,7 @@ export default function OrdersPanel() {
     <section className="flex flex-col gap-5">
       <PageHeader
         breadcrumbs={["Workspace", "Orders"]}
-        title="Orders"
+        title="Orders."
         actions={
           <>
             <SecondaryButton onClick={refresh} disabled={refreshing}>
@@ -1157,44 +1282,404 @@ export default function OrdersPanel() {
             <SecondaryButton onClick={exportCsv}>
               <Download size={15} /> Export
             </SecondaryButton>
+            <SecondaryButton onClick={scrollToOrdersTable}>
+              Order book <ArrowRight size={15} />
+            </SecondaryButton>
           </>
         }
       />
 
-      {/* 4 Summary Stat Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <SummaryStatCard
-          icon={ClipboardList}
-          label="Total orders"
-          value={stats.total}
-          meta={`${stats.active} active orders`}
-          tone="mint"
-        />
-        <SummaryStatCard
-          icon={CreditCard}
-          label="Order value"
-          value={formatINR(stats.orderValue)}
-          meta="Excludes cancellations"
-          tone="sky"
-        />
-        <SummaryStatCard
-          icon={Box}
-          label="To fulfill"
-          value={stats.toFulfill}
-          meta="Needs an operations step"
-          tone="butter"
-        />
-        <SummaryStatCard
-          icon={AlertCircle}
-          label="Needs attention"
-          value={stats.needsAttention}
-          meta={`${stats.paymentReview} payment review`}
-          tone="peach"
-        />
+      {/* Command Center Hero Card (Matches Screenshot 1) */}
+      <section className="bq-bento relative overflow-hidden bg-gradient-to-br from-[#fffdf7] via-[#fbf6e9] to-[#f8ecc8]/75 p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-[640px]">
+            <span className="block text-[10.5px] font-bold tracking-[0.14em] text-[#a16207]">
+              ORDERS COMMAND CENTER
+            </span>
+            <h2 className="mt-1.5 text-[24px] font-extrabold tracking-[-0.025em] text-[#1e1d1a]">
+              Orders, fulfillment and revenue.
+            </h2>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-[#6f6a5f]">
+              Track order health, payment status, fulfillment progress and customer value without leaving the commerce workspace.
+            </p>
+          </div>
+
+          <div className="shrink-0 rounded-2xl border border-[#e6decb] bg-[#fffdf8]/90 px-4 py-2.5 shadow-xs">
+            <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#5e584d]">
+              <span className="h-2 w-2 rounded-full bg-[#10b981]" />
+              Orders live
+            </span>
+            <div className="mt-0.5 flex items-baseline gap-1.5">
+              <strong className="text-[19px] font-extrabold text-[#1e1d1a] tabular-nums">
+                {stats.fulfilledOrders}/{stats.total}
+              </strong>
+              <span className="text-[12px] font-medium text-[#7a7364]">
+                fulfilled orders
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* 6 Mini Metric Tiles */}
+        <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          {[
+            {
+              label: "Gross revenue",
+              value: formatINR(stats.orderValue),
+              meta: "Excludes cancellations",
+              icon: TrendingUp,
+              iconClass: "bg-[#dff5e8] text-[#059669]",
+            },
+            {
+              label: "Paid revenue",
+              value: formatINR(stats.paidRevenue),
+              meta: `${stats.paidCount} paid orders`,
+              icon: CreditCard,
+              iconClass: "bg-[#fef0b8] text-[#92400e]",
+            },
+            {
+              label: "Avg order value",
+              value: formatINR(stats.avgOrderValue),
+              meta: `${stats.active} active orders`,
+              icon: Percent,
+              iconClass: "bg-[#dbeafe] text-[#1d4ed8]",
+            },
+            {
+              label: "Pending value",
+              value: formatINR(stats.pendingValue),
+              meta: `${stats.toFulfill} awaiting step`,
+              icon: Clock,
+              iconClass: "bg-[#fce7e4] text-[#b91c1c]",
+            },
+            {
+              label: "Fulfilled orders",
+              value: String(stats.fulfilledOrders),
+              meta: `${stats.fulfillmentRate}% completion`,
+              icon: CheckCircle2,
+              iconClass: "bg-[#dff5e8] text-[#047857]",
+            },
+            {
+              label: "Review queue",
+              value: String(stats.needsAttention),
+              meta: `${stats.paymentReview} pay · ${stats.returnedOrFailed} ship`,
+              icon: AlertCircle,
+              iconClass: "bg-[#fef3c7] text-[#a16207]",
+            },
+          ].map((tile) => {
+            const TileIcon = tile.icon;
+            return (
+              <div
+                key={tile.label}
+                className="flex min-w-0 items-start gap-2.5 rounded-2xl border border-[#ece4d2] bg-[#fffdf8]/88 p-3.5 shadow-[0_6px_18px_-14px_rgba(60,48,24,0.3)]"
+              >
+                <span
+                  className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${tile.iconClass}`}
+                >
+                  <TileIcon size={15} />
+                </span>
+                <div className="min-w-0 leading-tight">
+                  <span className="block truncate text-[11px] font-medium text-[#7a7364]">
+                    {tile.label}
+                  </span>
+                  <strong className="mt-1 block truncate text-[16px] font-extrabold text-[#1e1d1a] tabular-nums">
+                    {tile.value}
+                  </strong>
+                  <span className="mt-0.5 block truncate text-[10.5px] text-[#8d8576]">
+                    {tile.meta}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 2-Column Analytics Row: Revenue Momentum + Top Customers */}
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        {/* Left: Order Performance Bar Chart */}
+        <article className="bq-bento flex flex-col justify-between p-6 xl:col-span-7">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span className="block text-[10.5px] font-bold tracking-[0.14em] text-[#a16207]">
+                REVENUE MOMENTUM
+              </span>
+              <h3 className="mt-1 text-[18px] font-bold text-[#1e1d1a]">
+                Order performance
+              </h3>
+              <p className="mt-0.5 text-[12.5px] text-[#6f6a5f]">
+                Live order revenue trend across your recent store periods.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={scrollToOrdersTable}
+              className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-[12.5px] font-bold text-[#3c382f] transition hover:text-[#a16207]"
+            >
+              Order book <ArrowRight size={14} />
+            </button>
+          </div>
+
+          <div className="mt-5 flex flex-col items-stretch gap-5 rounded-2xl border border-[#ece4d2] bg-[#faf6eb]/85 p-5 sm:flex-row sm:items-end">
+            <div className="shrink-0 sm:w-[165px]">
+              <strong className="block text-[26px] font-extrabold leading-none tracking-tight text-[#1e1d1a] tabular-nums">
+                {formatINR(stats.orderValue)}
+              </strong>
+              <span className="mt-1.5 block text-[12px] font-medium text-[#7a7364]">
+                Booked order value
+              </span>
+              <span className="mt-2 inline-flex items-center gap-1 text-[11.5px] font-bold text-[#059669]">
+                {stats.active} active · {stats.paidCount} paid
+              </span>
+            </div>
+
+            <div className="relative flex h-[112px] flex-1 items-end gap-2">
+              {chartBuckets.map((bucket, idx) => {
+                const heightPct = bucket.revenue
+                  ? Math.max(16, Math.round((bucket.revenue / maxBucketRevenue) * 100))
+                  : 12;
+                const isSage = idx % 3 === 0;
+                const isHovered = hoveredBarIdx === idx;
+                return (
+                  <div
+                    key={bucket.key}
+                    className="relative flex h-full flex-1 flex-col items-center justify-end"
+                    onMouseEnter={() => setHoveredBarIdx(idx)}
+                    onMouseLeave={() => setHoveredBarIdx(null)}
+                  >
+                    {isHovered && bucket.label !== "—" && (
+                      <div className="pointer-events-none absolute -top-11 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-[#e6decb] bg-[#1e1d1a] px-2.5 py-1 text-[10.5px] font-semibold text-[#fffdf8] shadow-md">
+                        {bucket.label}: {formatINR(bucket.revenue)} ({bucket.count})
+                      </div>
+                    )}
+                    <div
+                      className="w-full rounded-t-[7px] transition-all duration-300"
+                      style={{
+                        height: `${heightPct}%`,
+                        background: bucket.revenue
+                          ? isSage
+                            ? "linear-gradient(180deg, #5d9b7e 0%, #7fb29a 100%)"
+                            : "linear-gradient(180deg, #c9a13c 0%, #e5c66c 100%)"
+                          : "#ebe4d2",
+                        opacity: hoveredBarIdx !== null && !isHovered ? 0.6 : 1,
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-3">
+            <div className="rounded-xl border border-[#ece4d2] bg-[#faf6eb]/65 px-4 py-3">
+              <span className="block text-[11px] font-medium text-[#7a7364]">
+                Paid revenue
+              </span>
+              <strong className="mt-0.5 block text-[15px] font-extrabold text-[#1e1d1a] tabular-nums">
+                {formatINR(stats.paidRevenue)}
+              </strong>
+            </div>
+            <div className="rounded-xl border border-[#ece4d2] bg-[#faf6eb]/65 px-4 py-3">
+              <span className="block text-[11px] font-medium text-[#7a7364]">
+                Pending value
+              </span>
+              <strong className="mt-0.5 block text-[15px] font-extrabold text-[#1e1d1a] tabular-nums">
+                {formatINR(stats.pendingValue)}
+              </strong>
+            </div>
+            <div className="rounded-xl border border-[#ece4d2] bg-[#faf6eb]/65 px-4 py-3">
+              <span className="block text-[11px] font-medium text-[#7a7364]">
+                Fulfillment rate
+              </span>
+              <strong className="mt-0.5 block text-[15px] font-extrabold text-[#1e1d1a] tabular-nums">
+                {stats.fulfillmentRate}%
+              </strong>
+            </div>
+          </div>
+        </article>
+
+        {/* Right: Top Customers */}
+        <article className="bq-bento flex flex-col p-6 xl:col-span-5">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span className="block text-[10.5px] font-bold tracking-[0.14em] text-[#a16207]">
+                CUSTOMER HEALTH
+              </span>
+              <h3 className="mt-1 text-[18px] font-bold text-[#1e1d1a]">
+                Top customers
+              </h3>
+              <p className="mt-0.5 text-[12.5px] text-[#6f6a5f]">
+                Order volume, spend contribution and payment readiness.
+              </p>
+            </div>
+            <span className="text-[12px] font-semibold text-[#7a7364]">
+              Click to filter
+            </span>
+          </div>
+
+          <div className="mt-5 flex flex-1 flex-col gap-3">
+            {topCustomers.length ? (
+              topCustomers.map((buyer, idx) => {
+                const initials = buyer.name
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((p) => p[0] || "")
+                  .join("")
+                  .toUpperCase();
+                const barPct = Math.max(8, Math.round((buyer.spend / topSpendMax) * 100));
+                return (
+                  <button
+                    key={buyer.key}
+                    type="button"
+                    onClick={() => {
+                      setSearch(buyer.email || buyer.name);
+                      scrollToOrdersTable();
+                    }}
+                    className="flex flex-col gap-2.5 rounded-2xl border border-[#ece4d2] bg-[#faf6eb]/70 px-4 py-3 text-left transition hover:border-[#dfc98e] hover:bg-[#fffdf8]"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#ece4d2] text-[11px] font-bold text-[#5e584d]">
+                          {idx + 1}
+                        </span>
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f5e7b5] text-[12px] font-extrabold text-[#7a5b0c]">
+                          {initials || "C"}
+                        </span>
+                        <div className="min-w-0 leading-tight">
+                          <strong className="block truncate text-[13.5px] font-bold text-[#1e1d1a]">
+                            {buyer.name}
+                          </strong>
+                          <span className="mt-0.5 block truncate text-[11.5px] text-[#7a7364]">
+                            {buyer.ordersCount} {buyer.ordersCount === 1 ? "order" : "orders"} ·{" "}
+                            {buyer.paidCount} paid
+                          </span>
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-right leading-tight">
+                        <strong className="block text-[13.5px] font-extrabold text-[#1e1d1a] tabular-nums">
+                          {formatINR(buyer.spend)}
+                        </strong>
+                        <span className="mt-0.5 block text-[10.5px] font-medium text-[#7a7364]">
+                          Total spend
+                        </span>
+                      </div>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e9e1ce]">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#b88f1d] to-[#eab308]"
+                        style={{ width: `${barPct}%` }}
+                      />
+                    </div>
+                  </button>
+                );
+              })
+            ) : (
+              <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-[#dfd6c1] bg-[#faf6eb]/50 py-10 text-center text-[13px] font-medium text-[#7a7364]">
+                <Users size={22} className="mb-2 text-[#9a9282]" />
+                Customer rankings will appear once orders arrive.
+              </div>
+            )}
+          </div>
+        </article>
       </div>
 
-      {/* View Filter Pills matching Screenshot 1 */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Operations Queue: What needs attention (Matches Screenshot 2) */}
+      <section className="bq-bento p-6">
+        <div className="mb-4">
+          <span className="block text-[10.5px] font-bold tracking-[0.14em] text-[#a16207]">
+            OPERATIONS QUEUE
+          </span>
+          <h3 className="mt-1 text-[18px] font-bold text-[#1e1d1a]">
+            What needs attention
+          </h3>
+          <p className="mt-0.5 text-[12.5px] text-[#6f6a5f]">
+            Keep pending orders, fulfillment, payments and returns moving smoothly.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            {
+              title: "Pending orders",
+              value: stats.pendingOnly,
+              desc: "New orders awaiting confirmation",
+              icon: ClipboardList,
+              iconClass: "bg-[#fef0b8] text-[#92400e]",
+              onClick: () => {
+                setViewTab("fulfillment");
+                setFulfillmentFilter("pending");
+                scrollToOrdersTable();
+              },
+            },
+            {
+              title: "Ready to ship",
+              value: stats.processingOnly,
+              desc: "Confirmed & processing fulfillment",
+              icon: Box,
+              iconClass: "bg-[#dff5e8] text-[#059669]",
+              onClick: () => {
+                setViewTab("fulfillment");
+                setFulfillmentFilter("processing");
+                scrollToOrdersTable();
+              },
+            },
+            {
+              title: "Payment review",
+              value: stats.paymentReview,
+              desc: "Failed or refunded transactions",
+              icon: CreditCard,
+              iconClass: "bg-[#dbeafe] text-[#1d4ed8]",
+              onClick: () => {
+                setViewTab("refunds");
+                scrollToOrdersTable();
+              },
+            },
+            {
+              title: "Returns & issues",
+              value: stats.returnedOrFailed,
+              desc: "Failed deliveries or returns",
+              icon: RotateCcw,
+              iconClass: "bg-[#fce7e4] text-[#b91c1c]",
+              onClick: () => {
+                setViewTab("returns");
+                scrollToOrdersTable();
+              },
+            },
+          ].map((card) => {
+            const CardIcon = card.icon;
+            return (
+              <button
+                key={card.title}
+                type="button"
+                onClick={card.onClick}
+                className="flex items-center justify-between gap-3 rounded-2xl border border-[#ece4d2] bg-[#faf6eb]/70 px-4 py-4 text-left transition hover:border-[#dfc98e] hover:bg-[#fffdf8]"
+              >
+                <div className="flex min-w-0 items-start gap-3">
+                  <span
+                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${card.iconClass}`}
+                  >
+                    <CardIcon size={16} />
+                  </span>
+                  <div className="min-w-0 leading-tight">
+                    <span className="block text-[11.5px] font-medium text-[#6f6a5f]">
+                      {card.title}
+                    </span>
+                    <strong className="mt-1 block text-[20px] font-extrabold text-[#1e1d1a] tabular-nums">
+                      {card.value}
+                    </strong>
+                    <span className="mt-0.5 block truncate text-[11px] text-[#7a7364]">
+                      {card.desc}
+                    </span>
+                  </div>
+                </div>
+                <ArrowRight size={15} className="shrink-0 text-[#7a7364]" />
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* View Filter Pills */}
+      <div ref={tableSectionRef} className="flex scroll-mt-[96px] flex-wrap items-center gap-2">
         {VIEW_TABS.map((tab) => {
           const active = viewTab === tab.id;
           return (
