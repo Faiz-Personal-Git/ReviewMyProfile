@@ -709,7 +709,7 @@ export default function CouponsManagement() {
       {/* Add / Edit Coupon Modal (Screenshots 2 & 3) */}
       {formOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#3a3326]/30 p-3 backdrop-blur-[6px] sm:p-5"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#3a3326]/45 p-3 sm:p-5"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closeModal();
           }}

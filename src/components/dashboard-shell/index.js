@@ -1,6 +1,9 @@
 export { default as DashboardShell } from "./DashboardShell.jsx";
 export { useDashboardNav } from "./DashboardNavContext.js";
+export { useDashboardI18n, DASHBOARD_LANGUAGES } from "./dashboardI18n.js";
 export { default as DataTable } from "./DataTable.jsx";
+export { default as MobilePreviewFrame } from "./MobilePreviewFrame.jsx";
+export { default as PlanDetailsPanel } from "./PlanDetailsPanel.jsx";
 export { default as TopBuyingRegionsMap } from "./TopBuyingRegionsMap.jsx";
 export {
   FilterToolbar,

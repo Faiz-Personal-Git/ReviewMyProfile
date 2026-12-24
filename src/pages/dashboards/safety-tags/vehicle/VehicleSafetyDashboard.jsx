@@ -1,67 +1,116 @@
-import { useNotificationMessage } from '../../../../common/notifications.js';
-import VehiclePublicPreview from "./VehiclePublicPreview.jsx";
-
-
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  ArrowRight,
+  BarChart3,
+  Car,
+  Check,
+  ExternalLink,
+  Eye,
+  HelpCircle,
+  Home,
+  LayoutDashboard,
+  Phone,
+  QrCode,
+  Receipt,
+  RefreshCw,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Users,
+} from "lucide-react";
 
 import { apiAssetUrl, apiRequest } from "../../../../api/client.js";
 import { useAuth } from "../../../../auth/AuthContext.jsx";
+import { notifyError, notifySuccess } from "../../../../common/notifications.js";
 import Loader from "../../../../components/common/Loader.jsx";
 import SEO from "../../../../components/common/SEO.jsx";
 import MediaPicker from "../../../../components/MediaPicker.jsx";
 import PhoneNumberInput from "../../../../components/common/PhoneNumberInput.jsx";
-
-import PackageCardMarketplace from "../../../../components/PackageCardMarketplace.jsx";
-
-
-import "./VehicleSafetyDashboard.css";
+import blinqFullLogo from "../../../../assets/Blinq_Logo_Pack/01_Full_Logo/Transparent/blinq-full-512px.png";
+import {
+  DashboardShell,
+  MobilePreviewFrame,
+  PageHeader,
+  PlanDetailsPanel,
+  PrimaryButton,
+  ProgressListCard,
+  SecondaryButton,
+  StatusPill,
+  SummaryStatCard,
+  TrendAreaCard,
+} from "../../../../components/dashboard-shell/index.js";
+import SafetyTagPublicView from "../../../public-profiles/safety-tags/SafetyTagPublicView.jsx";
+import {
+  QuickTourOverlay,
+  SafetyBuilderSection,
+  syncBuilderToSafetyTag,
+} from "../../../../components/profile-builder/index.js";
 import DashboardHome from "../../DashboardHome.jsx";
 
-const productConfig = {
-  vehicle: {
-    title: "Vehicle Safety Tag",
-    icon: "▰",
-    description: "Let someone contact you about your vehicle.",
-    photoLabel: "Vehicle photo",
-    nameField: "vehicleRegistrationNumber",
-    groups: [
-      {
-        title: "Vehicle details",
-        fields: [
-          ["Vehicle type", "vehicleType", "select", false, ["Car", "Motorcycle", "Scooter", "Commercial vehicle", "Other"]],
-          ["Registration number", "vehicleRegistrationNumber", "text", true],
-          ["Brand", "vehicleBrand"],
-          ["Model", "vehicleModel"],
-          ["Color", "vehicleColor"],
-        ],
-      },
-      {
-        title: "Owner contact",
-        fields: [
-          ["Owner name", "ownerName", "text", true],
-          ["Emergency contact number", "emergencyContactNumber", "tel", true],
-          ["Preferred contact method", "preferredContactMethod", "select", false, ["call", "sms", "whatsapp"]],
-          ["Additional notes", "additionalNotes", "textarea"],
-        ],
-      },
+const tagType = "vehicle";
+const productSlug = "vehicle-safety-tag";
+
+const vehicleNavGroups = [
+  {
+    label: "Workspace",
+    items: [
+      { id: "home", label: "Home", icon: Home },
+      { id: "overview", label: "Vehicle Studio", icon: LayoutDashboard },
+      { id: "insights", label: "Analytics", icon: BarChart3 },
+      { id: "plan", label: "Plan details", icon: Receipt },
     ],
   },
+];
 
-};
+const vehicleGroups = [
+  {
+    id: "contacts",
+    title: "Vehicle & owner contact",
+    subtitle: "Required plate number and phone so someone can reach you fast.",
+    icon: Phone,
+    iconBg: "bg-[#dff5e8] text-[#059669]",
+    // Elevated stacking context so PhoneNumberInput country dropdown floats above sibling cards
+    zClass: "relative z-20 overflow-visible",
+    fields: [
+      ["Registration number", "vehicleRegistrationNumber", "text", true],
+      ["Owner name", "ownerName", "text", true],
+      ["Emergency contact number", "emergencyContactNumber", "tel", true],
+      [
+        "Preferred contact method",
+        "preferredContactMethod",
+        "select",
+        false,
+        ["call", "sms", "whatsapp"],
+      ],
+    ],
+  },
+];
+
+const vehiclePreviewFields = [
+  ["Vehicle type", "vehicleType"],
+  ["Brand", "vehicleBrand"],
+  ["Model", "vehicleModel"],
+  ["Color", "vehicleColor"],
+  ["Additional notes", "additionalNotes"],
+];
+
+const inputClass =
+  "w-full rounded-[14px] border border-[#e3dac6] bg-[#fffdf8] px-3.5 py-2.5 text-[13.5px] font-medium text-[#1e1d1a] placeholder-[#9c9485] outline-none transition focus:border-[#eab308] focus:bg-white focus:ring-2 focus:ring-[#fde68a]/40";
+
+const labelClass =
+  "flex flex-col gap-1.5 text-[12.5px] font-semibold text-[#3c382f]";
 
 function Field({ descriptor, value, countryCode, onChange }) {
   const [label, name, type = "text", required = false, options] = descriptor;
 
   return (
     <label
-      className={`gr-field ${
-        type === "textarea" ? "safety-tag-field--wide" : ""
-      }`}
+      className={`${labelClass} ${type === "textarea" ? "md:col-span-2" : ""}`}
     >
       <span>
         {label}
-        {required && <b> *</b>}
+        {required && <span className="text-[#b45309]"> *</span>}
       </span>
 
       {type === "textarea" ? (
@@ -71,11 +120,13 @@ function Field({ descriptor, value, countryCode, onChange }) {
           maxLength={1500}
           rows={3}
           placeholder={`Add ${label.toLowerCase()}`}
+          className={`${inputClass} resize-y`}
         />
       ) : type === "select" ? (
         <select
           value={value || ""}
           onChange={(event) => onChange(name, event.target.value)}
+          className={inputClass}
         >
           <option value="">Select {label.toLowerCase()}</option>
           {(options || []).map((option) => (
@@ -94,616 +145,240 @@ function Field({ descriptor, value, countryCode, onChange }) {
           ))}
         </select>
       ) : type === "tel" ? (
-        <PhoneNumberInput value={value} countryCode={countryCode} onValueChange={(next) => onChange(name, next)} onCountryCodeChange={(next) => onChange(`${name}CountryCode`, next)} required={required} />
+        <PhoneNumberInput
+          value={value}
+          countryCode={countryCode}
+          onValueChange={(next) => onChange(name, next)}
+          onCountryCodeChange={(next) => onChange(`${name}CountryCode`, next)}
+          required={required}
+        />
       ) : (
         <input
           type={type}
           value={value || ""}
           onChange={(event) => onChange(name, event.target.value)}
           required={required}
-          placeholder={type === "tel" ? "+91 98765 43210" : ""}
+          placeholder={`Enter ${label.toLowerCase()}`}
+          className={inputClass}
         />
       )}
     </label>
   );
 }
 
-export default function VehicleSafetyDashboard() {
-  const tagType = "vehicle";
-  const config = productConfig[tagType];
+function VehicleMobilePreview({
+  profile,
+  theme = "essential",
+  themeColor = "#16834a",
+}) {
+  const photo = profile?.profilePhoto ? apiAssetUrl(profile.profilePhoto) : "";
+  const isMidnight = theme === "midnight";
+  const isResponder = theme === "responder";
+  const accent = [
+    "#16834a",
+    "#a3423b",
+    "#425f93",
+    "#827b70",
+  ].includes(themeColor)
+    ? themeColor
+    : "#16834a";
 
-  const { session } = useAuth();
-  const navigate = useNavigate();
-  const token = session?.accessToken;
-
-  const [data, setData] = useState(null);
-  const [profile, setProfile] = useState({});
-
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
-
-  const [error, setError] = useNotificationMessage('error');
-  const [notice, setNotice] = useNotificationMessage('success');
-  const [activeTab, setActiveTab] = useState("home");
-
-  const productSlug = `${tagType}-safety-tag`;
-  const [slugAvailability, setSlugAvailability] = useState({ status: "empty", suggestion: "" });
-
-  const refresh = useCallback(async () => {
-    const result = await apiRequest(
-      `/safety-tags/${tagType}/dashboard`,
-      { token }
-    );
-
-    setData(result.data);
-    setProfile(result.data?.tag || {});
-
-    return result.data;
-  }, [tagType, token]);
-
-  useEffect(() => {
-    if (!config) {
-      setError("This safety tag type is not available.");
-      setLoading(false);
-      return undefined;
-    }
-
-    if (!token) {
-      navigate("/signin", {
-        replace: true,
-        state: {
-          from: {
-            pathname: `/dashboard/safety-tags/${tagType}`,
-          },
-        },
-      });
-      return undefined;
-    }
-
-    let cancelled = false;
-
-    async function loadDashboard() {
-      try {
-        setLoading(true);
-        setError("");
-
-        const result = await apiRequest(
-          `/safety-tags/${tagType}/dashboard`,
-          { token }
-        );
-
-        if (cancelled) return;
-
-        setData(result.data);
-        setProfile(result.data?.tag || {});
-      } catch (requestError) {
-        if (cancelled) return;
-
-        if (requestError.message?.includes("active ")) {
-          navigate("/dashboard", { replace: true });
-        } else {
-          setError(
-            requestError.message || "Could not load this safety tag."
-          );
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    loadDashboard();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [config, tagType, token, navigate]);
-
-  useEffect(() => {
-    if (!["family", "pet", "vehicle", "luggage"].includes(tagType)) return undefined;
-    const slug = String(profile.slug || "").trim().toLowerCase();
-    if (slug.length < 3 || slug.length > 50 || !/^[a-z0-9]+(?:[-.][a-z0-9]+)*$/.test(slug)) {
-      setSlugAvailability({ status: slug ? "invalid" : "empty", suggestion: "" });
-      return undefined;
-    }
-    let cancelled = false;
-    setSlugAvailability({ status: "checking", suggestion: "" });
-    const timer = window.setTimeout(async () => {
-      try {
-        const result = await apiRequest(`/safety-tags/${tagType}/slug-availability?slug=${encodeURIComponent(slug)}`, { token });
-        if (!cancelled) setSlugAvailability({ status: result.data.available ? "available" : result.data.reason || "taken", suggestion: result.data.suggestion || "" });
-      } catch {
-        if (!cancelled) setSlugAvailability({ status: "error", suggestion: "" });
-      }
-    }, 400);
-    return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [profile.slug, tagType, token]);
-
-  const updateProfile = useCallback((field, value) => {
-    setProfile((current) => ({
-      ...current,
-      [field]: value,
-    }));
-  }, []);
-
-  async function saveProfile() {
-  if (["family", "pet", "vehicle", "luggage"].includes(tagType) && slugAvailability.status !== "available") {
-      setError("Enter an available profile slug before saving.");
-      return;
-    }
-    setError("");
-    setNotice("");
-    setSaving(true);
-
-    try {
-      const result = await apiRequest(
-        `/safety-tags/${tagType}/profile`,
-        {
-          method: "PUT",
-          token,
-          body: { profile },
-        }
-      );
-
-      await refresh();
-      setNotice(result.message || "Safety tag information saved.");
-    } catch (requestError) {
-      setError(
-        requestError.message || "Could not save safety tag information."
-      );
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function uploadPhoto(file) {
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      setError("Choose a JPG, PNG, or WebP image.");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setError("Photo must be 5 MB or smaller.");
-      return;
-    }
-
-    const body = new FormData();
-    body.append("photo", file);
-
-    setError("");
-    setUploading(true);
-
-    try {
-      const result = await apiRequest(
-        `/safety-tags/${tagType}/photo`,
-        {
-          method: "POST",
-          token,
-          body,
-        }
-      );
-
-      updateProfile("profilePhoto", result.data.profilePhoto);
-      setNotice(result.message);
-    } catch (requestError) {
-      setError(requestError.message || "Photo upload failed.");
-    } finally {
-      setUploading(false);
-    }
-  }
-
-  async function applyPhoto(selection) {
-    setError("");
-    setNotice("");
-
-    if (selection.file) {
-      return uploadPhoto(selection.file);
-    }
-
-    updateProfile("profilePhoto", selection.url);
-    setNotice("Photo selected. Save the tag profile to publish it.");
-  }
-
-  const savedPublicTagUrl = ["family", "pet", "vehicle", "luggage"].includes(tagType) && data?.tag?.slug
-    ? `${window.location.origin}/${tagType}/${encodeURIComponent(data.tag.slug)}`
-    : "";
-
-  if (!config) {
-    return (
-      <>
-        <SEO
-          title="Safety Tag Dashboard"
-          description="Manage your Blinq safety tag."
-          path={`/dashboard/safety-tags/${tagType}`}
-          robots="noindex, nofollow"
-        />
-        <main className="gr-dashboard safety-tag-dashboard">
-          <p className="gr-alert gr-alert--error" role="alert">
-            This safety tag type is not available.
-          </p>
-        </main>
-      </>
-    );
-  }
-
-  if (loading) {
-    return (
-      <>
-        <SEO
-          title={`${config.title} Dashboard`}
-          description={`Manage your ${config.title}, profile information and delivery details.`}
-          path={`/dashboard/safety-tags/${tagType}`}
-          robots="noindex, nofollow"
-        />
-        <main className="gr-dashboard safety-tag-dashboard">
-          <Loader label={`Loading your ${config.title} dashboard...`} />
-        </main>
-      </>
-    );
-  }
+  const filledFields = vehiclePreviewFields.filter(([, key]) => profile?.[key]);
+  const title = profile?.vehicleRegistrationNumber || "Vehicle Safety Tag";
+  const methodLabel = profile?.preferredContactMethod || "call";
 
   return (
-    <>
-      <SEO
-        title={`${config.title} Dashboard`}
-        description={`Manage your ${config.title}, profile information and delivery details.`}
-        path={`/dashboard/safety-tags/${tagType}`}
-        robots="noindex, nofollow"
-      />
+    <div
+      className="flex min-h-[760px] w-full flex-col px-6 pb-9 pt-6"
+      style={{
+        background: isMidnight
+          ? "linear-gradient(180deg, #18231c 0%, #202d24 100%)"
+          : "linear-gradient(180deg, #eef4fc 0%, #f6f8fb 38%, #ffffff 100%)",
+        borderTop: isResponder ? `5px solid ${accent}` : undefined,
+        color: isMidnight ? "#edf3ed" : "#1e2a38",
+      }}
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3">
+        <img
+          src={blinqFullLogo}
+          alt="Blinq"
+          className="h-7 w-auto object-contain"
+        />
+        <span
+          className={`rounded-full px-3 py-1 text-[10px] font-bold tracking-[0.12em] uppercase ${
+            isMidnight
+              ? "bg-white/10 text-[#b7c7bc]"
+              : "bg-white/90 text-[#667385] shadow-xs"
+          }`}
+        >
+          QR SCAN
+        </span>
+      </div>
 
-      <main className="gr-dashboard safety-tag-dashboard">
-        <div className="gr-dashboard__wrap">
-          <aside className="gr-sidebar safety-tag-sidebar">
-            <p className="gr-sidebar__label">WORKSPACE</p>
-            <nav className="gr-side-nav" aria-label="Dashboard sections">
-              {[["home", "⌂", "Home"], ["overview", "▦", "Overview"], ["insights", "▤", "Analytics"], ["plan", "₹", "Plan details"]].map(([id, icon, label]) => (
-                <button type="button" key={id} onClick={() => setActiveTab(id)} className={`gr-sidebar__item ${activeTab === id ? "gr-sidebar__item--active" : ""}`} aria-current={activeTab === id ? "page" : undefined}>
-                  <span aria-hidden="true">{icon}</span>{label}
-                </button>
-              ))}
-            </nav>
-            <div className="gr-sidebar__bottom">
-              <span className="gr-avatar">{session?.user?.profilePhoto ? <img src={apiAssetUrl(session.user.profilePhoto)} alt="" /> : session?.user?.name?.slice(0, 1)?.toUpperCase() || "U"}</span>
-              <div><b>{session?.user?.name || "Your account"}</b><small>{data?.user?.email || session?.user?.email}</small></div>
+      {/* Identity Hero */}
+      <div className="mt-8 flex flex-col items-center text-center">
+        <div className="relative">
+          {photo ? (
+            <img
+              src={photo}
+              alt={title}
+              className="h-[104px] w-[104px] rounded-full border-4 border-white object-cover shadow-lg"
+            />
+          ) : (
+            <div className="flex h-[88px] w-[88px] items-center justify-center rounded-[28px] bg-[#4968d8] text-white shadow-lg">
+              <Car size={40} />
             </div>
-          </aside>
-          <section className="gr-main safety-tag-main">
-            <header className="gr-topbar">
-              <nav className="gr-breadcrumb" aria-label="Breadcrumb">
-                <Link to="/dashboard" className="gr-back-link">
-                  Master Dashboard
-                </Link>
-                <span aria-hidden="true">/</span>
-                <span aria-current="page">{config.title}</span>
-              </nav>
-              <span>Safety tag workspace</span>
-            </header>
-
-            <div className="gr-content">
-              <div className="gr-title-row">
-                <div>
-                  <p className="gr-eyebrow">SAFETY TAG</p>
-                  <h1>{config.title}</h1>
-                  <p>{config.description}</p>
-                </div>
-
-                <span className="gr-subscription-pill">
-                  <i />
-                  Subscription {data?.subscription?.status || "active"}
-                </span>
-              </div>
-
-              {error && (
-                <p className="gr-alert gr-alert--error" role="alert">
-                  {error}
-                </p>
-              )}
-
-              {notice && (
-                <p className="gr-alert gr-alert--success" role="status">
-                  {notice}
-                </p>
-              )}
-
-              <nav
-                className="safety-tag-tabs"
-                aria-label="Safety tag dashboard sections"
-              >
-                {[
-                  ["home", "⌂", "Home"], ["overview", "▦", "Overview"],
-                  ["insights", "▤", "Analytics"],
-                  ["plan", "₹", "Plan details"],
-                ].map(([id, icon, label]) => (
-                  <button
-                    type="button"
-                    key={id}
-                    onClick={() => setActiveTab(id)}
-                    className={activeTab === id ? "is-active" : ""}
-                    aria-current={activeTab === id ? "page" : undefined}
-                  >
-                    <span>{icon}</span>
-                    {label}
-                  </button>
-                ))}
-              </nav>
-
-              {activeTab === "home" && <DashboardHome />}
-            {activeTab === "overview" && (
-                <div className="safety-tag-layout">
-                  <div className="safety-tag-forms">
-                    <section className="gr-panel safety-tag-panel">
-                      <div className="gr-panel-heading">
-                        <div>
-                          <p className="gr-eyebrow">SCAN PROFILE</p>
-                          <h2>Your tag information</h2>
-                          <p>
-                            These details can be seen by someone who scans
-                            this tag.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="safety-tag-privacy">
-                        Only add information you want a finder or emergency
-                        contact to see. Your home delivery address is kept
-                        private.
-                      </div>
-
-                      <div className="safety-tag-photo">
-                        <div className="safety-tag-photo__preview">
-                          {profile.profilePhoto ? (
-                            <img
-                              src={apiAssetUrl(profile.profilePhoto)}
-                              alt={config.photoLabel}
-                            />
-                          ) : (
-                            <span>{config.icon}</span>
-                          )}
-                        </div>
-
-                        <div>
-                          <b>{config.photoLabel}</b>
-                          <p>
-                            Use an upload, image link, or a suggested{" "}
-                            {tagType === "pet"
-                              ? "pet"
-                              : tagType === "vehicle"
-                                ? "vehicle"
-                                : "profile"}{" "}
-                            image.
-                          </p>
-
-                          <MediaPicker
-                            value={profile.profilePhoto}
-                            category={
-                              tagType === "pet" || tagType === "vehicle"
-                                ? tagType
-                                : "profile"
-                            }
-                            label={uploading ? "Uploading…" : "Choose photo"}
-                            onApply={applyPhoto}
-                            disabled={uploading}
-                            supportingText="Uploaded images are compressed before saving."
-                          />
-                        </div>
-                      </div>
-
-                      {config.groups.map((group) => (
-                        <section
-                          className="safety-tag-group"
-                          key={group.title}
-                        >
-                          <div className="safety-tag-group__heading">
-                            <h3>{group.title}</h3>
-                          </div>
-
-                          <div className="gr-form-grid">
-                            {group.fields.map((descriptor) => (
-                              <Field
-                                key={descriptor[1]}
-                                descriptor={descriptor}
-                                value={profile[descriptor[1]]}
-                                countryCode={profile[`${descriptor[1]}CountryCode`]}
-                                onChange={updateProfile}
-                              />
-                            ))}
-                          </div>
-                        </section>
-                      ))}
-
-                    {["family", "pet", "vehicle", "luggage"].includes(tagType) && (
-                      <label className="gr-field safety-tag-slug-field">
-                        <span>Profile slug <b>*</b></span>
-                        <span className="safety-tag-slug-input">
-                          <span>/{tagType}/</span>
-                          <input
-                            type="text"
-                            value={profile.slug || ""}
-                            onChange={(event) => updateProfile("slug", event.target.value.toLowerCase())}
-                            minLength={3}
-                            maxLength={50}
-                            pattern="[a-z0-9]+([-.][a-z0-9]+)*"
-                            autoCapitalize="none"
-                            autoComplete="off"
-                            spellCheck="false"
-                            required
-                            aria-describedby="safety-tag-slug-help safety-tag-slug-status"
-                            placeholder={tagType === "pet" ? "pet.name" : "family.name"}
-                          />
-                        </span>
-                        <small id="safety-tag-slug-help">Your public tag link. Use 3–50 lowercase letters, numbers, dots, or hyphens.</small>
-                        <small id="safety-tag-slug-status" className={`safety-tag-slug-status is-${slugAvailability.status}`} aria-live="polite">
-                          {slugAvailability.status === "checking" && "Checking availability…"}
-                          {slugAvailability.status === "available" && "This slug is available."}
-                          {slugAvailability.status === "taken" && `This slug is already taken.${slugAvailability.suggestion ? ` Try ${slugAvailability.suggestion}.` : ""}`}
-                          {slugAvailability.status === "reserved" && "This slug is reserved. Choose another."}
-                          {slugAvailability.status === "format" && "Use 3–50 characters with letters, numbers, dots, or hyphens."}
-                          {slugAvailability.status === "invalid" && "Use 3–50 characters, starting and ending with a letter or number."}
-                          {slugAvailability.status === "error" && "Could not check availability. Try again."}
-                        </small>
-                        {slugAvailability.status === "taken" && slugAvailability.suggestion && (
-                          <button type="button" className="safety-tag-slug-suggestion" onClick={() => updateProfile("slug", slugAvailability.suggestion)}>
-                            Use {slugAvailability.suggestion}
-                          </button>
-                        )}
-                      </label>
-                    )}
-
-                    <div className="gr-actions">
-                      <button type="button" className="gr-primary-button" onClick={saveProfile} disabled={saving || uploading || (["family", "pet", "vehicle", "luggage"].includes(tagType) && slugAvailability.status !== "available")}>
-                        {saving ? "Saving…" : "Save tag profile"}
-                      </button>
-                    </div>
-                    </section>
-                  </div>
-
-                  <aside className="safety-tag-side">
-                    {["family", "pet", "vehicle", "luggage"].includes(tagType) && (
-                      <section className="gr-panel safety-tag-link-panel">
-                        <span className="gr-eyebrow">PUBLIC TAG URL</span>
-                        <code>{savedPublicTagUrl || `Save your profile to publish its ${tagType} tag URL.`}</code>
-                        <a href={savedPublicTagUrl || undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!savedPublicTagUrl} onClick={(event) => { if (!savedPublicTagUrl) event.preventDefault(); }}>
-                          Live Preview ↗
-                        </a>
-                      </section>
-                    )}
-                    <VehiclePublicPreview><SafetyTagMobilePreview tagType={tagType} profile={profile} theme={profile.theme} themeColor={profile.themeColor} /></VehiclePublicPreview>
-                    <PackageCardMarketplace productTypes={[`${tagType}_safety_tag`]} title={`${config.title} cards`} />
-                  </aside>
-                </div>
-              )}
-
-              {activeTab === "insights" && (
-                <SafetyTagInsights tagType={tagType} />
-              )}
-
-              {activeTab === "plan" && (
-                <GoogleReviewPlanDetails
-                  productSlug={productSlug}
-                  fallbackProductName={config.title}
-                />
-              )}
-            </div>
-          </section>
+          )}
+          {photo && (
+            <span className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-2xl border-2 border-white bg-[#4968d8] text-white shadow-md">
+              <Car size={17} />
+            </span>
+          )}
         </div>
-      </main>
-    </>
-  );
-}
 
+        <p
+          className="mt-5 text-[11px] font-extrabold tracking-[0.16em] uppercase"
+          style={{ color: accent }}
+        >
+          VEHICLE SAFETY TAG
+        </p>
+        <h1
+          className={`mt-1.5 text-[27px] font-bold tracking-tight ${
+            isMidnight ? "text-[#edf3ed]" : "text-[#1e2a38]"
+          }`}
+        >
+          {title}
+        </h1>
+        {profile?.vehicleRegistrationNumber && (
+          <span
+            className={`mt-2 inline-flex rounded-lg px-3.5 py-1 text-[12px] font-bold tracking-[0.08em] uppercase ${
+              isMidnight
+                ? "bg-white/10 text-[#d9e5dc]"
+                : "bg-[#eaf0f8] text-[#4a5a70]"
+            }`}
+          >
+            {profile.vehicleRegistrationNumber}
+          </span>
+        )}
+        <p
+          className={`mt-2 text-[13px] ${
+            isMidnight ? "text-[#aab8ad]" : "text-[#677487]"
+          }`}
+        >
+          Need the owner? Reach out using the button below.
+        </p>
+      </div>
 
-const periods = [
-  ["week", "7 days"],
-  ["month", "30 days"],
-  ["year", "12 months"],
-];
-
-function makeLine(rows, field, max) {
-  if (!rows.length) return "";
-
-  return rows
-    .map((row, index) => {
-      const x =
-        rows.length === 1
-          ? 500
-          : 14 + (index / (rows.length - 1)) * 972;
-
-      const value = Number(row[field]) || 0;
-      const y = 160 - (value / Math.max(1, max)) * 136;
-
-      return `${index ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(" ");
-}
-
-function Breakdown({ title, items = [], emptyLabel }) {
-  const max = Math.max(
-    1,
-    ...items.map((item) => Number(item.count) || 0)
-  );
-
-  return (
-    <section className="gr-panel safety-insight-breakdown">
-      <h3>{title}</h3>
-
-      {items.length ? (
-        items.slice(0, 6).map((item, index) => {
-          const count = Number(item.count) || 0;
-          const percentage = Math.min(100, (count / max) * 100);
-
-          return (
-            <div
-              className="safety-insight-breakdown__row"
-              key={`${item.name || "unknown"}-${index}`}
-            >
-              <span>{item.name || "Unknown"}</span>
-
-              <i>
-                <b style={{ width: `${percentage}%` }} />
-              </i>
-
-              <strong>{count.toLocaleString("en-IN")}</strong>
-            </div>
-          );
-        })
-      ) : (
-        <p>{emptyLabel}</p>
+      {/* Contact Action */}
+      {profile?.emergencyContactNumber && (
+        <div className="mt-6 flex flex-col gap-2.5">
+          <div
+            className="flex min-h-[52px] items-center justify-between rounded-[14px] px-4 text-[14px] font-bold text-white shadow-sm"
+            style={{ backgroundColor: accent }}
+          >
+            <span className="flex items-center gap-2.5">
+              <Phone size={17} />
+              Contact vehicle owner
+            </span>
+            <ArrowRight size={17} />
+          </div>
+          <p
+            className={`text-center text-[12px] ${
+              isMidnight ? "text-[#aab8ad]" : "text-[#6f7d8f]"
+            }`}
+          >
+            Preferred contact: <strong className="capitalize">{methodLabel}</strong>
+          </p>
+        </div>
       )}
-    </section>
+
+      {/* Vehicle Details Card */}
+      {filledFields.length > 0 && (
+        <div
+          className={`mt-6 rounded-[20px] border p-5 ${
+            isMidnight
+              ? "border-[#39483d] bg-[#243028]"
+              : "border-[#dfe7f2] bg-white/95 shadow-xs"
+          }`}
+        >
+          <h2
+            className={`mb-3 flex items-center gap-2 text-[15px] font-bold ${
+              isMidnight ? "text-[#edf3ed]" : "text-[#223042]"
+            }`}
+          >
+            <Car size={16} style={{ color: accent }} />
+            Important information
+          </h2>
+          <div className="flex flex-col divide-y divide-[#edf2f8]">
+            {filledFields.map(([label, key]) => (
+              <div key={key} className="py-3 first:pt-1 last:pb-0">
+                <span
+                  className={`block text-[10.5px] font-bold uppercase tracking-[0.06em] ${
+                    isMidnight ? "text-[#aab8ad]" : "text-[#7a8697]"
+                  }`}
+                >
+                  {label}
+                </span>
+                <p
+                  className={`mt-1 whitespace-pre-line break-words text-[13.5px] leading-relaxed ${
+                    isMidnight ? "text-[#edf3ed]" : "text-[#2a384b]"
+                  }`}
+                >
+                  {profile[key]}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <footer
+        className={`mt-auto pt-8 text-center text-[11px] leading-relaxed ${
+          isMidnight ? "text-[#aab8ad]" : "text-[#8894a3]"
+        }`}
+      >
+        Thank you for helping keep people, pets, vehicles and belongings safe.
+      </footer>
+    </div>
   );
 }
 
-function SafetyTagInsights({ tagType }) {
+function VehicleTagInsights() {
   const { session } = useAuth();
   const token = session?.accessToken;
 
   const [period, setPeriod] = useState("week");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useNotificationMessage('error');
 
   useEffect(() => {
     let cancelled = false;
-
     async function loadInsights() {
       setLoading(true);
-      setError("");
-
       try {
         const result = await apiRequest(
           `/safety-tags/${tagType}/insights?period=${period}`,
           { token }
         );
-
-        if (!cancelled) {
-          setData(result?.data || null);
-        }
+        if (!cancelled) setData(result?.data || null);
       } catch (requestError) {
-        if (!cancelled) {
-          setError(
-            requestError.message || "Could not load tag analytics."
-          );
+        if (!cancelled && !requestError.notificationShown) {
+          notifyError(requestError.message || "Could not load tag analytics.");
         }
       } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       }
     }
-
     loadInsights();
-
     return () => {
       cancelled = true;
     };
-  }, [tagType, period, token]);
+  }, [period, token]);
 
   const chart = Array.isArray(data?.chart) ? data.chart : [];
   const devices = Array.isArray(data?.devices) ? data.devices : [];
   const browsers = Array.isArray(data?.browsers) ? data.browsers : [];
-
   const totals = data?.totals || {};
 
   const scans = Number(totals.scans) || 0;
@@ -711,699 +386,773 @@ function SafetyTagInsights({ tagType }) {
   const qr = Number(totals.qr) || 0;
   const nfc = Number(totals.nfc) || 0;
 
-  const max = useMemo(
-    () =>
-      Math.max(
-        1,
-        ...chart.flatMap((point) => [
-          Number(point.qr) || 0,
-          Number(point.nfc) || 0,
-        ])
-      ),
-    [chart]
-  );
+  const periodLabel =
+    period === "week"
+      ? "Last 7 days"
+      : period === "month"
+        ? "Last 30 days"
+        : "Last 12 months";
 
-  const qrPath = useMemo(
-    () => makeLine(chart, "qr", max),
-    [chart, max]
-  );
-
-  const nfcPath = useMemo(
-    () => makeLine(chart, "nfc", max),
-    [chart, max]
-  );
-
-  const chartLabels = useMemo(() => {
-    const lastIndex = chart.length - 1;
-
-    return chart.filter((_, index) => {
-      if (index === 0 || index === lastIndex) return true;
-
-      if (chart.length > 20) return index % 5 === 0;
-      if (chart.length > 8) return index % 4 === 0;
-
-      return index % 2 === 0;
-    });
-  }, [chart]);
-
-  const chartCoordinates = useMemo(
-    () =>
-      chart.map((point, index) => {
-        const x =
-          chart.length === 1
-            ? 500
-            : 14 + (index / (chart.length - 1)) * 972;
-
-        const qrValue = Number(point.qr) || 0;
-        const nfcValue = Number(point.nfc) || 0;
-
-        return {
-          key: point.key || `${point.label || "point"}-${index}`,
-          label: point.label || "",
-          qr: qrValue,
-          nfc: nfcValue,
-          x,
-          yQr: 160 - (qrValue / max) * 136,
-          yNfc: 160 - (nfcValue / max) * 136,
-        };
-      }),
-    [chart, max]
+  const periodTabs = (
+    <div
+      role="tablist"
+      aria-label="Analytics date range"
+      className="inline-flex items-center gap-1 rounded-2xl border border-[#e6decb] bg-[#fffdf8]/90 p-1"
+    >
+      {[
+        ["week", "7 days"],
+        ["month", "30 days"],
+        ["year", "12 months"],
+      ].map(([key, label]) => {
+        const active = period === key;
+        return (
+          <button
+            type="button"
+            role="tab"
+            key={key}
+            aria-selected={active}
+            onClick={() => setPeriod(key)}
+            className={`rounded-xl border-0 px-3.5 py-1.5 text-[12.5px] font-semibold transition ${
+              active
+                ? "bg-[#fef0b8] text-[#1e1d1a] shadow-xs"
+                : "bg-transparent text-[#6f6a5f] hover:text-[#1e1d1a]"
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
   );
 
   if (loading && !data) {
     return (
-      <Loader
-        variant="inline"
-        label="Preparing your safety tag analytics..."
-      />
+      <section className="flex flex-col gap-5">
+        <PageHeader
+          breadcrumbs={["Workspace", "Analytics"]}
+          title="Analytics"
+          actions={periodTabs}
+        />
+        <div className="bq-bento py-10">
+          <Loader variant="compact" label="Preparing tag analytics" />
+        </div>
+      </section>
     );
   }
 
   return (
-    <div
-      className={`safety-insights ${
-        loading ? "is-refreshing" : ""
-      }`}
-      aria-busy={loading}
-    >
-      {loading && <Loader variant="compact" label="Refreshing scan analytics..." />}
-      <div className="safety-insights__heading">
-        <div>
-          <p className="gr-eyebrow">TAG PERFORMANCE</p>
-          <h2>Scan analytics</h2>
-          <p>
-            Track when this safety profile is opened by QR scan or NFC tap.
-          </p>
-        </div>
+    <section className="flex flex-col gap-5" aria-busy={loading}>
+      <PageHeader
+        breadcrumbs={["Workspace", "Analytics"]}
+        title="Analytics"
+        actions={periodTabs}
+      />
 
-        <div
-          className="gr-period-tabs"
-          role="tablist"
-          aria-label="Analytics period"
-        >
-          {periods.map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={period === key}
-              className={period === key ? "is-active" : ""}
-              onClick={() => setPeriod(key)}
-            >
-              {label}
-            </button>
-          ))}
+      {loading && (
+        <div className="bq-bento py-3">
+          <Loader variant="compact" label="Refreshing analytics" />
         </div>
-      </div>
-
-      {error && (
-        <p className="gr-alert gr-alert--error" role="alert">
-          {error}
-        </p>
       )}
 
       {data && (
         <>
-          <div className="safety-insights__kpis">
-            <article>
-              <span aria-hidden="true">↗</span>
-              <small>TOTAL SCANS</small>
-              <b>{scans.toLocaleString("en-IN")}</b>
-              <em>Profile opens</em>
-            </article>
-
-            <article>
-              <span aria-hidden="true">◉</span>
-              <small>UNIQUE VISITORS</small>
-              <b>{uniqueVisitors.toLocaleString("en-IN")}</b>
-              <em>Distinct scan sessions</em>
-            </article>
-
-            <article>
-              <span aria-hidden="true">▦</span>
-              <small>QR SCANS</small>
-              <b>{qr.toLocaleString("en-IN")}</b>
-              <em>Camera scans</em>
-            </article>
-
-            <article>
-              <span aria-hidden="true">⌁</span>
-              <small>NFC TAPS</small>
-              <b>{nfc.toLocaleString("en-IN")}</b>
-              <em>Contactless opens</em>
-            </article>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <SummaryStatCard
+              icon={Eye}
+              label="Total scans"
+              value={scans.toLocaleString("en-IN")}
+              meta={periodLabel}
+              tone="mint"
+            />
+            <SummaryStatCard
+              icon={Users}
+              label="Unique visitors"
+              value={uniqueVisitors.toLocaleString("en-IN")}
+              meta="Distinct scan sessions"
+              tone="sky"
+            />
+            <SummaryStatCard
+              icon={QrCode}
+              label="QR scans"
+              value={qr.toLocaleString("en-IN")}
+              meta={`${scans ? Math.round((qr / scans) * 100) : 0}% of total`}
+              tone="butter"
+            />
+            <SummaryStatCard
+              icon={Smartphone}
+              label="NFC taps"
+              value={nfc.toLocaleString("en-IN")}
+              meta={`${scans ? Math.round((nfc / scans) * 100) : 0}% of total`}
+              tone="emerald"
+            />
           </div>
 
-          <section className="gr-panel safety-insight-chart">
-            <div className="gr-panel-heading">
-              <div>
-                <h3>Scan activity</h3>
-                <p>Daily or monthly QR and NFC activity</p>
-              </div>
+          <TrendAreaCard
+            title={`Tag scan activity (${periodLabel})`}
+            primaryLabel="QR scans"
+            secondaryLabel="NFC taps"
+            data={chart.map((point) => ({
+              label: point.label || point.date || "",
+              qr: Number(point.qr) || 0,
+              nfc: Number(point.nfc) || 0,
+            }))}
+            primaryKey="qr"
+            secondaryKey="nfc"
+            formatValue={(v) => Number(v || 0).toLocaleString("en-IN")}
+          />
 
-              <span className="safety-insight-legend">
-                <i /> QR
-                <i className="is-nfc" /> NFC
-              </span>
-            </div>
-
-            <div className="safety-insight-chart__plot">
-              <svg
-                viewBox="0 0 1000 190"
-                preserveAspectRatio="none"
-                role="img"
-                aria-label="Line chart comparing QR scans and NFC taps"
-              >
-                <path
-                  className="safety-insight-chart__grid"
-                  d="M14 24H986 M14 68H986 M14 114H986 M14 160H986"
-                />
-
-                {qrPath && (
-                  <path
-                    className="safety-insight-chart__line"
-                    d={qrPath}
-                  />
-                )}
-
-                {nfcPath && (
-                  <path
-                    className="safety-insight-chart__line safety-insight-chart__line--nfc"
-                    d={nfcPath}
-                  />
-                )}
-
-                {chartCoordinates.map((point) => (
-                  <g key={point.key}>
-                    <circle
-                      className="safety-insight-chart__dot"
-                      cx={point.x}
-                      cy={point.yQr}
-                      r="4"
-                    >
-                      <title>
-                        {point.label}: {point.qr} QR scans
-                      </title>
-                    </circle>
-
-                    <circle
-                      className="safety-insight-chart__dot safety-insight-chart__dot--nfc"
-                      cx={point.x}
-                      cy={point.yNfc}
-                      r="4"
-                    >
-                      <title>
-                        {point.label}: {point.nfc} NFC taps
-                      </title>
-                    </circle>
-                  </g>
-                ))}
-              </svg>
-
-              {!loading && scans === 0 && (
-                <span className="safety-insight-chart__empty">
-                  No scans in this period yet
-                </span>
-              )}
-            </div>
-
-            <div className="safety-insight-chart__labels">
-              {chartLabels.map((point, index) => (
-                <span key={point.key || `${point.label}-${index}`}>
-                  {point.label}
-                </span>
-              ))}
-            </div>
-          </section>
-
-          <div className="safety-insights__breakdowns">
-            <Breakdown
-              title="Device types"
-              items={devices}
-              emptyLabel="Device details will appear as people scan this tag."
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+            <ProgressListCard
+              title="Devices"
+              items={devices.map((item, idx) => {
+                const count = Number(item.count || item.value) || 0;
+                const pct = scans ? Math.min(100, (count / scans) * 100) : 0;
+                const tones = ["mint", "sky", "butter", "violet", "peach"];
+                return {
+                  key: `${item.name || item.label}-${idx}`,
+                  icon: Smartphone,
+                  label: item.name || item.label || "Unknown",
+                  value: `${count} (${Math.round(pct)}%)`,
+                  percent: pct,
+                  tone: tones[idx % tones.length],
+                };
+              })}
+              emptyText="Device details appear after someone scans your vehicle tag."
             />
 
-            <Breakdown
+            <ProgressListCard
               title="Browsers"
-              items={browsers}
-              emptyLabel="Browser details will appear as people scan this tag."
+              items={browsers.map((item, idx) => {
+                const count = Number(item.count || item.value) || 0;
+                const pct = scans ? Math.min(100, (count / scans) * 100) : 0;
+                const tones = ["sky", "mint", "violet", "butter", "peach"];
+                return {
+                  key: `${item.name || item.label}-${idx}`,
+                  icon: Eye,
+                  label: item.name || item.label || "Unknown",
+                  value: `${count} (${Math.round(pct)}%)`,
+                  percent: pct,
+                  tone: tones[idx % tones.length],
+                };
+              })}
+              emptyText="Browser breakdown appears after tag scans."
             />
           </div>
         </>
       )}
-
-      {loading && data && (
-        <p className="safety-insights__refresh" role="status">
-          Updating analytics…
-        </p>
-      )}
-    </div>
+    </section>
   );
 }
 
-
-const previews = {
-  vehicle: { title: "Vehicle Safety Tag", name: "vehicleRegistrationNumber", icon: "▰", fields: [["Vehicle type", "vehicleType"], ["Brand", "vehicleBrand"], ["Model", "vehicleModel"], ["Color", "vehicleColor"], ["Additional notes", "additionalNotes"]] },
-};
-
-function SafetyTagMobilePreview({ tagType, profile, theme = "essential", themeColor = "#16834a" }) {
-  const config = previews[tagType] || previews.family;
-  const value = (key) => profile[key];
-  const primary = tagType === "family" ? "emergencyContactNumber" : tagType === "pet" ? "ownerContactNumber" : tagType === "vehicle" ? "emergencyContactNumber" : "contactNumber";
-  const contactLabel = tagType === "family" ? profile.emergencyContactName || "Emergency contact" : tagType === "pet" ? `Call ${profile.ownerName || "owner"}` : tagType === "vehicle" ? "Contact vehicle owner" : `Contact ${profile.ownerName || "owner"}`;
-  const secondary = tagType === "family" ? "secondaryEmergencyContactNumber" : tagType === "vehicle" ? "" : "secondaryContactNumber";
-  const fields = config.fields.filter(([, key]) => value(key));
-
-  return <section className="gr-panel safety-mobile-preview" aria-label="Live mobile safety profile preview">
-    <div className="gr-panel-heading"><div><p className="gr-eyebrow">LIVE PROFILE PREVIEW</p><h2>What a scan will show</h2><p>Updates as you edit the safety tag.</p></div></div>
-    <div className="safety-mobile-preview__frame"><div className={`safety-mobile-preview__screen safety-public--${theme}`} style={{ "--safety-accent": themeColor }}>
-      <article className="safety-public__card">
-        <header className="safety-public__header"><span className="safety-public__brand">Blinq <i>·</i> Safety Tag</span><span className="safety-public__source">QR SCAN</span></header>
-        <div className="safety-public__identity"><span className={`safety-public__type safety-public__type--${tagType}`}>{config.icon}</span>{profile.profilePhoto && <img className="safety-public__photo" src={apiAssetUrl(profile.profilePhoto)} alt="" />}<p className="safety-public__eyebrow">{config.title.toUpperCase()}</p><h1>{value(config.name) || config.title}</h1>{tagType === "vehicle" && value("vehicleRegistrationNumber") && <p className="safety-public__registration">{value("vehicleRegistrationNumber")}</p>}</div>
-        <div className="safety-public__actions">{value(primary) && <div className="safety-public__action">{contactLabel}<span>→</span></div>}{secondary && value(secondary) && <div className="safety-public__action">Secondary contact<span>→</span></div>}{tagType === "luggage" && value("emailAddress") && <div className="safety-public__action">Email owner<span>→</span></div>}</div>
-        {(tagType === "family" && value("emergencyContactName") || tagType === "pet" && value("ownerName") || tagType === "vehicle" && value("preferredContactMethod") || tagType === "luggage" && value("ownerName")) && <p className="safety-public__contact-caption">{tagType === "family" ? `Emergency contact: ${value("emergencyContactName")}` : tagType === "vehicle" ? `Preferred contact: ${value("preferredContactMethod")}` : `Owner: ${value("ownerName")}`}</p>}
-        {fields.length > 0 && <section className="safety-public__details"><h2>Important information</h2>{fields.map(([label, key]) => <div className="safety-public__detail" key={key}><span>{label}</span><p>{value(key)}</p></div>)}</section>}
-        <footer>Thank you for helping keep people, pets, vehicles and belongings safe.</footer>
-      </article>
-    </div></div>
-  </section>;
-}
-
-
-function formatMoney(amount, currency = "INR") {
-  try {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 2,
-    }).format(Number(amount) || 0);
-  } catch {
-    return `₹${(Number(amount) || 0).toLocaleString("en-IN")}`;
-  }
-}
-
-function formatPlanDetailsDate(value) {
-  if (!value) return "—";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "—";
-
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-}
-
-function StatusPill({ status }) {
-  const label = String(status || "unknown").replaceAll("_", " ");
-  const statusClass = label.toLowerCase().replaceAll(" ", "-");
-
-  return (
-    <span className={`gr-history-status gr-history-status--${statusClass}`}>
-      {label}
-    </span>
-  );
-}
-
-function GoogleReviewPlanDetails({
-  productSlug = "google-review-card",
-  fallbackProductName = "Google Review Card",
-}) {
-  const { session } = useAuth();
+export default function VehicleSafetyDashboard() {
+  const { session, signOut } = useAuth();
+  const navigate = useNavigate();
   const token = session?.accessToken;
 
   const [data, setData] = useState(null);
+  const [profile, setProfile] = useState({});
+  const [savedProfileJson, setSavedProfileJson] = useState("");
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useNotificationMessage('error', { preserveState: true, announce: false });
+  const [refreshing, setRefreshing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [activeTab, setActiveTab] = useState("home");
+  const [builderTab, setBuilderTab] = useState("content");
+  const [tourOpen, setTourOpen] = useState(false);
+  const [slugAvailability, setSlugAvailability] = useState({
+    status: "empty",
+    suggestion: "",
+  });
 
-  const [showCancelDialog, setShowCancelDialog] = useState(false);
-  const [cancelLoading, setCancelLoading] = useState(false);
-  const [cancelError, setCancelError] = useNotificationMessage('error');
+  const refresh = useCallback(async () => {
+    const result = await apiRequest(`/safety-tags/${tagType}/dashboard`, {
+      token,
+    });
+    const nextTag = result.data?.tag || {};
+    setData(result.data);
+    setProfile(nextTag);
+    setSavedProfileJson(JSON.stringify(nextTag));
+    return result.data;
+  }, [token]);
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function loadPlanDetails() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const result = await apiRequest(
-          `/payments/products/${encodeURIComponent(productSlug)}/plan`,
-          { token }
-        );
-
-        if (!cancelled) {
-          setData(result?.data || null);
-        }
-      } catch (requestError) {
-        if (!cancelled) {
-          setError(
-            requestError.message || "Could not load plan history."
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
+    if (!token) {
+      navigate("/signin", {
+        replace: true,
+        state: { from: { pathname: `/dashboard/safety-tags/${tagType}` } },
+      });
+      return undefined;
     }
 
-    loadPlanDetails();
-
+    let cancelled = false;
+    async function loadDashboard() {
+      try {
+        setLoading(true);
+        const result = await apiRequest(`/safety-tags/${tagType}/dashboard`, {
+          token,
+        });
+        if (cancelled) return;
+        const nextTag = result.data?.tag || {};
+        setData(result.data);
+        setProfile(nextTag);
+        setSavedProfileJson(JSON.stringify(nextTag));
+      } catch (requestError) {
+        if (cancelled) return;
+        if (requestError.message?.includes("active ")) {
+          navigate("/dashboard", { replace: true });
+        } else if (!requestError.notificationShown) {
+          notifyError(requestError.message || "Could not load this safety tag.");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    loadDashboard();
     return () => {
       cancelled = true;
     };
-  }, [token, productSlug]);
+  }, [token, navigate]);
 
-  async function confirmCancellation() {
-    setCancelLoading(true);
-    setCancelError("");
-
-    try {
-      const encodedSlug = encodeURIComponent(productSlug);
-
-      await apiRequest(
-        `/payments/razorpay/subscriptions/${encodedSlug}/cancel`,
-        {
-          method: "POST",
-          token,
+  useEffect(() => {
+    const slug = String(profile.slug || "").trim().toLowerCase();
+    if (
+      slug.length < 3 ||
+      slug.length > 50 ||
+      !/^[a-z0-9]+(?:[-.][a-z0-9]+)*$/.test(slug)
+    ) {
+      setSlugAvailability({ status: slug ? "invalid" : "empty", suggestion: "" });
+      return undefined;
+    }
+    let cancelled = false;
+    setSlugAvailability({ status: "checking", suggestion: "" });
+    const timer = window.setTimeout(async () => {
+      try {
+        const result = await apiRequest(
+          `/safety-tags/${tagType}/slug-availability?slug=${encodeURIComponent(slug)}`,
+          { token }
+        );
+        if (!cancelled) {
+          setSlugAvailability({
+            status: result.data.available
+              ? "available"
+              : result.data.reason || "taken",
+            suggestion: result.data.suggestion || "",
+          });
         }
-      );
+      } catch {
+        if (!cancelled) setSlugAvailability({ status: "error", suggestion: "" });
+      }
+    }, 400);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [profile.slug, token]);
 
-      const result = await apiRequest(
-        `/payments/products/${encodedSlug}/plan`,
-        { token }
-      );
+  const updateProfile = useCallback((field, value) => {
+    setProfile((current) => ({ ...current, [field]: value }));
+  }, []);
 
-      setData(result?.data || null);
-      setShowCancelDialog(false);
+  const handleManualRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await refresh();
+      notifySuccess("Vehicle safety tag refreshed.");
     } catch (requestError) {
-      setCancelError(
-        requestError.message ||
-          "Could not cancel this subscription. Please try again."
-      );
+      if (!requestError.notificationShown) {
+        notifyError(requestError.message || "Could not refresh vehicle tag.");
+      }
     } finally {
-      setCancelLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  async function saveProfile() {
+    if (slugAvailability.status !== "available") {
+      notifyError("Enter an available profile slug before saving.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const result = await apiRequest(`/safety-tags/${tagType}/profile`, {
+        method: "PUT",
+        token,
+        body: { profile },
+      });
+      await refresh();
+      notifySuccess(result.message || "Safety tag information saved.");
+    } catch (requestError) {
+      if (!requestError.notificationShown) {
+        notifyError(
+          requestError.message || "Could not save safety tag information."
+        );
+      }
+    } finally {
+      setSaving(false);
     }
   }
 
+  async function uploadPhoto(file) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      notifyError("Choose a JPG, PNG, or WebP image.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      notifyError("Photo must be 5 MB or smaller.");
+      return;
+    }
+
+    const body = new FormData();
+    body.append("photo", file);
+    setUploading(true);
+    try {
+      const result = await apiRequest(`/safety-tags/${tagType}/photo`, {
+        method: "POST",
+        token,
+        body,
+      });
+      updateProfile("profilePhoto", result.data.profilePhoto);
+      notifySuccess(result.message || "Vehicle photo updated.");
+    } catch (requestError) {
+      if (!requestError.notificationShown) {
+        notifyError(requestError.message || "Photo upload failed.");
+      }
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function applyPhoto(selection) {
+    if (selection.file) return uploadPhoto(selection.file);
+    updateProfile("profilePhoto", selection.url);
+    notifySuccess("Photo selected. Save the tag profile to publish it.");
+  }
+
+  const savedPublicTagUrl = data?.tag?.slug
+    ? `${window.location.origin}/${tagType}/${encodeURIComponent(data.tag.slug)}`
+    : "";
+  const vehicleDisplayName =
+    profile.vehicleRegistrationNumber ||
+    profile.ownerName ||
+    session?.user?.name ||
+    "Vehicle Safety Tag";
+  const accountEmail = data?.user?.email || session?.user?.email || "";
+  const subStatus = data?.subscription?.status || "active";
+
   if (loading) {
     return (
-      <Loader
-        variant="inline"
-        label="Loading your plan details..."
-      />
+      <>
+        <SEO
+          title="Vehicle Safety Tag Dashboard"
+          description="Manage your Vehicle Safety Tag, registration details and owner contact information."
+          path="/dashboard/safety-tags/vehicle"
+          robots="noindex, nofollow"
+        />
+        <div className="bq-shell flex min-h-screen items-center justify-center p-6">
+          <div className="bq-bento px-8 py-10">
+            <Loader label="Loading your Vehicle Safety Tag dashboard" />
+          </div>
+        </div>
+      </>
     );
   }
 
-  if (error) return null;
-
-  const plan = data?.currentPlan;
-  const productName = data?.productName || fallbackProductName;
-  const subscription = data?.currentSubscription;
-
-  const billingInterval =
-    plan?.billingInterval === "yearly" ? "year" : "month";
-
-  const canCancel =
-    ["active", "authenticated"].includes(subscription?.status) &&
-    !subscription?.cancelAtPeriodEnd;
-
-  const subscriptionHistory = Array.isArray(data?.subscriptionHistory)
-    ? data.subscriptionHistory
-    : [];
-
-  const paymentHistory = Array.isArray(data?.paymentHistory)
-    ? data.paymentHistory
-    : [];
-
-  const renewalDate = formatPlanDetailsDate(
-    subscription?.currentPeriodEnd ||
-      subscription?.nextBillingDate
-  );
-
   return (
-    <div className="gr-plan-page">
-      <div className="gr-panel-heading gr-analytics-heading">
-        <div>
-          <p className="gr-eyebrow">BILLING</p>
-          <h2>Plan details</h2>
-          <p>
-            Review your {productName} plan and billing history.
-          </p>
-        </div>
-      </div>
+    <>
+      <SEO
+        title="Vehicle Safety Tag Dashboard"
+        description="Manage your Vehicle Safety Tag, registration details and owner contact information."
+        path="/dashboard/safety-tags/vehicle"
+        robots="noindex, nofollow"
+      />
 
-      <section className="gr-panel gr-current-plan">
-        <div className="gr-current-plan__main">
-          <span className="gr-plan-icon">₹</span>
-
-          <div>
-            <p className="gr-eyebrow">CURRENT PLAN</p>
-            <h3>
-              {plan?.name || `${productName} Monthly`}
-            </h3>
-            <p>
-              Dashboard access and {productName} profile
-            </p>
-          </div>
-        </div>
-
-        <div className="gr-current-plan__price">
-          <b>{formatMoney(plan?.price)}</b>
-          <span>/ {billingInterval}</span>
-        </div>
-
-        <div className="gr-plan-features">
-          {(Array.isArray(plan?.features) ? plan.features : []).map(
-            (feature, index) => (
-              <span key={`${feature}-${index}`}>
-                ✓ {feature}
-              </span>
-            )
-          )}
-        </div>
-
-        {subscription?.cancelAtPeriodEnd ? (
-          <div className="gr-cancel-notice" role="status">
-            <b>Cancellation scheduled</b>
-            <span>
-              Your access remains active until {renewalDate}.
-              No further renewal will be charged.
-            </span>
-          </div>
-        ) : canCancel ? (
-          <div className="gr-cancel-action">
-            <span>
-              Cancel renewal whenever you need. Your access stays
-              active through the current billing period.
-            </span>
-
-            <button
-              type="button"
-              onClick={() => {
-                setCancelError("");
-                setShowCancelDialog(true);
-              }}
-            >
-              Cancel subscription
-            </button>
-          </div>
-        ) : null}
-      </section>
-
-      <section className="gr-panel gr-history-panel">
-        <div className="gr-panel-heading">
-          <div>
-            <h3>Subscription history</h3>
-            <p>Status and dates for your subscriptions</p>
-          </div>
-
-          <span className="gr-history-count">
-            {subscriptionHistory.length} records
-          </span>
-        </div>
-
-        {subscriptionHistory.length ? (
-          <div className="gr-table-scroll">
-            <table className="gr-history-table">
-              <thead>
-                <tr>
-                  <th>Plan</th>
-                  <th>Order</th>
-                  <th>Status</th>
-                  <th>Started</th>
-                  <th>Next billing</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {subscriptionHistory.map((item, index) => (
-                  <tr key={item.id || `subscription-${index}`}>
-                    <td>
-                      <b>{item.planName || "—"}</b>
-                      <small>
-                        {formatMoney(item.amount)} / {item.interval || "—"}
-                      </small>
-                    </td>
-
-                    <td>{item.orderNumber || "—"}</td>
-
-                    <td>
-                      <StatusPill status={item.status} />
-                    </td>
-
-                    <td>
-                      {formatPlanDetailsDate(item.startDate || item.createdAt)}
-                    </td>
-
-                    <td>
-                      {["active", "authenticated"].includes(item.status)
-                        ? formatPlanDetailsDate(item.nextBillingDate)
-                        : "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="gr-history-empty">
-            No subscription history found.
-          </p>
+      <DashboardShell
+        brandName="Blinq"
+        brandTagline="Vehicle Safety Tag"
+        navGroups={[
+          ...vehicleNavGroups,
+          {
+            label: "Help",
+            items: [
+              {
+                id: "quick-tour",
+                label: "Quick tour",
+                icon: HelpCircle,
+                hasChevron: false,
+                onClick: () => {
+                  setActiveTab("overview");
+                  setBuilderTab("content");
+                  window.setTimeout(() => setTourOpen(true), 80);
+                },
+              },
+            ],
+          },
+        ]}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        searchPlaceholder="Search workspace sections…"
+        topStats={[
+          {
+            label: "Vehicle",
+            value: profile.vehicleType || "Setup",
+            icon: Car,
+            tone: "butter",
+          },
+          {
+            label: "Tag",
+            value: data?.tag?.slug ? "Live" : "Draft",
+            icon: QrCode,
+            tone: data?.tag?.slug ? "mint" : "peach",
+          },
+          {
+            label: "Plan",
+            value: subStatus,
+            icon: Sparkles,
+            tone: subStatus === "active" ? "sky" : "peach",
+          },
+        ]}
+        user={{
+          name: vehicleDisplayName,
+          email: accountEmail,
+          profilePhoto: profile.profilePhoto || session?.user?.profilePhoto,
+          role: "Vehicle Safety Tag",
+        }}
+        profileMenuItems={[
+          { label: "Home", icon: Home, onClick: () => setActiveTab("home") },
+          {
+            label: "Vehicle Studio",
+            icon: LayoutDashboard,
+            onClick: () => setActiveTab("overview"),
+            arrow: true,
+          },
+          {
+            label: "Analytics",
+            icon: BarChart3,
+            onClick: () => setActiveTab("insights"),
+          },
+          {
+            label: "Plan details",
+            icon: Receipt,
+            onClick: () => setActiveTab("plan"),
+          },
+          {
+            label: "Master Dashboard",
+            icon: ExternalLink,
+            onClick: () => navigate("/dashboard"),
+          },
+        ]}
+        backToStoreTo="/dashboard"
+        backToStoreLabel="Master Dashboard"
+        onSignOut={() => {
+          void signOut({ redirectToHome: true });
+          navigate("/", { replace: true });
+        }}
+      >
+        {activeTab === "home" && (
+          <DashboardHome dashboardName="Vehicle Safety Tag" />
         )}
-      </section>
 
-      <section className="gr-panel gr-history-panel">
-        <div className="gr-panel-heading">
-          <div>
-            <h3>Payment history</h3>
-            <p>
-              Payments and billing events recorded for this product
-            </p>
-          </div>
+        {activeTab === "overview" && (
+          <section className="flex flex-col gap-5">
+            <PageHeader
+              breadcrumbs={["Workspace", "Vehicle Studio"]}
+              title="Vehicle Studio"
+              actions={
+                <>
+                  <SecondaryButton
+                    onClick={handleManualRefresh}
+                    disabled={refreshing}
+                  >
+                    <RefreshCw
+                      size={15}
+                      className={refreshing ? "animate-spin" : ""}
+                    />
+                    {refreshing ? "Refreshing" : "Refresh"}
+                  </SecondaryButton>
+                  <span data-tour="save-btn" className="inline-flex">
+                    <PrimaryButton
+                      onClick={saveProfile}
+                      disabled={
+                        saving ||
+                        uploading ||
+                        slugAvailability.status !== "available"
+                      }
+                    >
+                      {saving ? (
+                        <Loader variant="button" label="Saving…" />
+                      ) : (
+                        <>
+                          <Check size={16} /> Save tag profile
+                        </>
+                      )}
+                    </PrimaryButton>
+                  </span>
+                </>
+              }
+            />
 
-          <span className="gr-history-count">
-            {paymentHistory.length} records
-          </span>
-        </div>
+            {/* 3 KPI Summary Cards */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <SummaryStatCard
+                icon={Car}
+                label="Product workspace"
+                value="Vehicle Tag"
+                meta={profile.vehicleType || "Parking & emergency QR"}
+                tone="mint"
+              />
+              <SummaryStatCard
+                icon={QrCode}
+                label="Tag status"
+                value={data?.tag?.slug ? "Published" : "Draft"}
+                meta={
+                  data?.tag?.slug
+                    ? `/vehicle/${data.tag.slug}`
+                    : "Add slug to publish"
+                }
+                tone="butter"
+              />
+              <SummaryStatCard
+                icon={Sparkles}
+                label="Subscription"
+                value={subStatus}
+                meta="Active protection"
+                tone="sky"
+              />
+            </div>
 
-        {paymentHistory.length ? (
-          <div className="gr-table-scroll">
-            <table className="gr-history-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Payment</th>
-                  <th>Transaction</th>
-                  <th>Method</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
+            {/* 2-Column Editor + Standardized Compact Mobile Preview */}
+            <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
+              <div className="flex flex-col gap-5 xl:col-span-8">
+                {/* Identity, Privacy & Slug Card */}
+                <article className="bq-bento flex flex-col gap-5 p-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#fef0b8] text-[#92400e]">
+                        <ShieldCheck size={18} />
+                      </span>
+                      <div>
+                        <h2 className="text-[17px] font-bold text-[#1e1d1a]">
+                          Vehicle photo & public link
+                        </h2>
+                        <p className="text-[12.5px] text-[#6f6a5f]">
+                          Let someone contact you about your parked or towed vehicle.
+                        </p>
+                      </div>
+                    </div>
+                    <StatusPill tone={data?.tag?.slug ? "mint" : "neutral"}>
+                      {data?.tag?.slug ? "Live" : "Draft"}
+                    </StatusPill>
+                  </div>
 
-              <tbody>
-                {paymentHistory.map((item, index) => (
-                  <tr key={item.id || `payment-${index}`}>
-                    <td>
-                      {formatPlanDetailsDate(item.paidAt || item.createdAt)}
-                    </td>
+                  <div className="rounded-2xl border border-[#ccebd9] bg-[#eaf7f0]/80 px-4 py-3 text-[12.5px] font-medium text-[#047857]">
+                    Only add information you want a helper to see. Your home delivery address is always kept private.
+                  </div>
 
-                    <td>
-                      <b>
-                        {formatMoney(item.amount, item.currency)}
-                      </b>
-                      <small>{item.orderNumber || "—"}</small>
-                    </td>
+                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#ece4d2] bg-[#f8f3e6]/75 p-4">
+                    <div className="flex min-w-0 items-center gap-3.5">
+                      <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white bq-avatar-gold text-[24px] font-bold text-[#1e1d1a] shadow-sm">
+                        {profile.profilePhoto ? (
+                          <img
+                            src={apiAssetUrl(profile.profilePhoto)}
+                            alt="Vehicle photo"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <Car size={24} />
+                        )}
+                      </span>
+                      <div className="min-w-0 leading-tight">
+                        <strong className="block truncate text-[15px] font-bold text-[#1e1d1a]">
+                          {profile.vehicleRegistrationNumber || "Vehicle photo"}
+                        </strong>
+                        <span className="mt-0.5 block text-[12px] text-[#6f6a5f]">
+                          Use an upload, image link, or suggested vehicle image.
+                        </span>
+                      </div>
+                    </div>
 
-                    <td>
-                      {item.transactionId || "Authorization"}
-                    </td>
+                    <MediaPicker
+                      value={profile.profilePhoto}
+                      category="vehicle"
+                      compact
+                      label={uploading ? "Uploading…" : "Choose photo"}
+                      onApply={applyPhoto}
+                      disabled={uploading}
+                      supportingText=""
+                    />
+                  </div>
 
-                    <td>{item.method || "Razorpay"}</td>
+                  <label className={labelClass}>
+                    <span>
+                      Profile slug <span className="text-[#b45309]">*</span>
+                    </span>
+                    <div className="flex items-center overflow-hidden rounded-[14px] border border-[#e3dac6] bg-[#fffdf8] transition focus-within:border-[#eab308] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#fde68a]/40">
+                      <span className="border-r border-[#ece4d2] bg-[#f4ede0]/80 px-3 py-2.5 text-[13px] font-semibold text-[#6f6a5f]">
+                        /vehicle/
+                      </span>
+                      <input
+                        type="text"
+                        value={profile.slug || ""}
+                        onChange={(event) =>
+                          updateProfile("slug", event.target.value.toLowerCase())
+                        }
+                        minLength={3}
+                        maxLength={50}
+                        pattern="[a-z0-9]+([-.][a-z0-9]+)*"
+                        autoCapitalize="none"
+                        autoComplete="off"
+                        spellCheck="false"
+                        required
+                        placeholder="vehicle.name"
+                        className="w-full border-0 bg-transparent px-3 py-2.5 text-[13.5px] font-medium text-[#1e1d1a] outline-none"
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+                      <span
+                        className={
+                          slugAvailability.status === "available"
+                            ? "font-semibold text-[#047857]"
+                            : ["taken", "reserved", "invalid", "format", "error"].includes(
+                                  slugAvailability.status
+                                )
+                              ? "font-semibold text-[#b91c1c]"
+                              : "text-[#7a7364]"
+                        }
+                      >
+                        {slugAvailability.status === "checking" &&
+                          "Checking availability…"}
+                        {slugAvailability.status === "available" &&
+                          "✓ This slug is available."}
+                        {slugAvailability.status === "taken" &&
+                          `Already taken.${slugAvailability.suggestion ? ` Try ${slugAvailability.suggestion}.` : ""}`}
+                        {slugAvailability.status === "reserved" &&
+                          "This slug is reserved. Choose another."}
+                        {(slugAvailability.status === "format" ||
+                          slugAvailability.status === "invalid") &&
+                          "Use 3–50 lowercase letters, numbers, dots, or hyphens."}
+                        {slugAvailability.status === "error" &&
+                          "Could not check availability. Try again."}
+                        {["idle", "empty"].includes(slugAvailability.status) &&
+                          "3–50 lowercase letters, numbers, dots, or hyphens."}
+                      </span>
+                      {slugAvailability.status === "taken" &&
+                        slugAvailability.suggestion && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateProfile("slug", slugAvailability.suggestion)
+                            }
+                            className="rounded-lg border border-[#f2d079] bg-[#fef4d1] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#92400e]"
+                          >
+                            Use {slugAvailability.suggestion}
+                          </button>
+                        )}
+                    </div>
+                  </label>
+                </article>
 
-                    <td>
-                      <StatusPill status={item.status} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="gr-history-empty">
-            No payments recorded yet.
-          </p>
-        )}
-      </section>
+                {/* Grouped Vehicle Form Cards */}
+                {vehicleGroups.map((group) => {
+                  const GroupIcon = group.icon;
+                  return (
+                    <article
+                      key={group.id}
+                      className={`bq-bento flex flex-col gap-5 p-6 ${group.zClass}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${group.iconBg}`}
+                        >
+                          <GroupIcon size={18} />
+                        </span>
+                        <div>
+                          <h2 className="text-[17px] font-bold text-[#1e1d1a]">
+                            {group.title}
+                          </h2>
+                          <p className="text-[12.5px] text-[#6f6a5f]">
+                            {group.subtitle}
+                          </p>
+                        </div>
+                      </div>
 
-      {showCancelDialog && (
-        <div
-          className="gr-dialog-backdrop"
-          onMouseDown={(event) => {
-            if (
-              event.target === event.currentTarget &&
-              !cancelLoading
-            ) {
-              setShowCancelDialog(false);
-            }
-          }}
-        >
-          <section
-            className="gr-cancel-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="gr-cancel-title"
-          >
-            <span
-              className="gr-cancel-dialog__icon"
-              aria-hidden="true"
-            >
-              ↻
-            </span>
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        {group.fields.map((descriptor) => (
+                          <Field
+                            key={descriptor[1]}
+                            descriptor={descriptor}
+                            value={profile[descriptor[1]]}
+                            countryCode={profile[`${descriptor[1]}CountryCode`]}
+                            onChange={updateProfile}
+                          />
+                        ))}
+                      </div>
+                    </article>
+                  );
+                })}
 
-            <h3 id="gr-cancel-title">
-              Cancel your subscription?
-            </h3>
+                {/* Shared Creator-style Dynamic Profile Builder (31 Templates, Links, Body Blocks & Design) */}
+                <SafetyBuilderSection
+                  tagType="vehicle"
+                  profile={profile}
+                  onChangeBuilderConfig={(next) =>
+                    setProfile((current) => syncBuilderToSafetyTag("vehicle", current, next))
+                  }
+                  onProfileChange={updateProfile}
+                  uploading={uploading}
+                  saving={saving}
+                  dirtyCount={
+                    savedProfileJson && JSON.stringify(profile) !== savedProfileJson
+                      ? 1
+                      : 0
+                  }
+                  canSave={slugAvailability.status === "available"}
+                  onSave={saveProfile}
+                  onReset={() => {
+                    try {
+                      if (savedProfileJson) setProfile(JSON.parse(savedProfileJson));
+                    } catch {
+                      // ignore parse errors
+                    }
+                  }}
+                  activeTab={builderTab}
+                  onTabChange={setBuilderTab}
+                />
+              </div>
 
-            <p>
-              We’ll turn off renewal at the end of your current
-              billing period. You can keep using your {productName}
-              dashboard until {renewalDate}.
-            </p>
-
-            {cancelError && (
-              <p className="gr-alert gr-alert--error" role="alert">
-                {cancelError}
-              </p>
-            )}
-
-            <div className="gr-cancel-dialog__actions">
-              <button
-                type="button"
-                className="gr-cancel-dialog__keep"
-                disabled={cancelLoading}
-                onClick={() => setShowCancelDialog(false)}
-              >
-                Keep subscription
-              </button>
-
-              <button
-                type="button"
-                className="gr-cancel-dialog__confirm"
-                disabled={cancelLoading}
-                onClick={confirmCancellation}
-              >
-                {cancelLoading
-                  ? "Scheduling…"
-                  : "Confirm cancellation"}
-              </button>
+              {/* Right Standardized Sticky Mobile Preview */}
+              <aside className="flex flex-col items-center gap-5 xl:sticky xl:top-[96px] xl:col-span-4">
+                <div data-tour="preview" className="flex justify-center">
+                  <MobilePreviewFrame publicUrl={savedPublicTagUrl}>
+                    <SafetyTagPublicView
+                      type="vehicle"
+                      profile={profile}
+                      preview
+                    />
+                  </MobilePreviewFrame>
+                </div>
+              </aside>
             </div>
           </section>
-        </div>
-      )}
-    </div>
+        )}
+
+        {activeTab === "insights" && <VehicleTagInsights />}
+
+        {activeTab === "plan" && (
+          <PlanDetailsPanel
+            productSlug={productSlug}
+            fallbackProductName="Vehicle Safety Tag"
+          />
+        )}
+      </DashboardShell>
+
+      <QuickTourOverlay
+        open={tourOpen}
+        onClose={() => setTourOpen(false)}
+        onBeforeStep={(step) => {
+          if (step?.builderTab) setBuilderTab(step.builderTab);
+        }}
+      />
+    </>
   );
 }

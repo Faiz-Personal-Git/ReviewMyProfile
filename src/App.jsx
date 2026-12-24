@@ -249,7 +249,20 @@ function RouteScrollManager() {
 
 function isFullScreenDashboardRoute(pathname) {
   const path = pathname.replace(/\/+$/, "") || "/";
-  return path === "/dashboard/superadmin";
+  return (
+    path === "/dashboard" ||
+    path === "/dashboard/profile" ||
+    path === "/dashboard/superadmin" ||
+    path === "/dashboard/social-media" ||
+    path === "/dashboard/safety-tags/pet" ||
+    path === "/dashboard/safety-tags/family" ||
+    path === "/dashboard/safety-tags/luggage" ||
+    path === "/dashboard/safety-tags/vehicle" ||
+    path === "/dashboard/google-review" ||
+    path === "/dashboard/creator" ||
+    path === "/dashboard/business" ||
+    path === "/dashboard/professional"
+  );
 }
 
 function App() {

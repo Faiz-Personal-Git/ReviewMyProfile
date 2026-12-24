@@ -1,0 +1,2745 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Bebas+Neue&family=Bricolage+Grotesque:wght@500;700;800&family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700&family=Fredoka:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Josefin+Sans:wght@400;600&family=Manrope:wght@500;600;700&family=Montserrat:wght@400;500;600&family=Newsreader:wght@500;600;700&family=Nunito:wght@400;600;700&family=Oswald:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&family=Work+Sans:wght@400;500;600&display=swap");
+
+.dpv {
+  --dpv-font-heading: "Plus Jakarta Sans", system-ui, sans-serif;
+  --dpv-font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --dpv-primary: #29221a;
+  --dpv-primary-fg: #ffffff;
+  --dpv-tint: #f5ead6;
+  --dpv-accent: #eab308;
+  --dpv-bg: #f9f5ee;
+  --dpv-card: #fffdf8;
+  --dpv-card-border: rgba(25, 22, 16, 0.08);
+  --dpv-ink: #1e1d1a;
+  --dpv-muted: #6b6559;
+  --dpv-radius-card: 16px;
+  --dpv-radius-btn: 12px;
+  --dpv-cover-tint: 0.3;
+
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  background: var(--dpv-bg);
+  color: var(--dpv-ink);
+  font-family: var(--dpv-font-body) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dpv * {
+  box-sizing: border-box;
+  font-family: var(--dpv-font-body) !important;
+}
+
+.dpv h1,
+.dpv h2,
+.dpv .dpv-name {
+  font-family: var(--dpv-font-heading) !important;
+}
+
+.dpv--preview {
+  min-height: 100% !important;
+  padding: 0 !important;
+}
+
+.dpv-canvas {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--dpv-bg);
+}
+
+.dpv-canvas.has-bottom-bar {
+  padding-bottom: 92px;
+}
+
+.dpv--public .dpv-canvas {
+  box-shadow: 0 24px 64px -26px rgba(15, 20, 18, 0.24);
+}
+
+.dpv--preview .dpv-canvas {
+  max-width: none;
+  min-height: 100%;
+  box-shadow: none;
+}
+
+/* ---------- Animated Curtain Call Reveal ---------- */
+
+@keyframes dpvCurtainLeft {
+  0%, 16% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-104%);
+  }
+}
+
+@keyframes dpvCurtainRight {
+  0%, 16% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(104%);
+  }
+}
+
+@keyframes dpvValanceFade {
+  0%, 75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.dpv-curtain-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.dpv-curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(0, 0, 0, 0.22) 12px,
+      rgba(0, 0, 0, 0.02) 22px
+    ),
+    linear-gradient(180deg, var(--dpv-primary) 0%, #141210 100%);
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.45);
+}
+
+.dpv-curtain--left {
+  left: 0;
+  animation: dpvCurtainLeft 1.25s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+
+.dpv-curtain--right {
+  right: 0;
+  animation: dpvCurtainRight 1.25s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+
+.dpv-curtain-valance {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 18px;
+  background: var(--dpv-accent);
+  opacity: 0.9;
+  animation: dpvValanceFade 1.3s ease forwards;
+}
+
+/* ---------- Blinq Classic Full-Bleed Atmospheric Backdrop ---------- */
+
+.dpv--blinq-classic .dpv-canvas {
+  background: #141416;
+  color: #ffffff;
+}
+
+.dpv-classic-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.dpv-classic-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(8px) scale(1.08);
+  opacity: 0.55;
+}
+
+.dpv-classic-backdrop span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(14, 15, 18, 0.55) 0%, rgba(14, 15, 18, 0.88) 100%);
+}
+
+.dpv--blinq-classic .dpv-hero,
+.dpv--blinq-classic .dpv-ctas,
+.dpv--blinq-classic .dpv-main-actions,
+.dpv--blinq-classic .dpv-social-bar,
+.dpv--blinq-classic .dpv-blocks,
+.dpv--blinq-classic .dpv-powered {
+  position: relative;
+  z-index: 2;
+}
+
+.dpv--blinq-classic .dpv-name,
+.dpv--blinq-classic .dpv-subtitle,
+.dpv--blinq-classic .dpv-block-head h2,
+.dpv--blinq-classic .dpv-action-label,
+.dpv--blinq-classic .dpv-about-text,
+.dpv--blinq-classic .dpv-powered {
+  color: #ffffff !important;
+}
+
+.dpv--blinq-classic .dpv-action-row,
+.dpv--blinq-classic .dpv-block,
+.dpv--blinq-classic .dpv-section-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.dpv--blinq-classic .dpv-avatar {
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.25), 0 18px 38px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Overlay CTA Anchors (All 9 Positions) ---------- */
+
+.dpv-cta-overlay {
+  position: sticky;
+  z-index: 25;
+  display: flex;
+  gap: 7px;
+  pointer-events: auto;
+}
+
+.dpv-cta-overlay .dpv-cta-primary,
+.dpv-cta-overlay .dpv-cta-secondary {
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.35);
+}
+
+.dpv-cta-overlay--top-right {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.dpv-cta-overlay--top-left {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+
+.dpv-cta-overlay--top-right .dpv-cta-primary,
+.dpv-cta-overlay--top-right .dpv-cta-secondary,
+.dpv-cta-overlay--top-left .dpv-cta-primary,
+.dpv-cta-overlay--top-left .dpv-cta-secondary,
+.dpv-cta-overlay--float-right .dpv-cta-primary,
+.dpv-cta-overlay--float-right .dpv-cta-secondary,
+.dpv-cta-overlay--float-left .dpv-cta-primary,
+.dpv-cta-overlay--float-left .dpv-cta-secondary {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.dpv-cta-overlay--float-right {
+  position: absolute;
+  right: 10px;
+  top: 42%;
+  flex-direction: column;
+}
+
+.dpv-cta-overlay--float-left {
+  position: absolute;
+  left: 10px;
+  top: 42%;
+  flex-direction: column;
+}
+
+.dpv-cta-overlay--fab {
+  position: sticky;
+  align-self: flex-end;
+  bottom: 18px;
+  margin-right: 14px;
+  margin-top: auto;
+}
+
+.dpv--public .dpv-cta-overlay--fab {
+  position: fixed;
+  right: max(16px, calc(50vw - 204px));
+  bottom: 20px;
+  margin: 0;
+  z-index: 60;
+}
+
+.dpv-fab-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--dpv-primary);
+  color: var(--dpv-primary-fg);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.45);
+}
+
+.dpv-cta-overlay--bottom-tab {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 10px 14px;
+  background: var(--dpv-card);
+  border-top: 1px solid var(--dpv-card-border);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  z-index: 60;
+}
+
+.dpv--public .dpv-cta-overlay--bottom-tab {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(440px, 100vw);
+  bottom: 0;
+  margin: 0;
+  box-shadow: 0 -10px 28px -14px rgba(0, 0, 0, 0.28);
+}
+
+.dpv-cta-overlay--dock {
+  position: sticky;
+  bottom: 14px;
+  margin: auto 14px 12px;
+  padding: 7px;
+  border-radius: 999px;
+  background: var(--dpv-card);
+  border: 1px solid var(--dpv-card-border);
+  box-shadow: 0 16px 34px -10px rgba(0, 0, 0, 0.34);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  z-index: 60;
+}
+
+.dpv--public .dpv-cta-overlay--dock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(412px, calc(100vw - 28px));
+  bottom: 16px;
+  margin: 0;
+}
+
+.dpv--public .dpv-cta-overlay--float-right {
+  position: fixed;
+  right: max(12px, calc(50vw - 210px));
+  top: 44%;
+  z-index: 60;
+}
+
+.dpv--public .dpv-cta-overlay--float-left {
+  position: fixed;
+  left: max(12px, calc(50vw - 210px));
+  top: 44%;
+  z-index: 60;
+}
+
+.dpv-cta-overlay--dock .dpv-cta-primary,
+.dpv-cta-overlay--dock .dpv-cta-secondary {
+  border-radius: 999px;
+}
+
+/* ---------- Hero / Cover / Avatar ---------- */
+
+.dpv-hero {
+  position: relative;
+  z-index: 2;
+}
+
+.dpv-cover {
+  position: relative;
+  height: 184px;
+  overflow: hidden;
+  background: var(--dpv-primary);
+}
+
+.dpv-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dpv-cover-fallback {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--dpv-primary) 0%, var(--dpv-accent) 100%);
+}
+
+.dpv-cover-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, var(--dpv-cover-tint));
+}
+
+.dpv-header-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 24px;
+  display: block;
+  z-index: 2;
+}
+
+.dpv-identity {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 18px 8px;
+  margin-top: -54px;
+}
+
+.dpv-hero--blinq-classic .dpv-identity {
+  margin-top: 28px;
+  padding-bottom: 14px;
+}
+
+.dpv-avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid #ffffff;
+  background: var(--dpv-primary);
+  color: var(--dpv-primary-fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 800;
+  box-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.42);
+  flex-shrink: 0;
+}
+
+.dpv-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.dpv-identity-copy {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.dpv-role-eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dpv-accent);
+}
+
+.dpv-name {
+  margin: 0 !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  color: var(--dpv-ink) !important;
+}
+
+.dpv-subtitle {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 500;
+  color: var(--dpv-muted) !important;
+  line-height: 1.38;
+  max-width: 310px;
+}
+
+/* Business Card & Blinq Pro Templates */
+.dpv-hero--business-card .dpv-cover,
+.dpv-hero--blinq-pro .dpv-cover {
+  height: 152px;
+}
+
+.dpv-hero--business-card .dpv-identity {
+  margin: -46px 14px 4px;
+  padding: 15px;
+  flex-direction: row;
+  text-align: left;
+  align-items: center;
+  gap: 13px;
+  border-radius: var(--dpv-radius-card);
+  background: var(--dpv-card);
+  border: 1px solid var(--dpv-card-border);
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.25);
+}
+
+.dpv-hero--blinq-pro .dpv-identity {
+  margin: -72px 14px 6px;
+  padding: 14px;
+  flex-direction: row;
+  text-align: left;
+  align-items: center;
+  gap: 13px;
+  border-radius: var(--dpv-radius-card);
+  background: rgba(18, 20, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  box-shadow: 0 16px 34px -16px rgba(0, 0, 0, 0.5);
+}
+
+.dpv-hero--blinq-pro .dpv-name,
+.dpv-hero--blinq-pro .dpv-subtitle {
+  color: #ffffff !important;
+}
+
+.dpv-hero--blinq-pro .dpv-subtitle {
+  opacity: 0.85;
+}
+
+.dpv-hero--business-card .dpv-avatar,
+.dpv-hero--blinq-pro .dpv-avatar {
+  width: 66px;
+  height: 66px;
+  font-size: 24px;
+}
+
+.dpv-hero--business-card .dpv-identity-copy,
+.dpv-hero--blinq-pro .dpv-identity-copy {
+  margin-top: 0;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+/* Minimal Card Template */
+.dpv-hero--minimal .dpv-cover {
+  height: 108px;
+}
+
+.dpv-hero--minimal .dpv-identity {
+  margin: -44px 16px 6px;
+  padding: 18px 16px 16px;
+  border-radius: var(--dpv-radius-card);
+  background: var(--dpv-primary);
+  color: var(--dpv-primary-fg);
+  box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.35);
+}
+
+.dpv-hero--minimal .dpv-name,
+.dpv-hero--minimal .dpv-subtitle,
+.dpv-hero--minimal .dpv-role-eyebrow {
+  color: var(--dpv-primary-fg) !important;
+}
+
+.dpv-hero--minimal .dpv-subtitle {
+  opacity: 0.88;
+}
+
+/* ---------- In-flow CTAs ---------- */
+
+.dpv-ctas {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 16px 4px;
+}
+
+.dpv-ctas--stacked {
+  grid-template-columns: 1fr;
+}
+
+.dpv-ctas--center {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.dpv-cta-primary,
+.dpv-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 15px;
+  border-radius: var(--dpv-radius-btn);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+  transition: transform 120ms ease;
+}
+
+.dpv-cta-primary {
+  background: var(--dpv-primary);
+  color: var(--dpv-primary-fg);
+  box-shadow: 0 8px 18px -10px var(--dpv-primary);
+}
+
+.dpv-cta-secondary {
+  background: var(--dpv-card);
+  color: var(--dpv-ink);
+  border: 1.5px solid var(--dpv-card-border);
+  box-shadow: 0 4px 12px -8px rgba(0, 0, 0, 0.12);
+}
+
+.dpv-mode--dark .dpv-cta-secondary {
+  color: #f7f5f0;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* ---------- Icon Grid Template ---------- */
+
+.dpv-icon-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 8px;
+  padding: 14px 16px 6px;
+}
+
+.dpv-icon-grid-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: var(--dpv-ink);
+}
+
+.dpv-icon-tile {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--dpv-radius-btn);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 8px 16px -10px rgba(0, 0, 0, 0.35);
+}
+
+.dpv-icon-grid-item small {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--dpv-muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Main Actions (Rows / Cards / Compact) ---------- */
+
+.dpv-main-actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 16px 4px;
+}
+
+.dpv-main-actions--cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dpv-main-actions--compact {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+}
+
+.dpv-main-actions--compact .dpv-action-row {
+  padding: 7px 12px;
+  gap: 7px;
+}
+
+.dpv-main-actions--compact .dpv-action-badge {
+  width: 24px;
+  height: 24px;
+}
+
+.dpv-action-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 13px;
+  border-radius: var(--dpv-radius-btn);
+  background: var(--dpv-card);
+  border: 1px solid var(--dpv-card-border);
+  box-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.16);
+  text-decoration: none;
+  color: var(--dpv-ink);
+  transition: transform 120ms ease;
+}
+
+.dpv-action-row:hover {
+  transform: translateY(-1px);
+}
+
+.dpv-action-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.dpv-action-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dpv-muted-icon {
+  color: var(--dpv-muted);
+  opacity: 0.72;
+  flex-shrink: 0;
+}
+
+/* ---------- Social Bar ---------- */
+
+.dpv-social-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px 4px;
+}
+
+.dpv-social-orb {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow: 0 8px 16px -8px rgba(0, 0, 0, 0.3);
+  transition: transform 120ms ease;
+}
+
+.dpv-social-orb:hover {
+  transform: scale(1.06);
+}
+
+.dpv-social-bar--tiles .dpv-social-orb {
+  border-radius: var(--dpv-radius-btn);
+}
+
+.dpv-social-bar--grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  padding: 12px 16px 6px;
+}
+
+.dpv-social-bar--grid .dpv-social-orb {
+  width: auto;
+  height: auto;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 6px;
+  border-radius: var(--dpv-radius-btn);
+  background: var(--dpv-card);
+  color: var(--dpv-ink);
+  border: 1px solid var(--dpv-card-border);
+  box-shadow: none;
+}
+
+.dpv-social-bar--grid .dpv-social-glyph {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.dpv-social-bar--grid small {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--dpv-muted);
+}
+
+/* ---------- Dynamic Body Blocks ---------- */
+
+.dpv-blocks {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px 10px;
+}
+
+.dpv-block {
+  border-radius: var(--dpv-radius-card);
+  background: var(--dpv-card);
+  border: 1px solid var(--dpv-card-border);
+  padding: 13px 14px;
+  box-shadow: 0 6px 18px -14px rgba(0, 0, 0, 0.2);
+}
+
+.dpv-block-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dpv-block-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--dpv-tint);
+  color: var(--dpv-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dpv-block-head h2 {
+  margin: 0 !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dpv-muted) !important;
+}
+
+.dpv-section-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: var(--dpv-radius-btn);
+  background: var(--dpv-card);
+  border: 1px solid var(--dpv-card-border);
+  box-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.18);
+  color: var(--dpv-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 130ms ease, border-color 130ms ease;
+}
+
+.dpv-section-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--dpv-accent);
+}
+
+.dpv-section-btn .dpv-block-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.dpv-section-btn-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.dpv-section-btn-copy strong {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.dpv-section-btn-copy small {
+  font-size: 11px;
+  color: var(--dpv-muted);
+}
+
+/* Chips / List / Grid */
+.dpv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dpv-chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--dpv-tint);
+  color: var(--dpv-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.dpv-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dpv-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.dpv-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dpv-accent);
+}
+
+.dpv-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dpv-grid-chip {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--dpv-tint);
+  color: var(--dpv-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* About */
+.dpv-about-text {
+  margin: 0 !important;
+  font-size: 13px !important;
+  line-height: 1.55;
+  color: var(--dpv-ink) !important;
+  white-space: pre-line;
+}
+
+.dpv-about-text.is-compact {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dpv-about-text.is-card {
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: rgba(128, 128, 128, 0.08);
+}
+
+/* Posts */
+.dpv-post-cards,
+.dpv-post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dpv-post-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(128, 128, 128, 0.08);
+  text-decoration: none;
+  color: var(--dpv-ink);
+}
+
+.dpv-post-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dpv-post-copy small {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dpv-accent);
+}
+
+.dpv-post-copy strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Gallery */
+.dpv-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dpv-gallery-item {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: var(--dpv-ink);
+}
+
+.dpv-gallery-grid .dpv-gallery-item img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+.dpv-gallery-item strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dpv-gallery-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dpv-gallery-list .dpv-gallery-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.dpv-gallery-list img {
+  width: 52px;
+  height: 52px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+/* FAQ & Testimonials */
+.dpv-faq-list,
+.dpv-test-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dpv-faq-item {
+  border-radius: 11px;
+  background: rgba(128, 128, 128, 0.08);
+  padding: 9px 12px;
+}
+
+.dpv-faq-item summary {
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dpv-faq-item p {
+  margin: 6px 0 0 !important;
+  font-size: 12px !important;
+  color: var(--dpv-muted) !important;
+}
+
+.dpv-test-card {
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(128, 128, 128, 0.08);
+  border-left: 3px solid var(--dpv-accent);
+}
+
+.dpv-test-card p {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  font-style: italic;
+  color: var(--dpv-ink) !important;
+}
+
+.dpv-test-card footer {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.dpv-test-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.dpv-test-card footer span {
+  display: block;
+  color: var(--dpv-muted);
+  font-size: 10.5px;
+}
+
+.dpv-empty-hint {
+  margin: 0 !important;
+  font-size: 12px !important;
+  color: var(--dpv-muted) !important;
+  font-style: italic;
+}
+
+.dpv-powered {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding: 12px 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--dpv-muted);
+}
+
+.dpv-powered strong {
+  color: var(--dpv-ink);
+  font-weight: 800;
+}
+
+/* ---------- Button Popup Modal ---------- */
+
+.dpv-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10040;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(15, 16, 14, 0.62);
+  font-family: var(--dpv-font-body) !important;
+}
+
+.dpv-modal-backdrop * {
+  box-sizing: border-box;
+  font-family: var(--dpv-font-body) !important;
+}
+
+.dpv-modal {
+  width: min(460px, calc(100vw - 28px));
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  background: var(--dpv-bg);
+  color: var(--dpv-ink);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42);
+  overflow: hidden;
+}
+
+.dpv-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--dpv-card-border);
+}
+
+.dpv-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.dpv-modal-title .dpv-block-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+
+.dpv-modal-head h2 {
+  margin: 0 !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  font-family: var(--dpv-font-heading) !important;
+}
+
+.dpv-modal-head button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dpv-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.dpv-modal-body {
+  padding: 16px 18px 20px;
+  overflow: auto;
+}
+
+.dpv-modal-body .dpv-gallery-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* ---------- Fullscreen Photo Lightbox ---------- */
+
+.dpv-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: rgba(10, 10, 10, 0.9);
+}
+
+.dpv-lightbox img {
+  max-width: 92vw;
+  max-height: 78vh;
+  border-radius: 14px;
+  object-fit: contain;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.dpv-lightbox span {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.dpv-lightbox-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   5 NEW SIGNATURE PREMIUM TEMPLATES
+   ========================================================================== */
+
+/* 8. Bento Studio */
+.dpv-hero--bento-grid .dpv-cover {
+  height: 128px;
+  margin: 12px 14px 0;
+  border-radius: var(--dpv-radius-card);
+}
+
+.dpv-hero--bento-grid .dpv-identity {
+  margin: -38px 14px 0;
+  padding: 14px;
+  flex-direction: row;
+  text-align: left;
+  align-items: center;
+  gap: 12px;
+  border-radius: var(--dpv-radius-card);
+  background: var(--dpv-card);
+  border: 1px solid var(--dpv-card-border);
+  box-shadow: 0 10px 26px -16px rgba(0, 0, 0, 0.22);
+}
+
+.dpv-hero--bento-grid .dpv-avatar {
+  width: 64px;
+  height: 64px;
+  font-size: 24px;
+}
+
+.dpv-hero--bento-grid .dpv-identity-copy {
+  margin-top: 0;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.dpv-bento-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 14px 2px;
+}
+
+.dpv-bento-chip {
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: var(--dpv-card);
+  border: 1px solid var(--dpv-card-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.dpv-bento-chip strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--dpv-primary);
+}
+
+.dpv-bento-chip span {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--dpv-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* 9. Glass Luxe (Aurora Mesh + Frosted Glass) */
+.dpv-aurora-backdrop {
+  background:
+    radial-gradient(circle at 15% 18%, var(--dpv-accent) 0%, transparent 48%),
+    radial-gradient(circle at 86% 24%, var(--dpv-primary) 0%, transparent 52%),
+    radial-gradient(circle at 50% 90%, var(--dpv-accent) 0%, transparent 55%),
+    #111318;
+}
+
+.dpv-aurora-backdrop span {
+  background: rgba(12, 14, 18, 0.42);
+}
+
+.dpv--glass-luxe .dpv-hero,
+.dpv--glass-luxe .dpv-ctas,
+.dpv--glass-luxe .dpv-main-actions,
+.dpv--glass-luxe .dpv-social-bar,
+.dpv--glass-luxe .dpv-blocks,
+.dpv--glass-luxe .dpv-powered {
+  position: relative;
+  z-index: 2;
+}
+
+.dpv--glass-luxe .dpv-identity {
+  margin: 26px 16px 8px;
+  padding: 20px 16px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.45);
+}
+
+.dpv--glass-luxe .dpv-name,
+.dpv--glass-luxe .dpv-subtitle,
+.dpv--glass-luxe .dpv-block-head h2,
+.dpv--glass-luxe .dpv-action-label,
+.dpv--glass-luxe .dpv-about-text,
+.dpv--glass-luxe .dpv-powered {
+  color: #ffffff !important;
+}
+
+.dpv--glass-luxe .dpv-action-row,
+.dpv--glass-luxe .dpv-block,
+.dpv--glass-luxe .dpv-section-btn {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+/* 10. Editorial Serif (Magazine Cover) */
+.dpv-editorial-cover {
+  position: relative;
+  height: 280px;
+  overflow: hidden;
+  background: var(--dpv-primary);
+}
+
+.dpv-editorial-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.dpv-editorial-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 25%, rgba(0, 0, 0, 0.78) 100%);
+}
+
+.dpv-editorial-caption {
+  position: absolute;
+  inset: auto 18px 18px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dpv-editorial-caption .dpv-name {
+  color: #ffffff !important;
+  font-size: 28px !important;
+  line-height: 1.08;
+}
+
+.dpv-editorial-caption .dpv-subtitle {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+.dpv--editorial .dpv-block,
+.dpv--editorial .dpv-action-row,
+.dpv--editorial .dpv-section-btn {
+  border-radius: 4px;
+  box-shadow: none;
+  border: 0;
+  border-bottom: 1px solid var(--dpv-card-border);
+  background: transparent;
+}
+
+/* 11. Creator Spotlight (Glowing Halo) */
+.dpv-hero--spotlight .dpv-identity {
+  margin-top: 26px;
+  padding: 14px 18px 10px;
+}
+
+.dpv-hero--spotlight .dpv-avatar {
+  width: 112px;
+  height: 112px;
+  border: 4px solid #ffffff;
+  box-shadow:
+    0 0 0 7px color-mix(in srgb, var(--dpv-accent) 26%, transparent),
+    0 20px 38px -12px rgba(0, 0, 0, 0.35);
+}
+
+.dpv-hero--spotlight .dpv-name {
+  font-size: 26px !important;
+  letter-spacing: -0.03em;
+}
+
+.dpv--spotlight .dpv-cta-primary,
+.dpv--spotlight .dpv-cta-secondary {
+  border-radius: 999px;
+}
+
+/* 12. Gradient Wave */
+.dpv-hero--gradient-wave .dpv-cover {
+  height: 204px;
+}
+
+.dpv-hero--gradient-wave .dpv-cover-scrim {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--dpv-primary) 72%, transparent), color-mix(in srgb, var(--dpv-accent) 45%, transparent));
+}
+
+/* ==========================================================================
+   6 ULTRA-LUXURY SIGNATURE TEMPLATES (TOTAL: 18)
+   ========================================================================== */
+
+/* 13. Obsidian Gold (VIP Black & Champagne Gold) */
+.dpv--obsidian-gold .dpv-canvas {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.2) 0%, transparent 45%),
+    #0b0b0c;
+  color: #f5efe0;
+}
+
+.dpv-hero--obsidian-gold .dpv-identity {
+  margin-top: 28px;
+  padding: 20px 18px 12px;
+}
+
+.dpv-hero--obsidian-gold .dpv-avatar {
+  width: 106px;
+  height: 106px;
+  border: 3px solid #d4af37;
+  box-shadow: 0 0 0 6px rgba(212, 175, 55, 0.16), 0 18px 38px rgba(0, 0, 0, 0.65);
+}
+
+.dpv--obsidian-gold .dpv-role-eyebrow {
+  color: #e5c365 !important;
+  letter-spacing: 0.2em;
+}
+
+.dpv--obsidian-gold .dpv-name {
+  color: #fcf7ea !important;
+  font-size: 25px !important;
+}
+
+.dpv--obsidian-gold .dpv-subtitle,
+.dpv--obsidian-gold .dpv-powered {
+  color: rgba(245, 239, 224, 0.68) !important;
+}
+
+.dpv--obsidian-gold .dpv-cta-primary {
+  background: linear-gradient(135deg, #f3d77c 0%, #c89d2c 100%);
+  color: #16130b;
+  border: 0;
+}
+
+.dpv--obsidian-gold .dpv-cta-secondary,
+.dpv--obsidian-gold .dpv-action-row,
+.dpv--obsidian-gold .dpv-block,
+.dpv--obsidian-gold .dpv-section-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  color: #f5efe0;
+  box-shadow: none;
+}
+
+.dpv--obsidian-gold .dpv-block-icon {
+  background: rgba(212, 175, 55, 0.16);
+  color: #e5c365;
+}
+
+.dpv--obsidian-gold .dpv-block-head h2,
+.dpv--obsidian-gold .dpv-about-text,
+.dpv--obsidian-gold .dpv-action-label {
+  color: #f5efe0 !important;
+}
+
+/* 14. Neo Pop (Neo-Brutalist Creator) */
+.dpv--neo-brutal .dpv-canvas {
+  background: var(--dpv-tint);
+}
+
+.dpv-hero--neo-brutal .dpv-cover {
+  height: 150px;
+  border-bottom: 3px solid #111111;
+}
+
+.dpv-hero--neo-brutal .dpv-avatar {
+  width: 92px;
+  height: 92px;
+  border-radius: 22px;
+  border: 3px solid #111111;
+  box-shadow: 5px 5px 0 #111111;
+}
+
+.dpv--neo-brutal .dpv-role-eyebrow {
+  padding: 3px 10px;
+  border: 2px solid #111111;
+  background: #fde047;
+  color: #111111 !important;
+  box-shadow: 2px 2px 0 #111111;
+  border-radius: 6px;
+}
+
+.dpv--neo-brutal .dpv-cta-primary,
+.dpv--neo-brutal .dpv-cta-secondary,
+.dpv--neo-brutal .dpv-action-row,
+.dpv--neo-brutal .dpv-block,
+.dpv--neo-brutal .dpv-section-btn {
+  border: 2.5px solid #111111;
+  box-shadow: 4px 4px 0 #111111;
+  border-radius: 14px;
+}
+
+.dpv--neo-brutal .dpv-social-orb {
+  border: 2px solid #111111;
+  box-shadow: 3px 3px 0 #111111;
+}
+
+/* 15. Paper & Ink (Double-Framed Stationery) */
+.dpv--paper-luxe .dpv-canvas {
+  background:
+    linear-gradient(180deg, #faf6ee 0%, #f1eadc 100%);
+  padding: 14px;
+}
+
+.dpv-hero--paper-luxe .dpv-identity {
+  margin-top: 8px;
+  padding: 22px 16px 16px;
+  border: 1px solid rgba(30, 29, 26, 0.2);
+  outline: 1px solid rgba(30, 29, 26, 0.12);
+  outline-offset: -6px;
+  background: #fffdf8;
+}
+
+.dpv-hero--paper-luxe .dpv-avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
+  border: 1px solid rgba(30, 29, 26, 0.2);
+  padding: 4px;
+  background: #fffdf8;
+  box-shadow: none;
+}
+
+.dpv-hero--paper-luxe .dpv-avatar img {
+  border-radius: 8px;
+}
+
+.dpv--paper-luxe .dpv-block,
+.dpv--paper-luxe .dpv-action-row,
+.dpv--paper-luxe .dpv-section-btn {
+  border-radius: 4px;
+  border: 1px solid rgba(30, 29, 26, 0.16);
+  background: #fffdf8;
+  box-shadow: none;
+}
+
+/* 16. Cyber Neon (Glowing Grid Studio) */
+.dpv-cyber-backdrop {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    radial-gradient(circle at 20% 10%, rgba(34, 211, 238, 0.36) 0%, transparent 45%),
+    radial-gradient(circle at 82% 28%, rgba(232, 121, 249, 0.32) 0%, transparent 45%),
+    #08090f;
+  background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%, 100% 100%;
+}
+
+.dpv-cyber-backdrop span {
+  background: linear-gradient(180deg, rgba(8, 9, 15, 0.18), rgba(8, 9, 15, 0.72));
+}
+
+.dpv--cyber-glow .dpv-hero,
+.dpv--cyber-glow .dpv-ctas,
+.dpv--cyber-glow .dpv-main-actions,
+.dpv--cyber-glow .dpv-social-bar,
+.dpv--cyber-glow .dpv-blocks,
+.dpv--cyber-glow .dpv-powered {
+  position: relative;
+  z-index: 2;
+}
+
+.dpv-hero--cyber-glow .dpv-identity {
+  margin-top: 28px;
+}
+
+.dpv-hero--cyber-glow .dpv-avatar {
+  width: 102px;
+  height: 102px;
+  border: 3px solid #22d3ee;
+  box-shadow: 0 0 24px rgba(34, 211, 238, 0.55), 0 0 42px rgba(232, 121, 249, 0.35);
+}
+
+.dpv--cyber-glow .dpv-name,
+.dpv--cyber-glow .dpv-subtitle,
+.dpv--cyber-glow .dpv-action-label,
+.dpv--cyber-glow .dpv-block-head h2,
+.dpv--cyber-glow .dpv-about-text,
+.dpv--cyber-glow .dpv-powered {
+  color: #f8fafc !important;
+}
+
+.dpv--cyber-glow .dpv-action-row,
+.dpv--cyber-glow .dpv-block,
+.dpv--cyber-glow .dpv-section-btn {
+  background: rgba(17, 24, 39, 0.72);
+  border: 1px solid rgba(34, 211, 238, 0.38);
+  box-shadow: 0 0 18px -10px rgba(34, 211, 238, 0.55);
+  color: #f8fafc;
+}
+
+.dpv--cyber-glow .dpv-cta-primary {
+  background: linear-gradient(135deg, #22d3ee 0%, #c084fc 100%);
+  color: #07080f;
+}
+
+/* 17. Arch Gallery (Cathedral Portal Frame) */
+.dpv--arch-gallery .dpv-canvas {
+  background: linear-gradient(180deg, var(--dpv-tint) 0%, var(--dpv-bg) 52%);
+}
+
+.dpv-hero--arch-gallery .dpv-identity {
+  margin-top: 24px;
+  padding: 0 22px 10px;
+}
+
+.dpv-hero--arch-gallery .dpv-avatar {
+  width: 146px;
+  height: 178px;
+  border-radius: 999px 999px 20px 20px;
+  border: 5px solid #ffffff;
+  box-shadow: 0 22px 42px -18px rgba(0, 0, 0, 0.28);
+}
+
+.dpv-hero--arch-gallery .dpv-name {
+  font-size: 25px !important;
+  margin-top: 4px !important;
+}
+
+.dpv--arch-gallery .dpv-block,
+.dpv--arch-gallery .dpv-action-row,
+.dpv--arch-gallery .dpv-section-btn {
+  border-radius: 18px;
+  box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.16);
+}
+
+/* 18. Split Studio (Angled Banner + Rounded Square Portrait) */
+.dpv-hero--split-banner .dpv-cover {
+  height: 162px;
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 0 100%);
+}
+
+.dpv-hero--split-banner .dpv-identity {
+  margin-top: -64px;
+  padding: 0 18px 8px;
+  flex-direction: row;
+  align-items: flex-end;
+  text-align: left;
+  gap: 14px;
+}
+
+.dpv-hero--split-banner .dpv-avatar {
+  width: 86px;
+  height: 86px;
+  border-radius: 20px;
+  border: 4px solid #ffffff;
+}
+
+.dpv-hero--split-banner .dpv-identity-copy {
+  margin-top: 0;
+  align-items: flex-start;
+  padding-bottom: 4px;
+}
+
+.dpv--split-banner .dpv-block,
+.dpv--split-banner .dpv-action-row,
+.dpv--split-banner .dpv-section-btn {
+  border-left: 3.5px solid var(--dpv-primary);
+}
+
+/* ==========================================================================
+   4 ANIMATED CINEMATIC SHOWCASE TEMPLATES (TOTAL: 22)
+   ========================================================================== */
+
+/* 19. Cinema Iris (Spotlight Aperture Reveal) */
+@keyframes dpvIrisOpen {
+  0% {
+    clip-path: circle(0% at 50% 34%);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.92;
+  }
+  100% {
+    clip-path: circle(145% at 50% 34%);
+    opacity: 0;
+  }
+}
+
+.dpv-iris-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 42;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 34%, transparent 12%, #0a0b0f 75%);
+  animation: dpvIrisOpen 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dpv-iris-ring {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 180px;
+  height: 180px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid var(--dpv-accent);
+  opacity: 0.65;
+}
+
+.dpv--cinema-iris .dpv-canvas {
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--dpv-primary) 42%, #0b0c10) 0%, #0b0c10 56%);
+  color: #f5f5f5;
+}
+
+.dpv-hero--cinema-iris .dpv-identity {
+  margin-top: 32px;
+}
+
+.dpv-hero--cinema-iris .dpv-avatar {
+  width: 108px;
+  height: 108px;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.08), 0 22px 44px rgba(0, 0, 0, 0.55);
+}
+
+.dpv--cinema-iris .dpv-name,
+.dpv--cinema-iris .dpv-block-head h2,
+.dpv--cinema-iris .dpv-action-label,
+.dpv--cinema-iris .dpv-about-text {
+  color: #ffffff !important;
+}
+
+.dpv--cinema-iris .dpv-subtitle,
+.dpv--cinema-iris .dpv-powered {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
+.dpv--cinema-iris .dpv-action-row,
+.dpv--cinema-iris .dpv-block,
+.dpv--cinema-iris .dpv-section-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+/* 20. Silk Shimmer (Liquid Sheen Hero) */
+@keyframes dpvShimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.dpv-hero--silk-shimmer .dpv-cover::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 48%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  animation: dpvShimmerSweep 3.4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.dpv--silk-shimmer .dpv-block,
+.dpv--silk-shimmer .dpv-action-row,
+.dpv--silk-shimmer .dpv-section-btn {
+  border-radius: 18px;
+  box-shadow: 0 12px 26px -16px rgba(0, 0, 0, 0.2);
+}
+
+/* 21. Origami Fold (3D Unfold + Cascading Entrance) */
+@keyframes dpvUnfold {
+  0% {
+    opacity: 0;
+    transform: perspective(600px) rotateX(-16deg) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(600px) rotateX(0deg) translateY(0);
+  }
+}
+
+.dpv-hero--origami-fold .dpv-cover {
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%);
+  height: 178px;
+}
+
+.dpv--origami-fold .dpv-block,
+.dpv--origami-fold .dpv-action-row,
+.dpv--origami-fold .dpv-section-btn {
+  animation: dpvUnfold 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dpv--origami-fold .dpv-action-row:nth-child(2),
+.dpv--origami-fold .dpv-block:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.dpv--origami-fold .dpv-action-row:nth-child(3),
+.dpv--origami-fold .dpv-block:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+/* 22. Polaroid Studio (Gentle Floating Instant Frame) */
+@keyframes dpvFloatSoft {
+  0%, 100% {
+    transform: rotate(-3deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-1.5deg) translateY(-6px);
+  }
+}
+
+.dpv--polaroid-float .dpv-canvas {
+  background: radial-gradient(circle at 20% 0%, var(--dpv-tint), var(--dpv-bg) 58%);
+}
+
+.dpv-hero--polaroid-float .dpv-identity {
+  margin-top: 28px;
+}
+
+.dpv-hero--polaroid-float .dpv-avatar {
+  width: 124px;
+  height: 138px;
+  border-radius: 6px;
+  border: 6px solid #ffffff;
+  border-bottom: 22px solid #ffffff;
+  box-shadow: 0 20px 36px -14px rgba(0, 0, 0, 0.28);
+  animation: dpvFloatSoft 4.2s ease-in-out infinite;
+}
+
+.dpv-hero--polaroid-float .dpv-avatar img {
+  border-radius: 3px;
+}
+
+.dpv--polaroid-float .dpv-block,
+.dpv--polaroid-float .dpv-action-row,
+.dpv--polaroid-float .dpv-section-btn {
+  border-radius: 14px;
+  border: 1px solid rgba(30, 29, 26, 0.12);
+  box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.18);
+}
+
+/* 23. Ticket (Solid Deep Canvas + Notched Cinema-Ticket Action Rows) */
+.dpv--ticket .dpv-canvas {
+  background: var(--dpv-primary);
+  color: #ffffff;
+}
+
+.dpv-hero--ticket .dpv-cover {
+  height: 158px;
+}
+
+.dpv-hero--ticket .dpv-cover-scrim {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.34) 100%);
+}
+
+.dpv-hero--ticket .dpv-identity {
+  margin-top: -54px;
+  padding-bottom: 6px;
+}
+
+.dpv-hero--ticket .dpv-avatar {
+  width: 98px;
+  height: 98px;
+  border-radius: 999px;
+  border: 3px solid var(--dpv-primary);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.55),
+    0 14px 30px -10px rgba(0, 0, 0, 0.45);
+}
+
+.dpv--ticket .dpv-name {
+  color: #ffffff !important;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  margin-top: 8px;
+}
+
+.dpv--ticket .dpv-role-eyebrow {
+  color: rgba(255, 255, 255, 0.9) !important;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dpv--ticket .dpv-subtitle {
+  color: rgba(255, 255, 255, 0.78) !important;
+  font-size: 13px;
+}
+
+.dpv--ticket .dpv-ctas {
+  padding-top: 12px;
+  padding-bottom: 10px;
+}
+
+.dpv--ticket .dpv-cta-primary {
+  background: var(--dpv-tint) !important;
+  color: #10241d !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border-radius: 12px;
+  font-weight: 700;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.4);
+}
+
+.dpv--ticket .dpv-cta-secondary {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 12px;
+}
+
+.dpv--ticket .dpv-main-actions {
+  gap: 8px;
+}
+
+.dpv--ticket .dpv-action-row,
+.dpv--ticket .dpv-section-btn {
+  position: relative;
+  background: rgba(255, 255, 255, 0.14);
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  padding: 13px 22px;
+  -webkit-mask-image:
+    radial-gradient(circle 7px at 0 50%, transparent 97%, #000 100%),
+    radial-gradient(circle 7px at 100% 50%, transparent 97%, #000 100%);
+  -webkit-mask-size: 52% 100%;
+  -webkit-mask-position: left center, right center;
+  -webkit-mask-repeat: no-repeat;
+  mask-image:
+    radial-gradient(circle 7px at 0 50%, transparent 97%, #000 100%),
+    radial-gradient(circle 7px at 100% 50%, transparent 97%, #000 100%);
+  mask-size: 52% 100%;
+  mask-position: left center, right center;
+  mask-repeat: no-repeat;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.dpv--ticket .dpv-action-row:hover,
+.dpv--ticket .dpv-section-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.dpv--ticket .dpv-action-badge {
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.88) !important;
+  box-shadow: none;
+  width: 26px;
+  height: 26px;
+}
+
+.dpv--ticket .dpv-action-label {
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.dpv--ticket .dpv-muted-icon {
+  color: rgba(255, 255, 255, 0.56) !important;
+}
+
+.dpv--ticket .dpv-social-bar {
+  padding-top: 8px;
+  padding-bottom: 10px;
+}
+
+.dpv--ticket .dpv-social-orb {
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.42);
+}
+
+.dpv--ticket .dpv-block {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px dashed rgba(255, 255, 255, 0.28);
+  border-radius: 14px;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.dpv--ticket .dpv-block-head h2 {
+  color: rgba(255, 255, 255, 0.92) !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 11px !important;
+  font-weight: 800;
+}
+
+.dpv--ticket .dpv-block-icon {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: var(--dpv-tint) !important;
+}
+
+.dpv--ticket .dpv-about-text,
+.dpv--ticket .dpv-faq-item summary,
+.dpv--ticket .dpv-faq-item p,
+.dpv--ticket .dpv-post-copy strong,
+.dpv--ticket .dpv-testimonial-card p,
+.dpv--ticket .dpv-testimonial-card strong {
+  color: #ffffff !important;
+}
+
+.dpv--ticket .dpv-post-copy small,
+.dpv--ticket .dpv-testimonial-card small,
+.dpv--ticket .dpv-empty-hint,
+.dpv--ticket .dpv-powered {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
+.dpv--ticket .dpv-post-item,
+.dpv--ticket .dpv-faq-item,
+.dpv--ticket .dpv-testimonial-card {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.dpv--ticket .dpv-lang-pill {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+/* 24. Mesh Poster (Full-bleed Photo + Woven Halftone Mesh Texture) */
+.dpv--mesh-poster .dpv-canvas {
+  background: #1a1614;
+  color: #ffffff;
+}
+
+.dpv-mesh-backdrop img {
+  filter: none !important;
+  opacity: 0.72 !important;
+}
+
+.dpv-mesh-backdrop span {
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.2) 1.2px, transparent 1.2px),
+    linear-gradient(180deg, rgba(18, 14, 12, 0.35) 0%, rgba(18, 14, 12, 0.76) 100%) !important;
+  background-size: 6px 6px, 100% 100% !important;
+}
+
+.dpv--mesh-poster .dpv-hero,
+.dpv--mesh-poster .dpv-ctas,
+.dpv--mesh-poster .dpv-main-actions,
+.dpv--mesh-poster .dpv-social-bar,
+.dpv--mesh-poster .dpv-blocks,
+.dpv--mesh-poster .dpv-powered {
+  position: relative;
+  z-index: 2;
+}
+
+.dpv-hero--mesh-poster .dpv-identity {
+  margin-top: 32px;
+}
+
+.dpv-hero--mesh-poster .dpv-avatar {
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+.dpv--mesh-poster .dpv-name,
+.dpv--mesh-poster .dpv-role-eyebrow,
+.dpv--mesh-poster .dpv-subtitle,
+.dpv--mesh-poster .dpv-powered {
+  color: #ffffff !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+.dpv--mesh-poster .dpv-action-row,
+.dpv--mesh-poster .dpv-section-btn {
+  background: rgba(255, 252, 245, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 8px;
+  color: #1e1d1a;
+  backdrop-filter: blur(6px);
+}
+
+.dpv--mesh-poster .dpv-action-label {
+  color: #1e1d1a !important;
+  font-weight: 700;
+}
+
+.dpv--mesh-poster .dpv-block {
+  background: rgba(255, 252, 245, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  color: #1e1d1a;
+}
+
+/* 25. Stitched Card (Dark Rounded Photo Hero + Dashed Wireframe Cards) */
+.dpv--stitched-card .dpv-canvas {
+  background: #fbf7f0;
+  padding: 14px 12px 24px;
+}
+
+.dpv-hero--stitched-card {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  min-height: 228px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 18px;
+  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.4);
+}
+
+.dpv-hero--stitched-card .dpv-cover {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  z-index: 0;
+}
+
+.dpv-hero--stitched-card .dpv-cover-scrim {
+  background: linear-gradient(180deg, rgba(16, 18, 22, 0.34) 0%, rgba(16, 18, 22, 0.82) 100%);
+}
+
+.dpv-hero--stitched-card .dpv-identity {
+  position: relative;
+  z-index: 2;
+  margin-top: 22px;
+}
+
+.dpv-hero--stitched-card .dpv-avatar {
+  width: 78px;
+  height: 78px;
+  border: 3px solid rgba(255, 255, 255, 0.88);
+}
+
+.dpv--stitched-card .dpv-name,
+.dpv--stitched-card .dpv-subtitle,
+.dpv--stitched-card .dpv-role-eyebrow {
+  color: #ffffff !important;
+}
+
+.dpv--stitched-card .dpv-cta-primary {
+  border-radius: 999px;
+}
+
+.dpv--stitched-card .dpv-cta-secondary {
+  border: 1.5px dashed var(--dpv-primary) !important;
+  border-radius: 999px;
+  background: transparent !important;
+  color: var(--dpv-primary) !important;
+}
+
+.dpv--stitched-card .dpv-action-row,
+.dpv--stitched-card .dpv-section-btn,
+.dpv--stitched-card .dpv-block {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px dashed color-mix(in srgb, var(--dpv-primary) 48%, #c9c0ae);
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+/* 26. Hairline Mono (Crisp Flat Editorial Wireframe, Zero Shadow) */
+.dpv--hairline-mono .dpv-canvas {
+  background: #ffffff;
+}
+
+.dpv-hero--hairline-mono .dpv-cover {
+  height: 152px;
+}
+
+.dpv-hero--hairline-mono .dpv-avatar {
+  border: 2px solid #1e1d1a;
+  box-shadow: none;
+}
+
+.dpv--hairline-mono .dpv-cta-primary {
+  background: #ffffff !important;
+  color: #1e1d1a !important;
+  border: 1px solid #1e1d1a !important;
+  border-radius: 4px;
+  box-shadow: none !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+}
+
+.dpv--hairline-mono .dpv-cta-secondary {
+  background: #ffffff !important;
+  color: #1e1d1a !important;
+  border: 1px solid #1e1d1a !important;
+  border-radius: 4px;
+  box-shadow: none !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+}
+
+.dpv--hairline-mono .dpv-action-row,
+.dpv--hairline-mono .dpv-section-btn,
+.dpv--hairline-mono .dpv-block {
+  background: #ffffff;
+  border: 1px solid rgba(30, 29, 26, 0.42);
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.dpv--hairline-mono .dpv-action-badge {
+  background: transparent !important;
+  color: #1e1d1a !important;
+  border: 1px solid rgba(30, 29, 26, 0.22);
+  border-radius: 4px;
+}
+
+/* 27. Petal Pill (Soft Pastel Botanical Canvas + Full-Pill Rows) */
+.dpv--petal-pill .dpv-canvas {
+  background:
+    radial-gradient(ellipse 18px 8px at 14% 28%, color-mix(in srgb, var(--dpv-accent) 26%, transparent) 60%, transparent 62%),
+    radial-gradient(ellipse 16px 7px at 84% 44%, color-mix(in srgb, var(--dpv-accent) 22%, transparent) 60%, transparent 62%),
+    radial-gradient(ellipse 14px 6px at 22% 72%, color-mix(in srgb, var(--dpv-accent) 24%, transparent) 60%, transparent 62%),
+    radial-gradient(ellipse 18px 8px at 78% 82%, color-mix(in srgb, var(--dpv-accent) 20%, transparent) 60%, transparent 62%),
+    var(--dpv-tint);
+}
+
+.dpv--petal-pill .dpv-cta-primary,
+.dpv--petal-pill .dpv-cta-secondary {
+  border-radius: 999px;
+}
+
+.dpv--petal-pill .dpv-action-row,
+.dpv--petal-pill .dpv-section-btn {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid color-mix(in srgb, var(--dpv-primary) 18%, #ffffff);
+  box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.14);
+}
+
+.dpv--petal-pill .dpv-block {
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+}
+
+/* 28. Aqua Glass (Glossy 3D Frosted Pillowed Cards & Buttons) */
+.dpv--aqua-glass .dpv-canvas {
+  background:
+    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--dpv-accent) 28%, #ffffff), transparent 48%),
+    radial-gradient(circle at 92% 64%, color-mix(in srgb, var(--dpv-primary) 18%, #ffffff), transparent 52%),
+    linear-gradient(180deg, var(--dpv-bg) 0%, var(--dpv-tint) 100%);
+}
+
+.dpv--aqua-glass .dpv-cta-primary {
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--dpv-primary) 78%, #ffffff) 0%, var(--dpv-primary) 100%) !important;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.18),
+    0 14px 26px -12px color-mix(in srgb, var(--dpv-primary) 55%, transparent) !important;
+}
+
+.dpv--aqua-glass .dpv-action-row,
+.dpv--aqua-glass .dpv-section-btn {
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.56) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 6px color-mix(in srgb, var(--dpv-primary) 12%, transparent),
+    0 12px 24px -14px rgba(15, 23, 42, 0.25);
+  backdrop-filter: blur(10px);
+}
+
+.dpv--aqua-glass .dpv-block {
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.52) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 14px 30px -18px rgba(15, 23, 42, 0.24);
+  backdrop-filter: blur(12px);
+}
+
+/* 29. Double Frame (Dark Matte Canvas + Double Inset White Borders) */
+.dpv--double-frame .dpv-canvas {
+  background: color-mix(in srgb, var(--dpv-primary) 34%, #141920);
+  color: #ffffff;
+}
+
+.dpv-double-backdrop span {
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--dpv-primary) 55%, transparent) 0%, rgba(16, 20, 26, 0.96) 72%) !important;
+}
+
+.dpv--double-frame .dpv-hero,
+.dpv--double-frame .dpv-ctas,
+.dpv--double-frame .dpv-main-actions,
+.dpv--double-frame .dpv-social-bar,
+.dpv--double-frame .dpv-blocks,
+.dpv--double-frame .dpv-powered {
+  position: relative;
+  z-index: 2;
+}
+
+.dpv-hero--double-frame .dpv-identity {
+  margin-top: 32px;
+}
+
+.dpv-hero--double-frame .dpv-avatar {
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+}
+
+.dpv--double-frame .dpv-name,
+.dpv--double-frame .dpv-subtitle,
+.dpv--double-frame .dpv-role-eyebrow,
+.dpv--double-frame .dpv-action-label,
+.dpv--double-frame .dpv-block-head h2,
+.dpv--double-frame .dpv-about-text,
+.dpv--double-frame .dpv-powered {
+  color: #f8fafc !important;
+}
+
+.dpv--double-frame .dpv-action-row,
+.dpv--double-frame .dpv-section-btn,
+.dpv--double-frame .dpv-block {
+  background: rgba(15, 20, 27, 0.86);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 3px rgba(15, 20, 27, 0.95),
+    inset 0 0 0 4.5px rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+}
+
+.dpv--double-frame .dpv-muted-icon {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+/* 30. Bronze Luxe (Dark Espresso/Bronze + Champagne Gold Horizontal Bars) */
+.dpv--bronze-luxe .dpv-canvas {
+  background: linear-gradient(180deg, #16130d 0%, #2a2211 52%, #17130c 100%);
+  color: #f6eedc;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+}
+
+.dpv-hero--bronze-luxe .dpv-cover {
+  height: 162px;
+  margin: 12px 12px 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+}
+
+.dpv-hero--bronze-luxe .dpv-avatar {
+  border: 2.5px solid #d4af37;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+.dpv--bronze-luxe .dpv-name,
+.dpv--bronze-luxe .dpv-block-head h2,
+.dpv--bronze-luxe .dpv-action-label,
+.dpv--bronze-luxe .dpv-about-text {
+  color: #faf3e0 !important;
+}
+
+.dpv--bronze-luxe .dpv-role-eyebrow,
+.dpv--bronze-luxe .dpv-subtitle,
+.dpv--bronze-luxe .dpv-powered {
+  color: #dfbe68 !important;
+}
+
+.dpv--bronze-luxe .dpv-cta-primary,
+.dpv--bronze-luxe .dpv-cta-secondary {
+  background: linear-gradient(135deg, #d7b24d 0%, #9b7a24 100%) !important;
+  color: #161208 !important;
+  border: 1px solid #f0d78c !important;
+  border-radius: 8px;
+  font-weight: 800;
+}
+
+.dpv--bronze-luxe .dpv-action-row,
+.dpv--bronze-luxe .dpv-section-btn,
+.dpv--bronze-luxe .dpv-block {
+  background: rgba(188, 152, 58, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  border-radius: 12px;
+  color: #faf3e0;
+}
+
+/* 31. Scallop Offset (Scalloped Curtain Banner + Hard-Offset Pill Buttons) */
+.dpv--scallop-offset .dpv-canvas {
+  background: #f5f6f7;
+}
+
+.dpv-hero--scallop-offset .dpv-cover {
+  height: 170px;
+}
+
+.dpv--scallop-offset .dpv-cta-primary,
+.dpv--scallop-offset .dpv-cta-secondary {
+  border: 1.5px solid #1e1d1a !important;
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 #1e1d1a !important;
+}
+
+.dpv--scallop-offset .dpv-cta-primary {
+  background: #ffffff !important;
+  color: #1e1d1a !important;
+}
+
+.dpv--scallop-offset .dpv-cta-secondary {
+  background: var(--dpv-tint) !important;
+  color: #1e1d1a !important;
+}
+
+.dpv--scallop-offset .dpv-action-row,
+.dpv--scallop-offset .dpv-section-btn,
+.dpv--scallop-offset .dpv-block {
+  background: #ffffff;
+  border: 1px solid #d7dce2;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.16);
+}
+
+/* ---------- Shared Theme Inheritance for Business / Professional Extra Sections ---------- */
+.dpv-extra {
+  --pdp-ink: var(--dpv-ink);
+  --pdp-muted: var(--dpv-muted);
+  --pdp-surface: var(--dpv-card);
+  --pdp-border: var(--dpv-card-border);
+  --pdp-accent: var(--dpv-primary);
+  --pdp-accent-foreground: var(--dpv-primary-fg);
+  --pdp-accent-readable: var(--dpv-primary);
+  --pdp-stone: var(--dpv-tint);
+  --pdp-display: var(--dpv-font-heading);
+  --pdp-body: var(--dpv-font-body);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 6px 14px 10px;
+}
+
+.dpv-extra .pdp-section {
+  margin-top: 0 !important;
+  padding: 16px !important;
+  border: 1px solid var(--dpv-card-border) !important;
+  border-radius: var(--dpv-radius-card) !important;
+  background: var(--dpv-card) !important;
+  color: var(--dpv-ink);
+}
+
+.dpv-extra .pdp-section h2,
+.dpv-extra .pdp-section h3,
+.dpv-extra .pdp-section b,
+.dpv-extra .pdp-section strong {
+  color: var(--dpv-ink);
+}
+
+.dpv-extra .pdp-section h2 {
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  margin: 0 0 10px !important;
+}
+
+.dpv-extra .pdp-section h3 {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+.dpv-extra .pdp-section p,
+.dpv-extra .pdp-section small {
+  color: var(--dpv-muted);
+  font-size: 13px !important;
+}
+
+.dpv-extra .pdp-grid {
+  grid-template-columns: 1fr !important;
+  gap: 10px !important;
+}
+
+.dpv-extra .pdp-item {
+  border-radius: 12px !important;
+  padding: 12px !important;
+  border-color: var(--dpv-card-border) !important;
+  background: rgba(128, 128, 128, 0.04) !important;
+}
+
+.dpv-extra .pdp-contact {
+  padding: 2px 4px !important;
+  margin: 0 !important;
+  font-size: 13px !important;
+}
+
+.dpv-extra .pdp-contact a,
+.dpv-extra .pdp-item a,
+.dpv-extra .pdp-company a {
+  color: var(--dpv-primary);
+}
+
+.dpv-extra .pdp-loc-extras {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.dpv-extra .pdp-loc-card,
+.dpv-extra .pdp-loc-action-row,
+.dpv-extra .pdp-hours {
+  background: var(--dpv-card);
+  border-color: var(--dpv-card-border);
+  color: var(--dpv-ink);
+}
+
+/* Dark-canvas templates override inner extra-section ink cleanly */
+.dpv--blinq-classic .dpv-extra,
+.dpv--obsidian-gold .dpv-extra,
+.dpv--cyber-glow .dpv-extra,
+.dpv--cinema-iris .dpv-extra,
+.dpv--ticket .dpv-extra,
+.dpv--double-frame .dpv-extra,
+.dpv--bronze-luxe .dpv-extra,
+.dpv-mode--dark .dpv-extra {
+  --pdp-ink: #f8fafc;
+  --pdp-muted: rgba(248, 250, 252, 0.72);
+  --pdp-surface: rgba(255, 255, 255, 0.08);
+  --pdp-border: rgba(255, 255, 255, 0.16);
+}
+
+.dpv--ticket .dpv-extra .pdp-section {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1.5px dashed rgba(255, 255, 255, 0.28) !important;
+}
+
+.dpv--double-frame .dpv-extra .pdp-section {
+  background: rgba(15, 20, 27, 0.86) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.82) !important;
+}
+
+.dpv--bronze-luxe .dpv-extra .pdp-section {
+  background: rgba(188, 152, 58, 0.12) !important;
+  border: 1px solid rgba(212, 175, 55, 0.38) !important;
+}
+
+.dpv--stitched-card .dpv-extra .pdp-section {
+  background: rgba(255, 255, 255, 0.76) !important;
+  border: 1.5px dashed color-mix(in srgb, var(--dpv-primary) 48%, #c9c0ae) !important;
+}
+
+.dpv--mesh-poster .dpv-extra {
+  position: relative;
+  z-index: 2;
+}
+
+.dpv--mesh-poster .dpv-extra .pdp-section {
+  background: rgba(255, 252, 245, 0.92) !important;
+  border-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+.dpv--blinq-classic .dpv-extra,
+.dpv--glass-luxe .dpv-extra,
+.dpv--cyber-glow .dpv-extra,
+.dpv--double-frame .dpv-extra {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- Structured Safety & Career Blocks ---------- */
+.dpv-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dpv-kv-list,
+.dpv-career-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dpv-kv-card,
+.dpv-career-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(128, 128, 128, 0.08);
+  border: 1px solid var(--dpv-card-border);
+}
+
+.dpv-kv-card.is-alert {
+  border-left: 3px solid #dc2626;
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.dpv-kv-card small,
+.dpv-career-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--dpv-muted);
+}
+
+.dpv-kv-card strong,
+.dpv-career-card strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dpv-ink);
+  overflow-wrap: anywhere;
+}
+
+.dpv-career-meta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--dpv-muted);
+}
+
+.dpv-career-desc {
+  margin: 4px 0 0 !important;
+  font-size: 12px !important;
+  line-height: 1.45;
+  color: var(--dpv-ink) !important;
+}
+
+.dpv-career-link {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--dpv-primary);
+  text-decoration: none;
+}
+
+.dpv-map-embed {
+  width: 100%;
+  height: 180px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--dpv-card-border);
+}
+
+.dpv-map-embed iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.dpv-map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dpv-map-btn {
+  margin-top: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--dpv-card-border);
+  background: var(--dpv-card);
+  color: var(--dpv-ink);
+}
+
+.dpv-map-btn.is-primary {
+  background: var(--dpv-primary);
+  border-color: var(--dpv-primary);
+  color: var(--dpv-primary-fg);
+}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { geoNaturalEarth1, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import worldAtlas from "world-atlas/countries-110m.json";
@@ -35,6 +35,8 @@ export default function TopBuyingRegionsMap({
 }) {
   const [selectedCode, setSelectedCode] = useState(regions[0]?.code || "US");
   const [hoverInfo, setHoverInfo] = useState(null);
+  const svgRef = useRef(null);
+  const svgRectRef = useRef(null);
 
   const regionByIso = useMemo(() => {
     const map = new Map();
@@ -44,7 +46,7 @@ export default function TopBuyingRegionsMap({
     return map;
   }, [regions]);
 
-  const { features, pathGen } = useMemo(() => {
+  const mapPaths = useMemo(() => {
     const geo = feature(worldAtlas, worldAtlas.objects.countries);
     // Drop Antarctica (010) for clean balanced framing matching the reference.
     geo.features = geo.features.filter((f) => String(f.id) !== "010");
@@ -55,24 +57,36 @@ export default function TopBuyingRegionsMap({
       ],
       geo
     );
-    return { features: geo.features, pathGen: geoPath(projection) };
+    const pathGen = geoPath(projection);
+    return geo.features
+      .map((f) => ({
+        id: f.id,
+        isoId: String(f.id).padStart(3, "0"),
+        name: f.properties?.name || "Region",
+        d: pathGen(f),
+      }))
+      .filter((item) => item.d);
   }, []);
 
   const activeRegion =
     regions.find((r) => r.code === selectedCode) || regions[0] || null;
 
-  function handleCountryMove(event, f) {
-    const rect = event.currentTarget.ownerSVGElement.getBoundingClientRect();
+  function cacheSvgRect() {
+    if (svgRef.current) svgRectRef.current = svgRef.current.getBoundingClientRect();
+  }
+
+  function handleCountryMove(event, item) {
+    const rect = svgRectRef.current || svgRef.current?.getBoundingClientRect();
+    if (!rect) return;
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-    const isoId = String(f.id).padStart(3, "0");
-    const matched = regionByIso.get(isoId);
+    const matched = regionByIso.get(item.isoId);
     setHoverInfo({
       x,
       y,
       w: rect.width || MAP_W,
-      isoId,
-      countryName: matched?.name || f.properties?.name || "Region",
+      isoId: item.isoId,
+      countryName: matched?.name || item.name,
       matched,
     });
   }
@@ -98,28 +112,30 @@ export default function TopBuyingRegionsMap({
         {/* Interactive Choropleth Map */}
         <div className="relative flex items-center justify-center lg:col-span-6">
           <svg
+            ref={svgRef}
             viewBox={`0 0 ${MAP_W} ${MAP_H}`}
             className="h-auto w-full max-w-[540px] select-none overflow-visible"
             role="img"
             aria-label="Top buying regions world map"
-            onMouseLeave={() => setHoverInfo(null)}
+            onMouseEnter={cacheSvgRect}
+            onMouseLeave={() => {
+              svgRectRef.current = null;
+              setHoverInfo(null);
+            }}
           >
-            {features.map((f) => {
-              const isoId = String(f.id).padStart(3, "0");
-              const matched = regionByIso.get(isoId);
+            {mapPaths.map((item) => {
+              const matched = regionByIso.get(item.isoId);
               const isSelected = matched && matched.code === selectedCode;
-              const isHovered = hoverInfo?.isoId === isoId;
-              const d = pathGen(f);
-              if (!d) return null;
+              const isHovered = hoverInfo?.isoId === item.isoId;
               return (
                 <path
-                  key={f.id || f.properties?.name}
-                  d={d}
+                  key={item.id || item.name}
+                  d={item.d}
                   fill={fillForShare(matched?.pct || 0, isSelected || isHovered)}
                   stroke={isHovered || isSelected ? "#8a5a08" : "#fdfbf5"}
                   strokeWidth={isHovered || isSelected ? 0.9 : 0.45}
                   className="cursor-pointer transition-colors duration-150"
-                  onMouseMove={(e) => handleCountryMove(e, f)}
+                  onMouseMove={(e) => handleCountryMove(e, item)}
                   onClick={() => {
                     if (matched) setSelectedCode(matched.code);
                   }}

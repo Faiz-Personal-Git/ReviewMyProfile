@@ -20,7 +20,7 @@ function ToolButton({ title, active, disabled, onClick, children }) {
   return <button type="button" className={`rte__tool ${active ? "is-active" : ""}`} title={title} aria-label={title} disabled={disabled} onClick={onClick}>{children}</button>;
 }
 
-export default function RichTextEditor({ value = "", onChange, onUploadImage, label = "Description", height = 360, disabled = false, name = "richText" }) {
+export default function RichTextEditor({ value = "", onChange, onUploadImage, label = "Description", height = 360, disabled = false, name = "richText", statusText = "Changes save automatically with this item" }) {
   const fileInputRef = useRef(null);
   const onChangeRef = useRef(onChange);
   const onUploadImageRef = useRef(onUploadImage);
@@ -85,7 +85,7 @@ export default function RichTextEditor({ value = "", onChange, onUploadImage, la
     setSourceMode(true);
   };
 
-  if (!editor) return <div className="rte"><label className="rte__label" htmlFor={`${name}-editor`}>{label}</label><div className="rte__loading"><Loader variant="inline" label="Loading rich text editor" /></div></div>;
+  if (!editor) return <div className="rte">{label && <label className="rte__label" htmlFor={`${name}-editor`}>{label}</label>}<div className="rte__loading"><Loader variant="inline" label="Loading rich text editor" /></div></div>;
   const isDisabled = disabled || uploading;
   const setLink = () => {
     const current = editor.getAttributes("link").href || "";
@@ -96,7 +96,7 @@ export default function RichTextEditor({ value = "", onChange, onUploadImage, la
   };
 
   return <div className="rte">
-    <label className="rte__label" htmlFor={`${name}-editor`}>{label}</label>
+    {label && <label className="rte__label" htmlFor={`${name}-editor`}>{label}</label>}
     <div className={`rte__shell ${disabled ? "is-disabled" : ""}`}>
       <div className="rte__toolbar" role="toolbar" aria-label="Rich text formatting">
         <ToolButton title="Undo" disabled={disabled || !editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}><Undo2 /></ToolButton>
@@ -129,7 +129,7 @@ export default function RichTextEditor({ value = "", onChange, onUploadImage, la
       </div>
       {onUploadImage && <div className="rte__upload-row"><button type="button" className="rte__upload" disabled={isDisabled} onClick={() => fileInputRef.current?.click()}><UploadCloud size={15} />{uploading ? "Uploading image…" : "Upload image"}</button><span>JPG, PNG or WebP · up to 5 MB · resize images after inserting</span><input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" disabled={isDisabled} onChange={uploadImage} /></div>}
       {sourceMode ? <textarea className="rte__source" id={`${name}-editor`} name={name} value={source} onChange={(event) => { setSource(event.target.value); onChangeRef.current?.(event.target.value); }} disabled={disabled} spellCheck={false} aria-label={`${label} HTML source`} style={{ minHeight: height }} /> : <EditorContent editor={editor} id={`${name}-editor`} className="rte__content" style={{ minHeight: height }} />}
-      <div className="rte__status">{sourceMode ? "HTML source" : "Rich text"}<span>Changes save with the blog</span></div>
+      <div className="rte__status">{sourceMode ? "HTML source" : "Rich text"}<span>{statusText}</span></div>
     </div>
   </div>;
 }

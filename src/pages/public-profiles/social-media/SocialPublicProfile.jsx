@@ -4,6 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { apiAssetUrl, apiRequest } from "../../../api/client.js";
 import Loader from "../../../components/common/Loader.jsx";
+import {
+  DynamicProfileView,
+  socialProfileToBuilder,
+} from "../../../components/profile-builder/index.js";
 import "./SocialPublicProfile.css";
 
 const SOCIAL_PROFILE_THEMES = {
@@ -585,271 +589,22 @@ export default function SocialPublicProfile() {
   const hasEmail = Boolean(profile.email);
   const totalItems = profileLinks.length + (hasEmail ? 1 : 0);
 
+  const { builderProfile, builderConfig } = socialProfileToBuilder(
+    profile,
+    profile.builderConfig
+  );
   return (
-    <main
-      className={`sm-page sm-theme--${themeId}`}
-      style={themeVars}
-    >
-      <section className="sm-profile">
-
-        {/* TOP BAR */}
-        <header className="sm-topbar">
-          <Link to="/" className="sm-logo">
-
-          </Link>
-
-          <div className="sm-top-actions">
-            <button
-              type="button"
-              className="sm-top-action"
-              aria-label="Share profile"
-              onClick={() => setShareOpen(true)}
-            >
-              <ShareIcon />
-            </button>
-          </div>
-        </header>
-
-        {/* HERO */}
-        <section className="sm-hero">
-          <div className="sm-cover">
-            {photo ? (
-              <img
-                className="sm-cover-image"
-                src={photo}
-                alt={fullName}
-              />
-            ) : (
-              <div className="sm-cover-placeholder">
-                {initials}
-              </div>
-            )}
-
-            <div className="sm-cover-overlay" />
-
-            {/* Dynamic initials */}
-            <div className="sm-cover-meta sm-cover-meta--left">
-              {initials} / 01
-            </div>
-
-            <div className="sm-cover-meta sm-cover-meta--right">
-              @ BLINQ PROFILE
-            </div>
-          </div>
-
-          {/* PROFILE INFO */}
-          <div className="sm-hero-content">
-            <div className="sm-identity-label">
-              Social · PROFILE
-            </div>
-
-            <h1 className="sm-name">
-              {fullName}
-            </h1>
-
-            {/* Dynamic display name */}
-            <div className="sm-name-accent">
-              <span />
-              <span>@{profile.slug}</span>
-              <span />
-            </div>
-
-            {profile.bio && (
-              <p className="sm-bio">
-                {profile.bio}
-              </p>
-            )}
-
-            {/* TOP FOUR SOCIAL BUTTONS */}
-            {quickSocials.length > 0 && (
-              <div className="sm-quick-socials">
-                {quickSocials.map((link) => (
-                  <a
-                    key={link._id || link.url}
-                    href={getAppAwareUrl(link.platform, link.url)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`sm-quick-social sm-social--${platformClass(link.platform)}`}
-                    aria-label={link.platform}
-                    onClick={() => trackLinkClick(link)}
-                  >
-                    <SocialIcon platform={link.platform} size={15} />
-                    <span>{link.label || link.platform}</span>
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* ELSEWHERE LINKS */}
-        <section className="sm-links-section">
-          <div className="sm-section-heading">
-            <span>ELSEWHERE</span>
-            <span>{String(totalItems).padStart(2, "0")}</span>
-          </div>
-
-          <div className="sm-links">
-            {/* Dynamic profile links */}
-            {profileLinks.map((link, index) => {
-              const platform = platformClass(link.platform);
-
-              return (
-                <a
-                  key={link._id || link.url}
-                  href={getAppAwareUrl(link.platform, link.url)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="sm-link"
-                  onClick={() => trackLinkClick(link)}
-                >
-                  <span className="sm-link-number">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-
-                  <span className={`sm-link-icon sm-link-icon--${platform}`}>
-                    <SocialIcon platform={link.platform} size={18} />
-                  </span>
-
-                  <span className="sm-link-content">
-                    <strong>{link.label || link.platform}</strong>
-                    <small>{link.platform || "Connect with me"}</small>
-                  </span>
-
-                  <span className="sm-link-arrow">↗</span>
-                </a>
-              );
-            })}
-
-            {/* EMAIL - EXPANDABLE */}
-            {hasEmail && (
-              <div className="sm-email-wrapper">
-                <button
-                  type="button"
-                  className="sm-link sm-email-trigger"
-                  onClick={() => setEmailExpanded((previous) => !previous)}
-                  aria-expanded={emailExpanded}
-                >
-                  <span className="sm-link-number">
-                    {String(profileLinks.length + 1).padStart(2, "0")}
-                  </span>
-
-                  <span className="sm-link-icon sm-link-icon--email">
-                    <SocialIcon platform="Email" size={18} />
-                  </span>
-
-                  <span className="sm-link-content">
-                    <strong>Email</strong>
-                    <small>Let's talk directly</small>
-                  </span>
-
-                  <span className="sm-link-arrow">
-                    {emailExpanded ? "−" : "↗"}
-                  </span>
-                </button>
-
-                {emailExpanded && (
-                  <div className="sm-email-expanded">
-                    <div className="sm-email-address">
-                      <a
-                        className="sm-email-value"
-                        href={`mailto:${profile.email}`}
-                      >
-                        {profile.email}
-                      </a>
-
-                      <a
-                        className="sm-email-open"
-                        href={`mailto:${profile.email}`}
-                      >
-                        Open email ↗
-                      </a>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* DYNAMIC FOOTER */}
-        <footer className="sm-footer">
-          <span className="sm-footer-brand">
-            {initials}
-          </span>
-
-          <span className="sm-footer-handle">
-            {displayName}
-          </span>
-
-          <span className="sm-footer-line" />
-
-          <span className="sm-footer-year">
-            {new Date().getFullYear()}
-          </span>
-        </footer>
-      </section>
-
-      {/* SHARE MODAL */}
-      {shareOpen && (
-        <div
-          className="sm-share-overlay"
-          onClick={() => setShareOpen(false)}
-        >
-          <section
-            className="sm-share-modal"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="sm-share-modal-head">
-              <div>
-                <small>PROFILE SHARING</small>
-                <h2>Share profile</h2>
-              </div>
-
-              <button
-                type="button"
-                className="sm-share-close"
-                onClick={() => setShareOpen(false)}
-                aria-label="Close"
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="sm-share-url">
-              <span className="sm-share-url-icon">↗</span>
-
-              <div>
-                <small>PROFILE LINK</small>
-                <strong>{window.location.href}</strong>
-              </div>
-
-              <button type="button" onClick={copyProfileLink}>
-                {copied ? "COPIED" : "COPY"}
-              </button>
-            </div>
-
-            <div className="sm-share-preview">
-              {photo && <img src={photo} alt={fullName} />}
-
-              <div className="sm-share-preview-info">
-                <small>CONNECT WITH</small>
-                <h3>{fullName}</h3>
-                <span>Digital Identity</span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              className="sm-share-main"
-              onClick={shareProfile}
-            >
-              <ShareIcon />
-              Share profile
-            </button>
-          </section>
-        </div>
-      )}
-    </main>
+    <DynamicProfileView
+      profile={builderProfile}
+      builderConfig={builderConfig}
+      onShare={shareProfile}
+      onSaveContact={copyProfileLink}
+      onTrack={(_, key) => {
+        const matched = profileLinks.find(
+          (l) => key && String(key).includes(l.label || l.platform || "")
+        );
+        if (matched) trackLinkClick(matched);
+      }}
+    />
   );
 }

@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { useDashboardNav } from "./DashboardNavContext.js";
+import { useDashboardI18n } from "./dashboardI18n.js";
 
 /**
  * Shared Button Templates — consistent across every dashboard tab & table.
@@ -52,6 +53,7 @@ export function PageHeader({
   actions,
 }) {
   const { goHome } = useDashboardNav();
+  const { t } = useDashboardI18n();
 
   return (
     <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -88,11 +90,11 @@ export function PageHeader({
                       onClick={handleClick}
                       className="cursor-pointer border-0 bg-transparent p-0 text-[12.5px] font-medium text-[#7e7769] transition hover:text-[#1e1d1a] hover:underline"
                     >
-                      {label}
+                      {t(label)}
                     </button>
                   ) : (
                     <span className={isLast ? "font-semibold text-[#46433c]" : ""}>
-                      {label}
+                      {t(label)}
                     </span>
                   )}
                 </span>
@@ -102,7 +104,7 @@ export function PageHeader({
         ) : null}
 
         <h1 className="text-[30px] font-extrabold leading-tight tracking-[-0.03em] text-[#1e1d1a] sm:text-[34px]">
-          {title}
+          {t(title)}
           <span className="text-[#eab308]">.</span>
         </h1>
       </div>

@@ -443,7 +443,7 @@ export default function ProductsPanel() {
   // Gallery Lightbox shared between list & editor
   const galleryModal = galleryPreview && (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1e1d1a]/55 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1e1d1a]/60 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) setGalleryPreview(null);
       }}

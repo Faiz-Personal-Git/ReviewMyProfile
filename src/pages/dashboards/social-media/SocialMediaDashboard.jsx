@@ -1,14 +1,57 @@
 import { useCallback, useEffect, useState, useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import {
+  BarChart3,
+  Check,
+  CreditCard,
+  ExternalLink,
+  Eye,
+  HelpCircle,
+  Home,
+  LayoutDashboard,
+  Link2,
+  MousePointerClick,
+  Palette,
+  Plus,
+  QrCode,
+  Receipt,
+  RefreshCw,
+  Smartphone,
+  Sparkles,
+  Trash2,
+  UserRound,
+} from "lucide-react";
 
-import { confirmAction, useNotificationMessage } from '../../../common/notifications.js';
+import {
+  confirmAction,
+  notifyError,
+  notifySuccess,
+} from "../../../common/notifications.js";
 import { apiAssetUrl, apiRequest } from "../../../api/client.js";
 import { useAuth } from "../../../auth/AuthContext.jsx";
 import Loader from "../../../components/common/Loader.jsx";
 import SEO from "../../../components/common/SEO.jsx";
 import MediaPicker from "../../../components/MediaPicker.jsx";
 import SocialMediaPublicPreview from "./SocialMediaPublicPreview.jsx";
-import PackageCardMarketplace from "../../../components/PackageCardMarketplace.jsx";
+import {
+  DynamicBuilderPanel,
+  DynamicProfileView,
+  QuickTourOverlay,
+  socialProfileToBuilder,
+  syncBuilderToSocialProfile,
+} from "../../../components/profile-builder/index.js";
+import {
+  DashboardShell,
+  MobilePreviewFrame,
+  PageHeader,
+  PlanDetailsPanel,
+  PrimaryButton,
+  ProgressListCard,
+  SecondaryButton,
+  StatusPill,
+  SummaryStatCard,
+  TrendAreaCard,
+} from "../../../components/dashboard-shell/index.js";
 
 
 import "./SocialMediaDashboard.css";
@@ -40,11 +83,23 @@ const themes = [
   { id: "black", name: "Midnight Black", color: "#111311" }
 ];
 
-const dashboardTabs = [
-  ["home", "⌂", "Home"], ["overview", "▦", "Overview"],
-  ["insights", "▤", "Insights"],
-  ["plan", "₹", "Plan details"],
+const socialNavGroups = [
+  {
+    label: "Workspace",
+    items: [
+      { id: "home", label: "Home", icon: Home },
+      { id: "overview", label: "Profile Studio", icon: LayoutDashboard },
+      { id: "insights", label: "Insights", icon: BarChart3 },
+      { id: "plan", label: "Plan details", icon: Receipt },
+    ],
+  },
 ];
+
+const inputClass =
+  "w-full rounded-[14px] border border-[#e3dac6] bg-[#fffdf8] px-3.5 py-2.5 text-[13.5px] font-medium text-[#1e1d1a] placeholder-[#9c9485] outline-none transition focus:border-[#eab308] focus:bg-white focus:ring-2 focus:ring-[#fde68a]/40";
+
+const labelClass =
+  "flex flex-col gap-1.5 text-[12.5px] font-semibold text-[#3c382f]";
 
 function platformClass(platform = "") {
   const key = platform.toLowerCase();
@@ -205,10 +260,10 @@ function TextField({
   disabled = false,
 }) {
   return (
-    <label className="gr-field">
+    <label className={labelClass}>
       <span>
         {label}
-        {required && <b> *</b>}
+        {required && <span className="text-[#b45309]"> *</span>}
       </span>
 
       <input
@@ -218,6 +273,7 @@ function TextField({
         required={required}
         placeholder={placeholder}
         disabled={disabled}
+        className={inputClass}
       />
     </label>
   );
@@ -229,307 +285,19 @@ function getProfileState(data) {
   return {
     displayName: profile.displayName || profile.name || "",
     profilePhoto: profile.profilePhoto || "",
+    coverPhoto: profile.coverPhoto || "",
     contactEmail: profile.contactEmail || profile.email || "",
     bio: profile.bio || "",
     slug: profile.slug || "",
     theme: profile.theme || "classic",
     themeColor: profile.themeColor || "#28724e",
     themeId: profile.themeId || "emerald",
+    builderConfig: profile.builderConfig || null,
     links: Array.isArray(profile.links) ? profile.links : [],
   };
 }
 
 
-const bounds = {
-  left: 44,
-  right: 982,
-  top: 24,
-  bottom: 260,
-};
-
-const chartX = (index, count) =>
-  count < 2
-    ? 513
-    : bounds.left +
-    (index / (count - 1)) * (bounds.right - bounds.left);
-
-const chartY = (value, max) =>
-  bounds.bottom -
-  (Math.max(0, Number(value) || 0) / Math.max(1, max)) *
-  (bounds.bottom - bounds.top);
-
-function SocialScanChart({ points = [] }) {
-  const [hover, setHover] = useState(null);
-
-  const chartData = useMemo(() => {
-    const safePoints = Array.isArray(points) ? points : [];
-
-    const max = Math.max(
-      1,
-      ...safePoints.flatMap((item) => [
-        Number(item.scans) || 0,
-        Number(item.clicks) || 0,
-      ])
-    );
-
-    const scanLine = safePoints
-      .map(
-        (item, index) =>
-          `${index ? "L" : "M"} ${chartX(
-            index,
-            safePoints.length
-          )} ${chartY(item.scans, max)}`
-      )
-      .join(" ");
-
-    const clickLine = safePoints
-      .map(
-        (item, index) =>
-          `${index ? "L" : "M"} ${chartX(
-            index,
-            safePoints.length
-          )} ${chartY(item.clicks, max)}`
-      )
-      .join(" ");
-
-    const area = safePoints.length
-      ? `${scanLine} L ${chartX(
-        safePoints.length - 1,
-        safePoints.length
-      )} ${bounds.bottom} L ${chartX(
-        0,
-        safePoints.length
-      )} ${bounds.bottom} Z`
-      : "";
-
-    const labels =
-      safePoints.length <= 7
-        ? safePoints.map((_, index) => index)
-        : [
-          0,
-          Math.round((safePoints.length - 1) / 4),
-          Math.round((safePoints.length - 1) / 2),
-          Math.round((safePoints.length - 1) * 0.75),
-          safePoints.length - 1,
-        ];
-
-    return {
-      points: safePoints,
-      max,
-      scanLine,
-      clickLine,
-      area,
-      labels,
-    };
-  }, [points]);
-
-  const selected =
-    hover === null ? null : chartData.points[hover] || null;
-
-  function inspect(event) {
-    if (chartData.points.length < 2) return;
-
-    const rect = event.currentTarget.getBoundingClientRect();
-
-    if (!rect.width) return;
-
-    const position = Math.max(
-      0,
-      Math.min(1, (event.clientX - rect.left) / rect.width)
-    );
-
-    setHover(
-      Math.round(position * (chartData.points.length - 1))
-    );
-  }
-
-  const tooltipPosition =
-    hover === null || chartData.points.length < 2
-      ? 50
-      : Math.max(
-        7,
-        Math.min(
-          82,
-          (hover / (chartData.points.length - 1)) * 100
-        )
-      );
-
-  return (
-    <section className="gr-panel gr-pro-chart-panel">
-      <header className="gr-pro-chart-header">
-        <div>
-          <p className="gr-eyebrow">PROFILE ENGAGEMENT</p>
-          <h3>Visits and link clicks</h3>
-          <p>
-            Compare profile visits with taps on your social links.
-          </p>
-        </div>
-
-        <div className="gr-pro-legend">
-          <span>
-            <i className="legend-scans" />
-            Profile visits
-          </span>
-
-          <span>
-            <i className="legend-clicks" />
-            Link clicks
-          </span>
-        </div>
-      </header>
-
-      <div
-        className="gr-pro-chart-area"
-        onMouseMove={inspect}
-        onMouseLeave={() => setHover(null)}
-      >
-        <svg
-          className="gr-pro-chart"
-          viewBox="0 0 1000 310"
-          preserveAspectRatio="none"
-          role="img"
-          aria-label="Interactive chart of social profile scans"
-        >
-          <defs>
-            <linearGradient
-              id="social-scan-gradient"
-              x1="0"
-              x2="0"
-              y1="0"
-              y2="1"
-            >
-              <stop
-                offset="0%"
-                stopColor="#798879"
-                stopOpacity=".24"
-              />
-              <stop
-                offset="100%"
-                stopColor="#798879"
-                stopOpacity=".01"
-              />
-            </linearGradient>
-          </defs>
-
-          {[0, 1, 2, 3, 4].map((index) => {
-            const lineY =
-              bounds.top +
-              index * ((bounds.bottom - bounds.top) / 4);
-
-            return (
-              <g key={index}>
-                <line
-                  x1={bounds.left}
-                  x2={bounds.right}
-                  y1={lineY}
-                  y2={lineY}
-                  className="gr-pro-gridline"
-                />
-
-                <text
-                  x="3"
-                  y={lineY + 3}
-                  className="gr-pro-axis-label"
-                >
-                  {Math.round(
-                    (chartData.max * (4 - index)) / 4
-                  )}
-                </text>
-              </g>
-            );
-          })}
-
-          {chartData.points.length > 0 && (
-            <>
-              <path
-                d={chartData.area}
-                fill="url(#social-scan-gradient)"
-              />
-
-              <path
-                d={chartData.scanLine}
-                className="gr-pro-line gr-social-line"
-              />
-
-              <path
-                d={chartData.clickLine}
-                className="gr-pro-line gr-social-click-line"
-              />
-
-              {chartData.points.map((item, index) => (
-                <circle
-                  key={item.key || index}
-                  cx={chartX(index, chartData.points.length)}
-                  cy={chartY(item.scans, chartData.max)}
-                  r={hover === index ? 6 : 3.5}
-                  className="gr-social-dot"
-                />
-              ))}
-
-              {selected && (
-                <line
-                  x1={chartX(hover, chartData.points.length)}
-                  x2={chartX(hover, chartData.points.length)}
-                  y1={bounds.top}
-                  y2={bounds.bottom}
-                  className="gr-pro-crosshair"
-                />
-              )}
-            </>
-          )}
-        </svg>
-
-        {selected && (
-          <div
-            className="gr-pro-tooltip"
-            style={{ left: `${tooltipPosition}%` }}
-          >
-            <b>{selected.label}</b>
-
-            <span>
-              {Number(selected.scans) || 0} profile visits ·{" "}
-              {Number(selected.clicks) || 0} link clicks
-            </span>
-
-            <span>
-              {Number(selected.qr) || 0} QR ·{" "}
-              {Number(selected.nfc) || 0} NFC
-            </span>
-          </div>
-        )}
-
-        <div className="gr-pro-xlabels">
-          {chartData.labels.map((index) => (
-            <span key={chartData.points[index]?.key || index}>
-              {chartData.points[index]?.label}
-            </span>
-          ))}
-        </div>
-
-        {!chartData.points.some(
-          (item) => Number(item.scans) > 0
-        ) && (
-            <div className="gr-pro-no-data">
-              No profile scans in this date range yet
-            </div>
-          )}
-      </div>
-    </section>
-  );
-}
-
-function Metric({ label, value, detail, tone }) {
-  const numericValue = Number(value) || 0;
-
-  return (
-    <article className={`gr-pro-kpi ${tone || ""}`}>
-      <span className="gr-pro-kpi__icon">↗</span>
-      <small>{label}</small>
-      <b>{numericValue.toLocaleString("en-IN")}</b>
-      <em>{detail}</em>
-    </article>
-  );
-}
 
 function SocialMediaInsights() {
   const { session } = useAuth();
@@ -537,60 +305,39 @@ function SocialMediaInsights() {
   const [period, setPeriod] = useState("week");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useNotificationMessage('error');
 
   useEffect(() => {
     let cancelled = false;
 
     async function loadInsights() {
       setLoading(true);
-      setError("");
-
       try {
         const result = await apiRequest(
           `/social-media/insights?period=${period}`,
           { token: session?.accessToken }
         );
-
-        if (!cancelled) {
-          setData(result?.data || null);
-        }
+        if (!cancelled) setData(result?.data || null);
       } catch (requestError) {
-        if (!cancelled) {
-          setError(
-            requestError.message ||
-            "Could not load profile insights."
+        if (!cancelled && !requestError.notificationShown) {
+          notifyError(
+            requestError.message || "Could not load profile insights."
           );
         }
       } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       }
     }
 
     loadInsights();
-
     return () => {
       cancelled = true;
     };
   }, [period, session?.accessToken]);
 
-  const chartPoints = Array.isArray(data?.chart)
-    ? data.chart
-    : [];
-
-  const popularLinks = Array.isArray(data?.popularLinks)
-    ? data.popularLinks
-    : [];
-
-  const devices = Array.isArray(data?.devices)
-    ? data.devices
-    : [];
-
-  const browsers = Array.isArray(data?.browsers)
-    ? data.browsers
-    : [];
+  const chartPoints = Array.isArray(data?.chart) ? data.chart : [];
+  const popularLinks = Array.isArray(data?.popularLinks) ? data.popularLinks : [];
+  const devices = Array.isArray(data?.devices) ? data.devices : [];
+  const browsers = Array.isArray(data?.browsers) ? data.browsers : [];
 
   const total = Number(data?.total) || 0;
   const unique = Number(data?.unique) || 0;
@@ -616,177 +363,156 @@ function SocialMediaInsights() {
     [devices, browsers]
   );
 
+  const periodTabs = (
+    <div
+      role="tablist"
+      aria-label="Insights date range"
+      className="inline-flex items-center gap-1 rounded-2xl border border-[#e6decb] bg-[#fffdf8]/90 p-1"
+    >
+      {[
+        ["week", "7 days"],
+        ["month", "30 days"],
+        ["year", "12 months"],
+      ].map(([key, label]) => {
+        const active = period === key;
+        return (
+          <button
+            type="button"
+            role="tab"
+            key={key}
+            aria-selected={active}
+            onClick={() => setPeriod(key)}
+            className={`rounded-xl border-0 px-3.5 py-1.5 text-[12.5px] font-semibold transition ${
+              active
+                ? "bg-[#fef0b8] text-[#1e1d1a] shadow-xs"
+                : "bg-transparent text-[#6f6a5f] hover:text-[#1e1d1a]"
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   if (loading && !data) {
     return (
-      <Loader
-        variant="inline"
-        label="Preparing your profile insights..."
-      />
+      <section className="flex flex-col gap-5">
+        <PageHeader
+          breadcrumbs={["Workspace", "Insights"]}
+          title="Insights"
+          actions={periodTabs}
+        />
+        <div className="bq-bento py-10">
+          <Loader variant="compact" label="Preparing your profile insights" />
+        </div>
+      </section>
     );
   }
 
   return (
-    <div
-      className={`gr-analytics-page ${loading ? "is-refreshing" : ""
-        }`}
-      aria-busy={loading}
-    >
-      {loading && <Loader variant="compact" label="Refreshing insights..." />}
-      <div className="gr-pro-overview">
-        <div>
-          <p className="gr-eyebrow">PROFILE PERFORMANCE</p>
-          <h2>Social Media insights</h2>
-          <p>
-            See how often people open your profile from a scan or NFC tap.
-          </p>
-        </div>
+    <section className="flex flex-col gap-5" aria-busy={loading}>
+      <PageHeader
+        breadcrumbs={["Workspace", "Insights"]}
+        title="Insights"
+        actions={periodTabs}
+      />
 
-        <div
-          className="gr-period-tabs"
-          role="tablist"
-          aria-label="Insights date range"
-        >
-          {[
-            ["week", "7 days"],
-            ["month", "30 days"],
-            ["year", "12 months"],
-          ].map(([key, label]) => (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={period === key}
-              className={period === key ? "is-active" : ""}
-              onClick={() => setPeriod(key)}
-              key={key}
-            >
-              {label}
-            </button>
-          ))}
+      {loading && (
+        <div className="bq-bento py-3">
+          <Loader variant="compact" label="Refreshing insights" />
         </div>
-      </div>
-
-      {error && (
-        <p className="gr-alert gr-alert--error" role="alert">
-          {error}
-        </p>
       )}
 
       {data && (
         <>
-          <div className="gr-pro-kpis">
-            <Metric
-              label="PROFILE VISITS"
-              value={total}
-              detail={`${unique.toLocaleString(
-                "en-IN"
-              )} unique scan sessions`}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <SummaryStatCard
+              icon={Eye}
+              label="Profile visits"
+              value={total.toLocaleString("en-IN")}
+              meta={`${unique.toLocaleString("en-IN")} unique sessions`}
+              tone="mint"
             />
-
-            <Metric
-              label="SOCIAL LINK CLICKS"
-              value={linkClicks}
-              detail={`${Number(data.clickThroughRate) || 0}% visit-to-click rate`}
-              tone="gold"
+            <SummaryStatCard
+              icon={MousePointerClick}
+              label="Social link clicks"
+              value={linkClicks.toLocaleString("en-IN")}
+              meta={`${Number(data.clickThroughRate) || 0}% click rate`}
+              tone="butter"
             />
-
-            <Metric
-              label="QR SCANS"
-              value={qr}
-              detail={`${total ? Math.round((qr / total) * 100) : 0}% of profile visits`}
-              tone="violet"
+            <SummaryStatCard
+              icon={QrCode}
+              label="QR scans"
+              value={qr.toLocaleString("en-IN")}
+              meta={`${total ? Math.round((qr / total) * 100) : 0}% of visits`}
+              tone="sky"
             />
-
-            <Metric
-              label="NFC TAPS"
-              value={nfc}
-              detail={`${total ? Math.round((nfc / total) * 100) : 0}% of profile visits`}
-              tone="blue"
+            <SummaryStatCard
+              icon={Smartphone}
+              label="NFC taps"
+              value={nfc.toLocaleString("en-IN")}
+              meta={`${total ? Math.round((nfc / total) * 100) : 0}% of visits`}
+              tone="emerald"
             />
           </div>
 
-          <div className="gr-pro-comparison">
-            <span>
-              Scans are recorded when a QR or NFC profile link is opened.
-            </span>
-            <b>{periodLabel}</b>
-          </div>
+          <TrendAreaCard
+            title={`Visits & link clicks (${periodLabel})`}
+            primaryLabel="Profile scans"
+            secondaryLabel="Link clicks"
+            data={chartPoints.map((item) => ({
+              label: item.label || item.date || "",
+              scans: Number(item.scans) || 0,
+              clicks: Number(item.clicks) || 0,
+            }))}
+            primaryKey="scans"
+            secondaryKey="clicks"
+            formatValue={(v) => Number(v || 0).toLocaleString("en-IN")}
+          />
 
-          <SocialScanChart points={chartPoints} />
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+            <ProgressListCard
+              title="Most opened social links"
+              items={popularLinks.map((link, idx) => {
+                const clicks = Number(link.clicks) || 0;
+                const pct = linkClicks
+                  ? Math.min(100, (clicks / linkClicks) * 100)
+                  : 0;
+                const tones = ["mint", "sky", "violet", "peach", "butter"];
+                return {
+                  key: `${link.platform}-${link.url || idx}`,
+                  icon: Link2,
+                  label: link.label || link.platform,
+                  value: `${clicks} clicks`,
+                  percent: pct,
+                  tone: tones[idx % tones.length],
+                };
+              })}
+              emptyText="Link click data will appear after visitors open a social link."
+            />
 
-          <div className="gr-pro-grid gr-pro-grid--two">
-            <section className="gr-panel gr-pro-panel">
-              <header className="gr-pro-panel-heading">
-                <div>
-                  <p className="gr-eyebrow">CONTENT PERFORMANCE</p>
-                  <h3>Most opened social links</h3>
-                </div>
-              </header>
-
-              {popularLinks.length ? (
-                <div className="gr-browser-list">
-                  {popularLinks.map((link, index) => {
-                    const clicks = Number(link.clicks) || 0;
-                    const percentage = linkClicks
-                      ? Math.min(100, (clicks / linkClicks) * 100)
-                      : 0;
-
-                    return (
-                      <div
-                        key={`${link.platform}-${link.url || index}`}
-                      >
-                        <span>{link.platform}</span>
-                        <i>
-                          <em style={{ width: `${percentage}%` }} />
-                        </i>
-                        <small>{clicks}</small>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="gr-pro-empty">
-                  Link click data will appear after visitors open a social link.
-                </div>
-              )}
-            </section>
-
-            <section className="gr-panel gr-pro-panel">
-              <header className="gr-pro-panel-heading">
-                <div>
-                  <p className="gr-eyebrow">AUDIENCE</p>
-                  <h3>Devices and browsers</h3>
-                </div>
-              </header>
-
-              {devices.length ? (
-                <div className="gr-browser-list">
-                  {audienceItems.map((device, index) => {
-                    const count = Number(device.count) || 0;
-                    const percentage = total
-                      ? Math.min(100, (count / total) * 100)
-                      : 0;
-
-                    return (
-                      <div key={`${device.name}-${index}`}>
-                        <span>{device.name}</span>
-                        <i>
-                          <em style={{ width: `${percentage}%` }} />
-                        </i>
-                        <small>{count}</small>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="gr-pro-empty">
-                  Audience information will show after profile visits.
-                </div>
-              )}
-            </section>
+            <ProgressListCard
+              title="Devices and browsers"
+              items={audienceItems.map((device, idx) => {
+                const count = Number(device.count) || 0;
+                const pct = total ? Math.min(100, (count / total) * 100) : 0;
+                const tones = ["sky", "mint", "butter", "violet", "peach"];
+                return {
+                  key: `${device.name}-${idx}`,
+                  icon: Smartphone,
+                  label: device.name,
+                  value: `${count} (${Math.round(pct)}%)`,
+                  percent: pct,
+                  tone: tones[idx % tones.length],
+                };
+              })}
+              emptyText="Audience information will show after profile visits."
+            />
           </div>
         </>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -917,13 +643,11 @@ function SocialMobilePreview({ profile }) {
   const totalItems = links.length + (hasEmail ? 1 : 0);
 
   return (
-    <section className="gr-panel social-mobile-preview">
-      <div className="social-mobile-preview__frame">
-        <div
-          className={`social-mobile-preview__screen sm-page sm-theme--${themeId}`}
-          style={themeVars}
-        >
-          <section className="sm-profile">
+    <div
+      className={`sm-page sm-theme--${themeId} min-h-full`}
+      style={themeVars}
+    >
+      <section className="sm-profile">
             {/* TOP BAR */}
             <header className="sm-topbar">
               <div className="sm-logo">
@@ -1097,436 +821,15 @@ function SocialMobilePreview({ profile }) {
               </span>
             </footer>
           </section>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function formatMoney(amount, currency = "INR") {
-  try {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 2,
-    }).format(Number(amount) || 0);
-  } catch {
-    return `₹${(Number(amount) || 0).toLocaleString("en-IN")}`;
-  }
-}
-
-function formatPlanDetailsDate(value) {
-  if (!value) return "—";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "—";
-
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-}
-
-function StatusPill({ status }) {
-  const label = String(status || "unknown").replaceAll("_", " ");
-  const statusClass = label.toLowerCase().replaceAll(" ", "-");
-
-  return (
-    <span className={`gr-history-status gr-history-status--${statusClass}`}>
-      {label}
-    </span>
-  );
-}
-
-function GoogleReviewPlanDetails({
-  productSlug = "google-review-card",
-  fallbackProductName = "Google Review Card",
-}) {
-  const { session } = useAuth();
-  const token = session?.accessToken;
-
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useNotificationMessage('error', { preserveState: true, announce: false });
-
-  const [showCancelDialog, setShowCancelDialog] = useState(false);
-  const [cancelLoading, setCancelLoading] = useState(false);
-  const [cancelError, setCancelError] = useNotificationMessage('error');
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadPlanDetails() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const result = await apiRequest(
-          `/payments/products/${encodeURIComponent(productSlug)}/plan`,
-          { token }
-        );
-
-        if (!cancelled) {
-          setData(result?.data || null);
-        }
-      } catch (requestError) {
-        if (!cancelled) {
-          setError(
-            requestError.message || "Could not load plan history."
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadPlanDetails();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [token, productSlug]);
-
-  async function confirmCancellation() {
-    setCancelLoading(true);
-    setCancelError("");
-
-    try {
-      const encodedSlug = encodeURIComponent(productSlug);
-
-      await apiRequest(
-        `/payments/razorpay/subscriptions/${encodedSlug}/cancel`,
-        {
-          method: "POST",
-          token,
-        }
-      );
-
-      const result = await apiRequest(
-        `/payments/products/${encodedSlug}/plan`,
-        { token }
-      );
-
-      setData(result?.data || null);
-      setShowCancelDialog(false);
-    } catch (requestError) {
-      setCancelError(
-        requestError.message ||
-        "Could not cancel this subscription. Please try again."
-      );
-    } finally {
-      setCancelLoading(false);
-    }
-  }
-
-  if (loading) {
-    return (
-      <Loader
-        variant="inline"
-        label="Loading your plan details..."
-      />
-    );
-  }
-
-  if (error) return null;
-
-  const plan = data?.currentPlan;
-  const productName = data?.productName || fallbackProductName;
-  const subscription = data?.currentSubscription;
-
-  const billingInterval =
-    plan?.billingInterval === "yearly" ? "year" : "month";
-
-  const canCancel =
-    ["active", "authenticated"].includes(subscription?.status) &&
-    !subscription?.cancelAtPeriodEnd;
-
-  const subscriptionHistory = Array.isArray(data?.subscriptionHistory)
-    ? data.subscriptionHistory
-    : [];
-
-  const paymentHistory = Array.isArray(data?.paymentHistory)
-    ? data.paymentHistory
-    : [];
-
-  const renewalDate = formatPlanDetailsDate(
-    subscription?.currentPeriodEnd ||
-    subscription?.nextBillingDate
-  );
-
-  return (
-    <div className="gr-plan-page">
-      <div className="gr-panel-heading gr-analytics-heading">
-        <div>
-          <p className="gr-eyebrow">BILLING</p>
-          <h2>Plan details</h2>
-          <p>
-            Review your {productName} plan and billing history.
-          </p>
-        </div>
-      </div>
-
-      <section className="gr-panel gr-current-plan">
-        <div className="gr-current-plan__main">
-          <span className="gr-plan-icon">₹</span>
-
-          <div>
-            <p className="gr-eyebrow">CURRENT PLAN</p>
-            <h3>
-              {plan?.name || `${productName} Monthly`}
-            </h3>
-            <p>
-              Dashboard access and {productName} profile
-            </p>
-          </div>
-        </div>
-
-        <div className="gr-current-plan__price">
-          <b>{formatMoney(plan?.price)}</b>
-          <span>/ {billingInterval}</span>
-        </div>
-
-        <div className="gr-plan-features">
-          {(Array.isArray(plan?.features) ? plan.features : []).map(
-            (feature, index) => (
-              <span key={`${feature}-${index}`}>
-                ✓ {feature}
-              </span>
-            )
-          )}
-        </div>
-
-        {subscription?.cancelAtPeriodEnd ? (
-          <div className="gr-cancel-notice" role="status">
-            <b>Cancellation scheduled</b>
-            <span>
-              Your access remains active until {renewalDate}.
-              No further renewal will be charged.
-            </span>
-          </div>
-        ) : canCancel ? (
-          <div className="gr-cancel-action">
-            <span>
-              Cancel renewal whenever you need. Your access stays
-              active through the current billing period.
-            </span>
-
-            <button
-              type="button"
-              onClick={() => {
-                setCancelError("");
-                setShowCancelDialog(true);
-              }}
-            >
-              Cancel subscription
-            </button>
-          </div>
-        ) : null}
-      </section>
-
-      <section className="gr-panel gr-history-panel">
-        <div className="gr-panel-heading">
-          <div>
-            <h3>Subscription history</h3>
-            <p>Status and dates for your subscriptions</p>
-          </div>
-
-          <span className="gr-history-count">
-            {subscriptionHistory.length} records
-          </span>
-        </div>
-
-        {subscriptionHistory.length ? (
-          <div className="gr-table-scroll">
-            <table className="gr-history-table">
-              <thead>
-                <tr>
-                  <th>Plan</th>
-                  <th>Order</th>
-                  <th>Status</th>
-                  <th>Started</th>
-                  <th>Next billing</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {subscriptionHistory.map((item, index) => (
-                  <tr key={item.id || `subscription-${index}`}>
-                    <td>
-                      <b>{item.planName || "—"}</b>
-                      <small>
-                        {formatMoney(item.amount)} / {item.interval || "—"}
-                      </small>
-                    </td>
-
-                    <td>{item.orderNumber || "—"}</td>
-
-                    <td>
-                      <StatusPill status={item.status} />
-                    </td>
-
-                    <td>
-                      {formatPlanDetailsDate(item.startDate || item.createdAt)}
-                    </td>
-
-                    <td>
-                      {["active", "authenticated"].includes(item.status)
-                        ? formatPlanDetailsDate(item.nextBillingDate)
-                        : "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="gr-history-empty">
-            No subscription history found.
-          </p>
-        )}
-      </section>
-
-      <section className="gr-panel gr-history-panel">
-        <div className="gr-panel-heading">
-          <div>
-            <h3>Payment history</h3>
-            <p>
-              Payments and billing events recorded for this product
-            </p>
-          </div>
-
-          <span className="gr-history-count">
-            {paymentHistory.length} records
-          </span>
-        </div>
-
-        {paymentHistory.length ? (
-          <div className="gr-table-scroll">
-            <table className="gr-history-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Payment</th>
-                  <th>Transaction</th>
-                  <th>Method</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {paymentHistory.map((item, index) => (
-                  <tr key={item.id || `payment-${index}`}>
-                    <td>
-                      {formatPlanDetailsDate(item.paidAt || item.createdAt)}
-                    </td>
-
-                    <td>
-                      <b>
-                        {formatMoney(item.amount, item.currency)}
-                      </b>
-                      <small>{item.orderNumber || "—"}</small>
-                    </td>
-
-                    <td>
-                      {item.transactionId || "Authorization"}
-                    </td>
-
-                    <td>{item.method || "Razorpay"}</td>
-
-                    <td>
-                      <StatusPill status={item.status} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="gr-history-empty">
-            No payments recorded yet.
-          </p>
-        )}
-      </section>
-
-      {showCancelDialog && (
-        <div
-          className="gr-dialog-backdrop"
-          onMouseDown={(event) => {
-            if (
-              event.target === event.currentTarget &&
-              !cancelLoading
-            ) {
-              setShowCancelDialog(false);
-            }
-          }}
-        >
-          <section
-            className="gr-cancel-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="gr-cancel-title"
-          >
-            <span
-              className="gr-cancel-dialog__icon"
-              aria-hidden="true"
-            >
-              ↻
-            </span>
-
-            <h3 id="gr-cancel-title">
-              Cancel your subscription?
-            </h3>
-
-            <p>
-              We’ll turn off renewal at the end of your current
-              billing period. You can keep using your {productName}
-              dashboard until {renewalDate}.
-            </p>
-
-            {cancelError && (
-              <p className="gr-alert gr-alert--error" role="alert">
-                {cancelError}
-              </p>
-            )}
-
-            <div className="gr-cancel-dialog__actions">
-              <button
-                type="button"
-                className="gr-cancel-dialog__keep"
-                disabled={cancelLoading}
-                onClick={() => setShowCancelDialog(false)}
-              >
-                Keep subscription
-              </button>
-
-              <button
-                type="button"
-                className="gr-cancel-dialog__confirm"
-                disabled={cancelLoading}
-                onClick={confirmCancellation}
-              >
-                {cancelLoading
-                  ? "Scheduling…"
-                  : "Confirm cancellation"}
-              </button>
-            </div>
-          </section>
-        </div>
-      )}
     </div>
   );
 }
 
 export default function SocialMediaDashboard() {
-  const { session } = useAuth();
+  const { session, signOut } = useAuth();
   const navigate = useNavigate();
 
   const token = session?.accessToken;
-  const [themeDropdownOpen, setThemeDropdownOpen] = useState(false);
   const [dashboard, setDashboard] = useState(null);
   const [profile, setProfile] = useState({
     contactEmail: "",
@@ -1534,28 +837,41 @@ export default function SocialMediaDashboard() {
     links: [],
   });
   const [activeTab, setActiveTab] = useState("home");
+  const [builderTab, setBuilderTab] = useState("content");
+  const [tourOpen, setTourOpen] = useState(false);
+  const [builderConfig, setBuilderConfig] = useState(
+    () => socialProfileToBuilder({}).builderConfig
+  );
+  const [savedBuilderJson, setSavedBuilderJson] = useState("");
+  const [savedProfileJson, setSavedProfileJson] = useState("");
 
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [photoUploading, setPhotoUploading] = useState(false);
-
-  const [error, setError] = useNotificationMessage('error');
-  const [notice, setNotice] = useNotificationMessage('success');
-  const [slugAvailability, setSlugAvailability] = useState({ status: "idle", suggestion: "" });
+  const [slugAvailability, setSlugAvailability] = useState({
+    status: "idle",
+    suggestion: "",
+  });
 
   const selectedTheme =
     themes.find((theme) => theme.id === profile.themeId) || themes[2];
 
   const applyDashboard = useCallback((data) => {
     setDashboard(data);
-    setProfile(getProfileState(data));
+    const nextProfile = getProfileState(data);
+    setProfile(nextProfile);
+    const { builderConfig: nextBuilder } = socialProfileToBuilder(
+      nextProfile,
+      nextProfile.builderConfig
+    );
+    setBuilderConfig(nextBuilder);
+    setSavedBuilderJson(JSON.stringify(nextBuilder));
+    setSavedProfileJson(JSON.stringify(nextProfile));
   }, []);
 
   const refreshDashboard = useCallback(async () => {
-    const result = await apiRequest("/social-media/dashboard", {
-      token,
-    });
-
+    const result = await apiRequest("/social-media/dashboard", { token });
     applyDashboard(result.data);
     return result.data;
   }, [token, applyDashboard]);
@@ -1564,64 +880,46 @@ export default function SocialMediaDashboard() {
     if (!token) {
       navigate("/signin", {
         replace: true,
-        state: {
-          from: {
-            pathname: "/dashboard/social-media",
-          },
-        },
+        state: { from: { pathname: "/dashboard/social-media" } },
       });
       return undefined;
     }
 
     let cancelled = false;
-
     async function loadDashboard() {
       try {
         setLoading(true);
-        setError("");
-
-        const { data: dashboards } = await apiRequest(
-          "/users/dashboards",
-          { token }
-        );
-
+        const { data: dashboards } = await apiRequest("/users/dashboards", {
+          token,
+        });
         if (cancelled) return;
 
         const hasSocialMediaAccess = dashboards?.some(
           (item) => item.slug === "social-media-card"
         );
-
         if (!hasSocialMediaAccess) {
-          navigate(
-            dashboards?.length ? "/dashboard" : "/payment",
-            { replace: true }
-          );
+          navigate(dashboards?.length ? "/dashboard" : "/payment", {
+            replace: true,
+          });
           return;
         }
 
-        const result = await apiRequest("/social-media/dashboard", {
-          token,
-        });
-
+        const result = await apiRequest("/social-media/dashboard", { token });
         if (cancelled) return;
-
         applyDashboard(result.data);
       } catch (requestError) {
-        if (!cancelled) {
-          setError(
+        if (!cancelled && !requestError.notificationShown) {
+          notifyError(
             requestError.message ||
-            "Could not load your Social Media Card dashboard."
+              "Could not load your Social Media Card dashboard."
           );
         }
       } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       }
     }
 
     loadDashboard();
-
     return () => {
       cancelled = true;
     };
@@ -1629,7 +927,11 @@ export default function SocialMediaDashboard() {
 
   useEffect(() => {
     const slug = String(profile.slug || "").trim().toLowerCase();
-    if (slug.length < 3 || slug.length > 50 || !/^[a-z0-9]+(?:[-.][a-z0-9]+)*$/.test(slug)) {
+    if (
+      slug.length < 3 ||
+      slug.length > 50 ||
+      !/^[a-z0-9]+(?:[-.][a-z0-9]+)*$/.test(slug)
+    ) {
       setSlugAvailability({ status: slug ? "invalid" : "empty", suggestion: "" });
       return undefined;
     }
@@ -1638,11 +940,18 @@ export default function SocialMediaDashboard() {
     setSlugAvailability({ status: "checking", suggestion: "" });
     const timer = window.setTimeout(async () => {
       try {
-        const result = await apiRequest(`/social-media/slug-availability?slug=${encodeURIComponent(slug)}`, { token });
-        if (!cancelled) setSlugAvailability({
-          status: result.data.available ? "available" : result.data.reason || "taken",
-          suggestion: result.data.suggestion || "",
-        });
+        const result = await apiRequest(
+          `/social-media/slug-availability?slug=${encodeURIComponent(slug)}`,
+          { token }
+        );
+        if (!cancelled) {
+          setSlugAvailability({
+            status: result.data.available
+              ? "available"
+              : result.data.reason || "taken",
+            suggestion: result.data.suggestion || "",
+          });
+        }
       } catch {
         if (!cancelled) setSlugAvailability({ status: "error", suggestion: "" });
       }
@@ -1654,12 +963,24 @@ export default function SocialMediaDashboard() {
     };
   }, [profile.slug, token]);
 
-  const displayName = profile.displayName || "Your name";
-
+  const displayName = profile.displayName || session?.user?.name || "Your name";
   const displayEmail =
-    session?.user?.email || dashboard?.user?.email || "";
-
+    session?.user?.email || dashboard?.user?.email || profile.contactEmail || "";
   const photo = apiAssetUrl(profile.profilePhoto);
+
+  const handleManualRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await refreshDashboard();
+      notifySuccess("Dashboard refreshed.");
+    } catch (requestError) {
+      if (!requestError.notificationShown) {
+        notifyError(requestError.message || "Could not refresh dashboard.");
+      }
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const applyProfilePhoto = async ({ file, url }) => {
     if (!file) {
@@ -1668,17 +989,24 @@ export default function SocialMediaDashboard() {
     }
     const body = new FormData();
     body.append("photo", file);
-    setError("");
-    setNotice("");
     setPhotoUploading(true);
     try {
       const result = await apiRequest("/social-media/photo", {
-        method: "POST", token, body,
+        method: "POST",
+        token,
+        body,
       });
-      setProfile((current) => ({ ...current, profilePhoto: result.data.profilePhoto }));
-      setNotice(result.message || "Profile image updated.");
+      setProfile((current) => ({
+        ...current,
+        profilePhoto: result.data.profilePhoto,
+      }));
+      notifySuccess(result.message || "Profile image updated.");
     } catch (requestError) {
-      setError(requestError.message || "Could not upload your profile image.");
+      if (!requestError.notificationShown) {
+        notifyError(
+          requestError.message || "Could not upload your profile image."
+        );
+      }
     } finally {
       setPhotoUploading(false);
     }
@@ -1688,9 +1016,7 @@ export default function SocialMediaDashboard() {
     setProfile((current) => ({
       ...current,
       links: current.links.map((link, linkIndex) =>
-        linkIndex === index
-          ? { ...link, [key]: value }
-          : link
+        linkIndex === index ? { ...link, [key]: value } : link
       ),
     }));
   }, []);
@@ -1698,67 +1024,156 @@ export default function SocialMediaDashboard() {
   const addLink = useCallback(() => {
     setProfile((current) => {
       if (current.links.length >= 20) return current;
-
       return {
         ...current,
         links: [
           ...current.links,
-          {
-            platform: "Instagram",
-            label: "",
-            url: "",
-          },
+          { platform: "Instagram", label: "", url: "" },
         ],
       };
     });
   }, []);
 
   const removeLink = useCallback(async (index) => {
-    if (!(await confirmAction({ title: "Remove this social link?", message: "This link will be removed from your profile draft.", confirmLabel: "Remove link", tone: "danger" }))) return;
+    const confirmed = await confirmAction({
+      heading: "Remove link",
+      title: "Remove this social link?",
+      message: "This link will be removed from your profile draft.",
+      confirmLabel: "Remove link",
+      cancelLabel: "Keep link",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setProfile((current) => ({
       ...current,
-      links: current.links.filter(
-        (_, linkIndex) => linkIndex !== index
-      ),
+      links: current.links.filter((_, linkIndex) => linkIndex !== index),
     }));
   }, []);
 
   const saveSetup = async () => {
     if (slugAvailability.status !== "available") {
-      setError("Enter an available profile slug before saving.");
+      notifyError("Enter an available profile slug before saving.");
       return;
     }
-    setError("");
-    setNotice("");
     setSaving(true);
-
     try {
+      const payload = syncBuilderToSocialProfile(profile, builderConfig);
       const result = await apiRequest("/social-media/setup", {
         method: "PUT",
         token,
-        body: {
-          ...profile,
-        },
+        body: payload,
       });
-
       await refreshDashboard();
-
-      setNotice(
-        result.message || "Your social profile has been saved."
-      );
+      notifySuccess(result.message || "Your social profile has been saved.");
     } catch (requestError) {
-      setError(
-        requestError.message || "Could not save your profile."
-      );
+      if (!requestError.notificationShown) {
+        notifyError(requestError.message || "Could not save your profile.");
+      }
     } finally {
       setSaving(false);
     }
   };
 
+  const handleStartTour = useCallback(() => {
+    setActiveTab("overview");
+    setBuilderTab("content");
+    window.setTimeout(() => setTourOpen(true), 80);
+  }, []);
+
+  const handleTourBeforeStep = useCallback((step) => {
+    if (step?.builderTab) setBuilderTab(step.builderTab);
+  }, []);
+
+  const handleResetBuilder = () => {
+    try {
+      if (savedBuilderJson) setBuilderConfig(JSON.parse(savedBuilderJson));
+      if (savedProfileJson) setProfile(JSON.parse(savedProfileJson));
+    } catch {
+      // Ignore parse errors
+    }
+  };
+
+  const handleBuilderMedia = async (target, selection, blockId = null) => {
+    let imageUrl = selection?.url || "";
+    try {
+      if (selection?.file && token) {
+        setPhotoUploading(true);
+        const form = new FormData();
+        form.append("photo", selection.file);
+        const endpoint =
+          target === "profilePhoto" ? "/social-media/photo" : "/social-media/cover";
+        const result = await apiRequest(endpoint, {
+          method: "POST",
+          token,
+          body: form,
+        });
+        imageUrl =
+          result?.data?.coverPhoto ||
+          result?.data?.profilePhoto ||
+          imageUrl;
+      }
+      if (!imageUrl) return;
+      if (target === "gallery-block" && blockId) {
+        setBuilderConfig((current) => ({
+          ...current,
+          blocks: current.blocks.map((block) =>
+            block.id === blockId
+              ? {
+                  ...block,
+                  data: {
+                    ...(block.data || {}),
+                    items: [
+                      ...(Array.isArray(block.data?.items) ? block.data.items : []),
+                      { title: "Gallery image", image: imageUrl, caption: "" },
+                    ],
+                  },
+                }
+              : block
+          ),
+        }));
+        notifySuccess("Gallery image added. Save profile to publish it.");
+      } else if (target === "coverPhoto" || target === "profilePhoto") {
+        setProfile((current) => ({ ...current, [target]: imageUrl }));
+        notifySuccess(
+          target === "coverPhoto"
+            ? "Cover image uploaded. Save profile to publish."
+            : "Profile photo updated."
+        );
+      }
+    } catch (requestError) {
+      if (!requestError?.notificationShown) {
+        notifyError(requestError?.message || "Could not upload this image.");
+      }
+    } finally {
+      setPhotoUploading(false);
+    }
+  };
+
+  const dirtyCount =
+    (savedBuilderJson && JSON.stringify(builderConfig) !== savedBuilderJson ? 1 : 0) +
+    (savedProfileJson && JSON.stringify(profile) !== savedProfileJson ? 1 : 0);
+
+  const navGroupsWithTour = [
+    ...socialNavGroups,
+    {
+      label: "Help",
+      items: [
+        {
+          id: "quick-tour",
+          label: "Quick tour",
+          icon: HelpCircle,
+          hasChevron: false,
+          onClick: handleStartTour,
+        },
+      ],
+    },
+  ];
+
   const savedSlug = dashboard?.profile?.slug || "";
   const publicProfileUrl = savedSlug
     ? `${window.location.origin}/social/${encodeURIComponent(savedSlug)}`
     : "";
+  const subStatus = dashboard?.subscription?.status || "active";
 
   if (loading) {
     return (
@@ -1769,10 +1184,11 @@ export default function SocialMediaDashboard() {
           path="/dashboard/social-media"
           robots="noindex, nofollow"
         />
-
-        <main className="gr-dashboard">
-          <Loader label="Loading your Social Media Card dashboard..." />
-        </main>
+        <div className="bq-shell flex min-h-screen items-center justify-center p-6">
+          <div className="bq-bento px-8 py-10">
+            <Loader label="Loading your Social Media Card dashboard" />
+          </div>
+        </div>
       </>
     );
   }
@@ -1786,437 +1202,352 @@ export default function SocialMediaDashboard() {
         robots="noindex, nofollow"
       />
 
-      <main className="gr-dashboard gr-social-dashboard">
-        <div className="gr-dashboard__wrap">
-          <aside className="gr-sidebar">
-            <nav
-              className="gr-side-nav"
-              aria-label="Dashboard sections"
-            >
-              {dashboardTabs.map(([id, icon, label]) => (
-                <button
-                  type="button"
-                  key={id}
-                  onClick={() => setActiveTab(id)}
-                  className={`gr-sidebar__item ${activeTab === id
-                    ? "gr-sidebar__item--active"
-                    : ""
-                    }`}
-                  aria-current={activeTab === id ? "page" : undefined}
-                >
-                  <span aria-hidden="true">{icon}</span>
-                  {label}
-                </button>
-              ))}
-            </nav>
+      <DashboardShell
+        brandName="Blinq"
+        brandTagline="Social Media Card"
+        navGroups={navGroupsWithTour}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        searchPlaceholder="Search workspace sections…"
+        topStats={[
+          {
+            label: "Links",
+            value: String(profile.links.length),
+            icon: Link2,
+            tone: "mint",
+          },
+          {
+            label: "Theme",
+            value: selectedTheme.name.split(" ")[0],
+            icon: Palette,
+            tone: "butter",
+          },
+          {
+            label: "Plan",
+            value: subStatus,
+            icon: Sparkles,
+            tone: subStatus === "active" ? "sky" : "peach",
+          },
+        ]}
+        user={{
+          name: displayName,
+          email: displayEmail,
+          profilePhoto: profile.profilePhoto,
+          role: "Social Media Card",
+        }}
+        profileMenuItems={[
+          { label: "Home", icon: Home, onClick: () => setActiveTab("home") },
+          {
+            label: "Profile Studio",
+            icon: LayoutDashboard,
+            onClick: () => setActiveTab("overview"),
+            arrow: true,
+          },
+          {
+            label: "Insights",
+            icon: BarChart3,
+            onClick: () => setActiveTab("insights"),
+          },
+          {
+            label: "Plan details",
+            icon: Receipt,
+            onClick: () => setActiveTab("plan"),
+          },
+          {
+            label: "Master Dashboard",
+            icon: ExternalLink,
+            onClick: () => navigate("/dashboard"),
+          },
+        ]}
+        backToStoreTo="/dashboard"
+        backToStoreLabel="Master Dashboard"
+        onSignOut={() => {
+          void signOut({ redirectToHome: true });
+          navigate("/", { replace: true });
+        }}
+      >
+        {activeTab === "home" && (
+          <DashboardHome dashboardName="Social Media Card" />
+        )}
 
-            <div className="gr-sidebar__bottom">
-              <span className="gr-avatar">
-                {photo ? (
-                  <img src={photo} alt="" />
-                ) : (
-                  displayName.slice(0, 1)?.toUpperCase() || "U"
-                )}
-              </span>
-
-              <div>
-                <b>{displayName}</b>
-                <small>{displayEmail}</small>
-              </div>
-            </div>
-          </aside>
-
-          <section className="gr-main">
-            <header className="gr-topbar">
-              <nav className="gr-breadcrumb" aria-label="Breadcrumb">
-                <Link to="/dashboard" className="gr-back-link">
-                  Master Dashboard
-                </Link>
-
-                <span aria-hidden="true">/</span>
-                <span aria-current="page">Social Media Card</span>
-              </nav>
-
-              <span>Product workspace</span>
-            </header>
-
-            <div className="gr-content">
-              <nav
-                className="gr-mobile-tabs"
-                aria-label="Dashboard sections"
-              >
-                {dashboardTabs.map(([id, , label]) => (
-                  <button
-                    type="button"
-                    key={id}
-                    onClick={() => setActiveTab(id)}
-                    className={activeTab === id ? "is-active" : ""}
-                    aria-current={activeTab === id ? "page" : undefined}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </nav>
-
-              {error && (
-                <p className="gr-alert gr-alert--error" role="alert">
-                  {error}
-                </p>
-              )}
-
-              {notice && (
-                <p className="gr-alert gr-alert--success" role="status">
-                  {notice}
-                </p>
-              )}
-
-              {activeTab === "home" && <DashboardHome />}
-            {activeTab === "overview" && (
+        {activeTab === "overview" && (
+          <section className="flex flex-col gap-5">
+            <PageHeader
+              breadcrumbs={["Workspace", "Profile Studio"]}
+              title="Profile Studio"
+              actions={
                 <>
-                  <div className="gr-stats">
-                    <article className="gr-stat">
-                      <span className="gr-stat__icon">◎</span>
-                      <small>PRODUCT</small>
-                      <b>Social Media Card</b>
-                    </article>
+                  <SecondaryButton
+                    onClick={handleManualRefresh}
+                    disabled={refreshing}
+                  >
+                    <RefreshCw
+                      size={15}
+                      className={refreshing ? "animate-spin" : ""}
+                    />
+                    {refreshing ? "Refreshing" : "Refresh"}
+                  </SecondaryButton>
+                  <span data-tour="save-btn" className="inline-flex">
+                    <PrimaryButton
+                      onClick={saveSetup}
+                      disabled={
+                        saving ||
+                        photoUploading ||
+                        slugAvailability.status !== "available"
+                      }
+                    >
+                      {saving ? (
+                        <Loader variant="button" label="Saving…" />
+                      ) : (
+                        <>
+                          <Check size={16} /> Save profile
+                        </>
+                      )}
+                    </PrimaryButton>
+                  </span>
+                </>
+              }
+            />
 
-                    <article className="gr-stat">
-                      <span className="gr-stat__icon">₹</span>
-                      <small>PLAN</small>
-                      <b>
-                        ₹149 <em>/ month</em>
-                      </b>
-                    </article>
+            {/* Top 3 KPI Summary Cards */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <SummaryStatCard
+                icon={Sparkles}
+                label="Product workspace"
+                value="Social Card"
+                meta="Active studio"
+                tone="mint"
+              />
+              <SummaryStatCard
+                icon={CreditCard}
+                label="Current plan"
+                value="₹149 / mo"
+                meta="Billed monthly"
+                tone="butter"
+              />
+              <SummaryStatCard
+                icon={Link2}
+                label="Social links"
+                value={profile.links.length}
+                meta={`Status: ${subStatus}`}
+                tone="sky"
+              />
+            </div>
 
-                    <article className="gr-stat">
-                      <span className="gr-stat__icon">↗</span>
-                      <small>Subscription</small>
-                      <b>
-                        {dashboard?.subscription?.status || "active"}
-                      </b>
-                    </article>
+            {/* 2-Column Studio + Standardized Mobile Preview */}
+            <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
+              {/* Left Editor Column */}
+              <div className="flex flex-col gap-5 xl:col-span-8">
+                {/* Identity & Bio Card */}
+                <article className="bq-bento flex flex-col gap-5 p-6">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#fef0b8] text-[#92400e]">
+                      <UserRound size={18} />
+                    </span>
+                    <div>
+                      <h2 className="text-[17px] font-bold text-[#1e1d1a]">
+                        Social profile details
+                      </h2>
+                      <p className="text-[12.5px] text-[#6f6a5f]">
+                        Customize your public card identity, link slug, and bio.
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="gr-social-grid">
-                    <section className="gr-panel gr-social-form">
-                      <div className="gr-panel-heading">
-                        <div>
-                          <p className="gr-eyebrow">YOUR DIGITAL PROFILE</p>
-                          <h2>Social profile details</h2>
-                          <p>
-                            Add and update the links you want visitors to find.
-                          </p>
-                        </div>
+                  {/* Self identity strip */}
+                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#ece4d2] bg-[#f8f3e6]/75 p-4">
+                    <div className="flex min-w-0 items-center gap-3.5">
+                      <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white bq-avatar-gold text-[20px] font-extrabold text-[#1e1d1a] shadow-sm">
+                        {photo ? (
+                          <img
+                            src={photo}
+                            alt={displayName}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          displayName.slice(0, 1)?.toUpperCase() || "U"
+                        )}
+                      </span>
+                      <div className="min-w-0 leading-tight">
+                        <strong className="block truncate text-[15px] font-bold text-[#1e1d1a]">
+                          {displayName}
+                        </strong>
+                        <span className="mt-0.5 block text-[12px] text-[#6f6a5f]">
+                          Package profile photo & display name
+                        </span>
                       </div>
+                    </div>
 
-                      <div className="gr-social-contact">
-                        <div className="gr-social-self">
-                          <span className="gr-social-avatar">
-                            {photo ? (
-                              <img src={photo} alt="" />
-                            ) : (
-                              displayName.slice(0, 1)?.toUpperCase() || "U"
-                            )}
-                          </span>
+                    <MediaPicker
+                      value={profile.profilePhoto}
+                      category="profile"
+                      compact
+                      onApply={applyProfilePhoto}
+                      disabled={photoUploading}
+                      label={photoUploading ? "Uploading…" : "Choose image"}
+                      supportingText=""
+                    />
+                  </div>
 
-                          <div>
-                            <b>{displayName}</b>
-                            <small>This name and image belong to this package profile</small>
-                          </div>
-                        </div>
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <TextField
+                      label="Public display name"
+                      value={profile.displayName}
+                      onChange={(displayNameVal) =>
+                        setProfile((current) => ({
+                          ...current,
+                          displayName: displayNameVal,
+                        }))
+                      }
+                      placeholder="Name shown on your public profile"
+                      required
+                    />
 
-                        <TextField
-                          label="Public display name"
-                          value={profile.displayName}
-                          onChange={(displayName) => setProfile((current) => ({ ...current, displayName }))}
-                          placeholder="Name shown on your public profile"
+                    <TextField
+                      label="Public contact email"
+                      value={profile.contactEmail}
+                      onChange={(contactEmail) =>
+                        setProfile((current) => ({ ...current, contactEmail }))
+                      }
+                      type="email"
+                      placeholder="you@example.com"
+                    />
+
+                    <label className={`${labelClass} md:col-span-2`}>
+                      <span>
+                        Profile slug <span className="text-[#b45309]">*</span>
+                      </span>
+                      <div className="flex items-center overflow-hidden rounded-[14px] border border-[#e3dac6] bg-[#fffdf8] transition focus-within:border-[#eab308] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#fde68a]/40">
+                        <span className="border-r border-[#ece4d2] bg-[#f4ede0]/80 px-3 py-2.5 text-[13px] font-semibold text-[#6f6a5f]">
+                          /social/
+                        </span>
+                        <input
+                          type="text"
+                          value={profile.slug || ""}
+                          onChange={(event) =>
+                            setProfile((current) => ({
+                              ...current,
+                              slug: event.target.value.toLowerCase(),
+                            }))
+                          }
+                          minLength={3}
+                          maxLength={50}
+                          pattern="[a-z0-9]+([-.][a-z0-9]+)*"
+                          autoCapitalize="none"
+                          autoComplete="off"
+                          spellCheck="false"
                           required
+                          placeholder="your.name"
+                          className="w-full border-0 bg-transparent px-3 py-2.5 text-[13.5px] font-medium text-[#1e1d1a] outline-none"
                         />
-
-                        <label className="gr-field gr-social-slug-field">
-                          <span>Profile slug <b>*</b></span>
-                          <span className="gr-social-slug-input">
-                            <span>/social/</span>
-                            <input
-                              type="text"
-                              value={profile.slug || ""}
-                              onChange={(event) => setProfile((current) => ({ ...current, slug: event.target.value.toLowerCase() }))}
-                              minLength={3}
-                              maxLength={50}
-                              pattern="[a-z0-9]+([-.][a-z0-9]+)*"
-                              autoCapitalize="none"
-                              autoComplete="off"
-                              spellCheck="false"
-                              required
-                              aria-describedby="social-slug-help social-slug-status"
-                              placeholder="your.name"
-                            />
-                          </span>
-                          <small id="social-slug-help">Your public link. Use 3–50 lowercase letters, numbers, dots, or hyphens.</small>
-                          <small id="social-slug-status" className={`gr-social-slug-status is-${slugAvailability.status}`} aria-live="polite">
-                            {slugAvailability.status === "checking" && "Checking availability…"}
-                            {slugAvailability.status === "available" && "This slug is available."}
-                            {slugAvailability.status === "taken" && `This slug is already taken.${slugAvailability.suggestion ? ` Try ${slugAvailability.suggestion}.` : ""}`}
-                            {slugAvailability.status === "reserved" && "This slug is reserved. Choose another."}
-                            {slugAvailability.status === "format" && "Use 3–50 characters with letters, numbers, dots, or hyphens."}
-                            {slugAvailability.status === "invalid" && "Use 3–50 characters, starting and ending with a letter or number."}
-                            {slugAvailability.status === "error" && "Could not check availability. Try again."}
-                          </small>
-                          {slugAvailability.suggestion && slugAvailability.status === "taken" && (
-                            <button type="button" className="gr-social-slug-suggestion" onClick={() => setProfile((current) => ({ ...current, slug: slugAvailability.suggestion }))}>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+                        <span
+                          className={
+                            slugAvailability.status === "available"
+                              ? "font-semibold text-[#047857]"
+                              : ["taken", "reserved", "invalid", "format", "error"].includes(
+                                    slugAvailability.status
+                                  )
+                                ? "font-semibold text-[#b91c1c]"
+                                : "text-[#7a7364]"
+                          }
+                        >
+                          {slugAvailability.status === "checking" &&
+                            "Checking availability…"}
+                          {slugAvailability.status === "available" &&
+                            "✓ This slug is available."}
+                          {slugAvailability.status === "taken" &&
+                            `Already taken.${slugAvailability.suggestion ? ` Try ${slugAvailability.suggestion}.` : ""}`}
+                          {slugAvailability.status === "reserved" &&
+                            "This slug is reserved. Choose another."}
+                          {(slugAvailability.status === "format" ||
+                            slugAvailability.status === "invalid") &&
+                            "Use 3–50 lowercase letters, numbers, dots, or hyphens."}
+                          {slugAvailability.status === "error" &&
+                            "Could not check availability. Try again."}
+                          {["idle", "empty"].includes(slugAvailability.status) &&
+                            "3–50 lowercase letters, numbers, dots, or hyphens."}
+                        </span>
+                        {slugAvailability.suggestion &&
+                          slugAvailability.status === "taken" && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setProfile((current) => ({
+                                  ...current,
+                                  slug: slugAvailability.suggestion,
+                                }))
+                              }
+                              className="rounded-lg border border-[#f2d079] bg-[#fef4d1] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#92400e]"
+                            >
                               Use {slugAvailability.suggestion}
                             </button>
                           )}
-                        </label>
-
-                        <div className="gr-field gr-social-photo-field">
-                          <span>Profile image</span>
-                          <MediaPicker
-                            value={profile.profilePhoto}
-                            category="profile"
-                            onApply={applyProfilePhoto}
-                            disabled={photoUploading}
-                            label={photoUploading ? "Uploading…" : "Choose profile image"}
-                            supportingText={photoUploading ? "Uploading and optimizing…" : "Upload, paste a link, or choose a suggested image."}
-                          />
-                        </div>
-
-                        <TextField
-                          label="Public contact email"
-                          value={profile.contactEmail}
-                          onChange={(contactEmail) =>
-                            setProfile((current) => ({
-                              ...current,
-                              contactEmail,
-                            }))
-                          }
-                          type="email"
-                          placeholder="you@example.com"
-                        />
-
-                        <label className="gr-social-bio">
-                          <span>Short bio</span>
-                          <textarea
-                            value={profile.bio}
-                            onChange={(event) =>
-                              setProfile((current) => ({
-                                ...current,
-                                bio: event.target.value,
-                              }))
-                            }
-                            maxLength={500}
-                            rows={3}
-                            placeholder="Tell people a little about yourself"
-                          />
-                        </label>
                       </div>
-
-                      {/* TEMPLATE COLOR */}
-                      <div className="gr-template-color">
-                        <button
-                          type="button"
-                          className="gr-template-color__trigger"
-                          onClick={() => setThemeDropdownOpen((open) => !open)}
-                          aria-expanded={themeDropdownOpen}
-                        >
-                          <span className="gr-template-color__trigger-left">
-                            <span
-                              className="gr-template-color__dot"
-                              style={{ background: selectedTheme.color }}
-                            />
-                            <span>
-                              <small>TEMPLATE COLOR</small>
-                              <strong>{selectedTheme.name}</strong>
-                            </span>
-                          </span>
-
-                          <span
-                            className={`gr-template-color__chevron ${themeDropdownOpen ? "is-open" : ""
-                              }`}
-                          >
-                            ▾
-                          </span>
-                        </button>
-
-                        {themeDropdownOpen && (
-                          <div className="gr-template-color__dropdown">
-                            <div className="gr-template-color__heading">
-                              <span className="gr-template-color__heading-dot" />
-                              TEMPLATE COLOR
-                            </div>
-
-                            <div className="gr-template-color__options">
-                              {themes.map((theme) => {
-                                const isSelected = profile.themeId === theme.id;
-
-                                return (
-                                  <button
-                                    type="button"
-                                    key={theme.id}
-                                    className={`gr-template-color__option ${isSelected ? "is-selected" : ""
-                                      }`}
-                                    onClick={() => {
-                                      setProfile((current) => ({
-                                        ...current,
-                                        themeId: theme.id,
-                                        theme: theme.name,
-                                        themeColor: theme.color,
-                                      }));
-
-                                      setThemeDropdownOpen(false);
-                                    }}
-                                  >
-                                    <span
-                                      className="gr-template-color__swatch"
-                                      style={{ backgroundColor: theme.color }}
-                                    >
-                                      {theme.id === "white" && (
-                                        <span className="gr-template-color__white-inner" />
-                                      )}
-                                    </span>
-
-                                    <span className="gr-template-color__name">
-                                      {theme.name}
-                                    </span>
-
-                                    {isSelected && (
-                                      <span className="gr-template-color__check">
-                                        ✓
-                                      </span>
-                                    )}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="gr-social-links-heading">
-                        <div>
-                          <h3>Your social links</h3>
-                          <p>Paste a full public URL for each profile.</p>
-                        </div>
-
-                        <button
-                          type="button"
-                          className="gr-secondary-button"
-                          onClick={addLink}
-                          disabled={profile.links.length >= 20}
-                        >
-                          ＋ Add link
-                        </button>
-                      </div>
-
-                      <div className="gr-social-link-list">
-                        {profile.links.map((link, index) => (
-                          <div
-                            className="gr-social-link-row"
-                            key={link._id || index}
-                          >
-                            <label>
-                              <span>Platform</span>
-
-                              <select
-                                value={link.platform}
-                                onChange={(event) =>
-                                  setLink(
-                                    index,
-                                    "platform",
-                                    event.target.value
-                                  )
-                                }
-                              >
-                                {platforms.map((platform) => (
-                                  <option key={platform} value={platform}>
-                                    {platform}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
-
-                            <TextField
-                              label="Link label (optional)"
-                              value={link.label}
-                              onChange={(value) =>
-                                setLink(index, "label", value)
-                              }
-                              placeholder="My portfolio"
-                            />
-
-                            <TextField
-                              label="Profile URL"
-                              value={link.url}
-                              onChange={(value) =>
-                                setLink(index, "url", value)
-                              }
-                              type="url"
-                              placeholder="https://..."
-                            />
-
-                            <button
-                              type="button"
-                              className="gr-social-remove"
-                              aria-label={`Remove ${link.platform} link`}
-                              onClick={() => removeLink(index)}
-                            >
-                              ×
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-
-                      {!profile.links.length && (
-                        <p className="gr-social-empty-links">
-                          Add your first social profile to get started.
-                        </p>
-                      )}
-                      <div className="gr-actions">
-                        <button
-                          type="button"
-                          className="gr-primary-button"
-                          onClick={saveSetup}
-                          disabled={saving || photoUploading || slugAvailability.status !== "available"}
-                        >
-                          {saving ? "Saving…" : "Save profile"}
-                        </button>
-                      </div>
-                    </section>
-
-                    <aside className="gr-side-column">
-                      <section className="gr-panel gr-social-live-link">
-                        <span className="gr-eyebrow">PUBLIC PROFILE URL</span>
-                        <code>{publicProfileUrl || "Save your profile to create its unique URL."}</code>
-                        <a
-                          href={publicProfileUrl || undefined}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-disabled={!publicProfileUrl}
-                          onClick={(event) => { if (!publicProfileUrl) event.preventDefault(); }}
-                        >
-                          Live Preview ↗
-                        </a>
-                      </section>
-
-                      <SocialMediaPublicPreview><SocialMobilePreview profile={profile} /></SocialMediaPublicPreview>
-                      <PackageCardMarketplace productSlugs={["custom-nfc-business-card", "metal-nfc-business-card", "wooden-nfc-business-card"]} title="Social Media cards" />
-                    </aside>
+                    </label>
                   </div>
-                </>
-              )}
+                </article>
 
-              {activeTab === "insights" && <SocialMediaInsights />}
-
-              {activeTab === "plan" && (
-                <GoogleReviewPlanDetails
-                  productSlug="social-media-card"
-                  fallbackProductName="Social Media Card"
+                {/* Dynamic Profile Builder (Exact Creator Format: 31 Templates, Header, Links, Body Blocks & Sticky Save) */}
+                <DynamicBuilderPanel
+                  profile={{
+                    ...profile,
+                    displayName: profile.displayName || "Social Profile",
+                  }}
+                  config={builderConfig}
+                  onConfigChange={setBuilderConfig}
+                  onProfileChange={(key, val) =>
+                    setProfile((current) => ({ ...current, [key]: val }))
+                  }
+                  onApplyMedia={handleBuilderMedia}
+                  uploading={photoUploading}
+                  dirtyCount={dirtyCount}
+                  saving={saving}
+                  canSave={slugAvailability.status === "available"}
+                  onSave={saveSetup}
+                  onReset={handleResetBuilder}
+                  profileType="social"
+                  activeTab={builderTab}
+                  onTabChange={setBuilderTab}
+                  addFieldHint="Add links, bio & profile sections"
                 />
-              )}
+              </div>
+
+              {/* Right Standardized Sticky Mobile Preview Column */}
+              <aside className="flex flex-col items-center gap-5 xl:sticky xl:top-[96px] xl:col-span-4">
+                <div data-tour="preview" className="flex justify-center">
+                  <MobilePreviewFrame publicUrl={publicProfileUrl}>
+                    <DynamicProfileView
+                      profile={{
+                        ...profile,
+                        displayName: profile.displayName || "Social Profile",
+                      }}
+                      builderConfig={builderConfig}
+                      preview
+                    />
+                  </MobilePreviewFrame>
+                </div>
+              </aside>
             </div>
           </section>
-        </div>
-      </main>
+        )}
+
+        {activeTab === "insights" && <SocialMediaInsights />}
+
+        {activeTab === "plan" && (
+          <PlanDetailsPanel
+            productSlug="social-media-card"
+            fallbackProductName="Social Media Card"
+          />
+        )}
+      </DashboardShell>
+
+      <QuickTourOverlay
+        open={tourOpen}
+        onClose={() => setTourOpen(false)}
+        onBeforeStep={handleTourBeforeStep}
+      />
     </>
   );
 }

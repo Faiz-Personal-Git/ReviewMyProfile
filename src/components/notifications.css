@@ -1,9 +1,16 @@
-.blinq-notifications{position:fixed;z-index:10000;top:22px;right:22px;display:grid;gap:10px;width:min(410px,calc(100vw - 32px));pointer-events:none}
-.blinq-toast{--toast-accent:var(--color-accent,#798879);position:relative;display:grid;grid-template-columns:36px 1fr 28px;align-items:center;gap:12px;padding:14px 14px 15px;border:1px solid var(--border-color,rgba(32,43,39,.14));border-left:3px solid var(--toast-accent);background:#fbfaf6;color:var(--color-ink,#202b27);box-shadow:0 16px 40px rgba(24,34,29,.17);pointer-events:auto;animation:blinq-toast-in .22s ease-out}
-.blinq-toast::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--toast-accent);opacity:.32;transform-origin:left;animation:blinq-toast-progress var(--toast-duration,4800ms) linear forwards}
-.blinq-toast--success{--toast-accent:#4b7658}.blinq-toast--error,.blinq-toast--danger{--toast-accent:#a64c43}.blinq-toast--warning{--toast-accent:#b47b35}.blinq-toast--info{--toast-accent:#52718b}
-.blinq-toast__icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--toast-accent) 13%,white);color:var(--toast-accent);font-weight:800}
-.blinq-toast p{margin:0;color:inherit;font-size:13px;line-height:1.5}.blinq-toast button{align-self:start;border:0;background:transparent;color:var(--color-muted,#667067);font-size:22px;line-height:1;cursor:pointer}
+.blinq-notifications{position:fixed;z-index:10000;top:22px;right:22px;display:grid;gap:10px;width:min(392px,calc(100vw - 32px));pointer-events:none}
+.blinq-toast{--toast-accent:#10b981;--toast-icon-bg:#dff5e8;--toast-icon-fg:#047857;--toast-border:#d7eee0;position:relative;display:grid;grid-template-columns:36px 1fr 28px;align-items:start;gap:12px;overflow:hidden;padding:13px 13px 15px;border:1px solid var(--toast-border);border-radius:18px;background:rgba(251,248,241,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#1e1d1a;font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,sans-serif;box-shadow:0 20px 44px -16px rgba(42,34,18,.26),0 2px 10px rgba(42,34,18,.07);pointer-events:auto;animation:blinq-toast-in .22s ease-out}
+.blinq-toast::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--toast-accent);opacity:.68;transform-origin:left;animation:blinq-toast-progress var(--toast-duration,4800ms) linear forwards}
+.blinq-toast--success{--toast-accent:#10b981;--toast-icon-bg:#dff5e8;--toast-icon-fg:#047857;--toast-border:#cdebd9}
+.blinq-toast--error,.blinq-toast--danger{--toast-accent:#dc4c3b;--toast-icon-bg:#f9e1dc;--toast-icon-fg:#a63d2d;--toast-border:#f2dcd7}
+.blinq-toast--warning{--toast-accent:#eab308;--toast-icon-bg:#fcecb8;--toast-icon-fg:#b45309;--toast-border:#f2e2b6}
+.blinq-toast--info{--toast-accent:#3b82f6;--toast-icon-bg:#dceafe;--toast-icon-fg:#1d4ed8;--toast-border:#d5e6fc}
+.blinq-toast__icon{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--toast-icon-bg);color:var(--toast-icon-fg)}
+.blinq-toast__body{min-width:0;padding-top:1px}
+.blinq-toast__eyebrow{display:block;margin-bottom:2px;color:var(--toast-icon-fg);font-size:10px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+.blinq-toast__body p{margin:0;color:#2c2a24;font-size:13px;font-weight:550;line-height:1.45;word-break:break-word}
+.blinq-toast__close{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:9px;background:transparent;color:#7a7364;cursor:pointer;transition:background .15s ease,color .15s ease}
+.blinq-toast__close:hover{background:#efe8d9;color:#1e1d1a}
 .blinq-confirm__backdrop{position:fixed;z-index:10001;inset:0;display:grid;place-items:center;padding:20px;background:rgba(58,51,38,.26);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:blinq-fade-in .16s ease-out}
 .blinq-confirm{width:min(640px,100%);overflow:hidden;border:1px solid rgba(255,255,255,.88);border-radius:26px;background:#fbf8f1;color:#1e1d1a;font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,sans-serif;box-shadow:0 30px 75px -18px rgba(42,34,18,.28),0 2px 12px rgba(42,34,18,.08);animation:blinq-toast-in .2s ease-out}
 .blinq-confirm__header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 26px;border-bottom:1px solid #ede5d4}

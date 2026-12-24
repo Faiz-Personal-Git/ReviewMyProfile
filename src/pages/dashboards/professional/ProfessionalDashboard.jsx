@@ -1,24 +1,102 @@
-import { confirmAction, useNotificationMessage } from '../../../common/notifications.js';
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import {
+  Award,
+  BarChart3,
+  Bookmark,
+  Briefcase,
+  Phone,
+  Package,
+  MapPin,
+  Calendar,
+  Check,
+  Download,
+  ExternalLink,
+  Eye,
+  FileText,
+  FolderKanban,
+  Globe,
+  GraduationCap,
+  HelpCircle,
+  Home,
+  Image as ImageIcon,
+  Inbox,
+  Layers,
+  LayoutDashboard,
+  Link2,
+  Lock,
+  Mail,
+  MessageSquareQuote,
+  MousePointerClick,
+  Plus,
+  Receipt,
+  RefreshCw,
+  Share2,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  Upload,
+  User,
+  Users,
+  Wrench,
+} from "lucide-react";
 
-import { getAccentTextColor, getReadableAccent } from "./profileDesign.js";
-import { apiAssetUrl } from "../../../api/client.js";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { apiRequest } from "../../../api/client.js";
+import { apiAssetUrl, apiRequest } from "../../../api/client.js";
 import { useAuth } from "../../../auth/AuthContext.jsx";
+import {
+  confirmAction,
+  notifyError,
+  notifySuccess,
+} from "../../../common/notifications.js";
 import MediaPicker from "../../../components/MediaPicker.jsx";
-import PackageCardMarketplace from "../../../components/PackageCardMarketplace.jsx";
-import { profileColors, templateOptions } from "./profileDesign.js";
+import {
+  DynamicBuilderPanel,
+  DynamicProfileView,
+  QuickTourOverlay,
+  normalizeBuilderConfig,
+  syncBuilderIntoProfile,
+} from "../../../components/profile-builder/index.js";
+import {
+  MapsAndDirectionsEditor,
+  ServiceAreasEditor,
+} from "../../../components/common/LocationExtrasEditor.jsx";
 import Loader from "../../../components/common/Loader.jsx";
-import DigitalProfileLeads from "../DigitalProfileLeads.jsx";
 import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
+import SEO from "../../../components/common/SEO.jsx";
+import {
+  DashboardShell,
+  MobilePreviewFrame,
+  PageHeader,
+  PlanDetailsPanel,
+  PrimaryButton,
+  ProgressListCard,
+  SecondaryButton,
+  StatusPill,
+  SummaryStatCard,
+  TrendAreaCard,
+} from "../../../components/dashboard-shell/index.js";
+import {
+  getAccentTextColor,
+  getReadableAccent,
+  profileColors,
+  templateOptions,
+} from "./profileDesign.js";
+import ProfessionalCategoryPicker, {
+  getProfessionalCategoryMeta,
+} from "./ProfessionalCategoryPicker.jsx";
+import {
+  countCategorySectionFilled,
+  getCategorySectionSpecs,
+  renderCategoryBlockContent,
+} from "./categoryBlockUtils.jsx";
+import DigitalProfileLeads from "../DigitalProfileLeads.jsx";
 import DashboardHome from "../DashboardHome.jsx";
 import "./ProfessionalDashboard.css";
 
 const RichTextEditor = lazy(() => import("../../../components/common/RichTextEditor.jsx"));
 
 const configs = {
-  professional: { title: "Professional Profile", icon: "◉", subtitle: "Present your experience, expertise, and professional portfolio.", fields: [["Full name", "displayName"], ["Professional headline", "headline"], ["Current organization", "companyName"], ["Bio", "bio", "textarea"], ["Email", "contactEmail", "email"], ["Phone", "contactPhone", "tel"], ["Location", "location"]], sections: ["experience", "education", "skills", "portfolio", "certifications", "services", "testimonials", "socialLinks", "customLinks", "files", "faqs", "languages"] },
+  professional: { title: "Professional Profile", icon: "◉", subtitle: "Present your experience, expertise, and professional portfolio.", fields: [["Full name", "displayName"], ["Professional headline", "headline"], ["Current organization", "companyName"], ["Email", "contactEmail", "email"], ["Phone", "contactPhone", "tel"], ["Location", "location"]], sections: ["experience", "education", "skills", "portfolio", "certifications", "services", "files"] },
 };
 
 const collectionConfig = {
@@ -79,15 +157,66 @@ function RepeaterField({ title, items = [], fields, onChange, addLabel = "Add it
   return <section className="dp-lawyer-repeater"><header><h4>{title}</h4><button type="button" className="dp-small-button" onClick={add}>＋ {addLabel}</button></header>{items.length ? items.map((item, index) => <article className="dp-lawyer-repeater__item" key={item._id || index}><div className="dp-fields">{fields.map((field) => <label className={`dp-field ${field.type === "textarea" ? "dp-field--wide" : ""}`} key={field.key}><span>{field.label}</span>{field.type === "select" ? <select value={item[field.key] || ""} onChange={(event) => update(index, field.key, event.target.value)}><option value="">Select {field.label.toLowerCase()}</option>{field.options.map((option) => <option key={option}>{option}</option>)}</select> : field.type === "textarea" ? <textarea rows={2} value={item[field.key] || ""} onChange={(event) => update(index, field.key, event.target.value)} /> : <input type={field.type || "text"} value={item[field.key] || ""} onChange={(event) => update(index, field.key, event.target.value)} />}</label>)}</div><button type="button" className="dp-text-button" onClick={() => onChange(items.filter((_, itemIndex) => itemIndex !== index))}>Remove</button></article>) : <p className="dp-empty">No entries added yet.</p>}</section>;
 }
 
-function LawyerProfileSections({ profile, onCategoryChange, onLawyerChange }) {
+function TailoredSectionIcon({ title = "" }) {
+  const key = String(title).toLowerCase();
+  let Icon = Layers;
+  let bg = "bg-[#fef0b8] text-[#92400e]";
+
+  if (/gallery|photo|image/.test(key)) {
+    Icon = ImageIcon;
+    bg = "bg-[#fef0b8] text-[#92400e]";
+  } else if (/portfolio|project|work/.test(key)) {
+    Icon = FolderKanban;
+    bg = "bg-[#dff5e8] text-[#059669]";
+  } else if (/testimonial|review|feedback/.test(key)) {
+    Icon = MessageSquareQuote;
+    bg = "bg-[#fcebe6] text-[#dc2626]";
+  } else if (/booking|appointment|availability|timing|consultation/.test(key)) {
+    Icon = Calendar;
+    bg = "bg-[#dbeafe] text-[#1d4ed8]";
+  } else if (/contact|enquiry|inquiry/.test(key)) {
+    Icon = Phone;
+    bg = "bg-[#dff5e8] text-[#059669]";
+  } else if (/office|clinic|studio|location|address/.test(key)) {
+    Icon = MapPin;
+    bg = "bg-[#e8f3fe] text-[#2563eb]";
+  } else if (/package|plan|product|pricing/.test(key)) {
+    Icon = Package;
+    bg = "bg-[#f2edfe] text-[#7c3aed]";
+  } else if (/achievement|award|credential|education|qualification|certification|license/.test(key)) {
+    Icon = Award;
+    bg = "bg-[#fef0b8] text-[#92400e]";
+  } else if (/skill|tool|expertise|specializ/.test(key)) {
+    Icon = Sparkles;
+    bg = "bg-[#f2edfe] text-[#7c3aed]";
+  } else if (/service|treatment|puja|practice|area/.test(key)) {
+    Icon = Wrench;
+    bg = "bg-[#e8f3fe] text-[#2563eb]";
+  } else if (/detail|about|profile|designer|pandit|medical|dentist|engineer|doctor|advisor|agent|architect|artist|astrologer|physio/.test(key)) {
+    Icon = User;
+    bg = "bg-[#fef0b8] text-[#92400e]";
+  } else if (/experience|career/.test(key)) {
+    Icon = Briefcase;
+    bg = "bg-[#dbeafe] text-[#1d4ed8]";
+  }
+
+  return (
+    <div
+      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${bg}`}
+      aria-hidden="true"
+    >
+      <Icon size={18} />
+    </div>
+  );
+}
+
+function LawyerProfileSections({ profile, onLawyerChange }) {
+  if (profile.professionCategory !== "lawyer") return null;
   const lawyer = profile.lawyerProfile || {};
   const updateLawyer = (key, value) => onLawyerChange({ ...lawyer, [key]: value, ...(key === "appointmentRequired" && !value ? { appointmentLink: "" } : {}) });
-  return <section className="dp-card dp-section dp-profession-sections">
-    <div className="dp-section-heading"><div><p className="dp-eyebrow">PROFESSION DETAILS</p><h2>Professional category and details</h2><p>Select your profession to see the matching profile sections.</p></div></div>
-    <label className="dp-field dp-profession-category"><span>Profile category</span><select value={profile.professionCategory || ""} onChange={(event) => onCategoryChange(event.target.value)}><option value="">Select profile category</option>{professionalCategoryOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
-    {profile.professionCategory && !["lawyer", "pandit", "doctor", "photographer", "interior-designer", "architect", "makeup-artist", "physiotherapist", "lic-agent", "dentist", "engineer", "financial-advisor", "insurance-agent", "astrologer", "graphic-designer"].includes(profile.professionCategory) && <p className="dp-info">Profession-specific sections for this category will be added in a later step. Your existing profile fields are still available above.</p>}
-    {profile.professionCategory === "lawyer" && <div className="dp-lawyer-sections">
-      <section className="dp-lawyer-section"><header><span>SECTION A</span><div><h3>Professional Details</h3><p>Your role and legal practice information.</p></div></header><div className="dp-fields">
+  return (
+    <div className="dp-lawyer-sections">
+      <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Professional Details" /><div><h3>Professional Details</h3><p>Your role and legal practice information.</p></div></header><div className="dp-fields">
         <SelectField label="Professional Title" value={lawyer.professionalTitle} options={lawyerChoices.professionalTitle} onChange={(value) => updateLawyer("professionalTitle", value)} />
         <SelectField label="Bar Council" value={lawyer.barCouncil} options={lawyerChoices.barCouncil} onChange={(value) => updateLawyer("barCouncil", value)} />
         {lawyer.barCouncil === "Other" && <label className="dp-field"><span>Other Bar Council</span><input value={lawyer.barCouncilOther || ""} onChange={(event) => updateLawyer("barCouncilOther", event.target.value)} /></label>}
@@ -96,27 +225,27 @@ function LawyerProfileSections({ profile, onCategoryChange, onLawyerChange }) {
         <SelectField label="Practice Type" value={lawyer.practiceType} options={lawyerChoices.practiceType} onChange={(value) => updateLawyer("practiceType", value)} />
         <label className="dp-field"><span>Chamber / Firm Name</span><input value={lawyer.chamberName || ""} onChange={(event) => updateLawyer("chamberName", event.target.value)} /></label>
       </div></section>
-      <section className="dp-lawyer-section"><header><span>SECTION B</span><div><h3>Practice Areas</h3><p>Help visitors understand your expertise and the services you offer.</p></div></header><div className="dp-fields">
+      <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Practice Areas" /><div><h3>Practice Areas</h3><p>Help visitors understand your expertise and the services you offer.</p></div></header><div className="dp-fields">
         <MultiSelectField label="Practice Areas" value={lawyer.practiceAreas} options={lawyerChoices.practiceAreas} onChange={(value) => updateLawyer("practiceAreas", value)} />
         <label className="dp-field"><span>Specialization</span><input value={lawyer.specialization || ""} onChange={(event) => updateLawyer("specialization", event.target.value)} /></label>
         <MultiSelectField label="Courts Practiced In" value={lawyer.courtsPracticedIn} options={lawyerChoices.courtsPracticedIn} onChange={(value) => updateLawyer("courtsPracticedIn", value)} />
         <div className="dp-field dp-field--wide"><RepeaterField title="Legal Services" items={lawyer.legalServices || []} fields={[{ key: "name", label: "Service name" }, { key: "description", label: "Description", type: "textarea" }, { key: "fee", label: "Fee (optional)", type: "number" }]} onChange={(value) => updateLawyer("legalServices", value)} addLabel="Add service" /></div>
         <MultiSelectField label="Consultation Type" value={lawyer.consultationTypes} options={lawyerChoices.consultationTypes} onChange={(value) => updateLawyer("consultationTypes", value)} />
       </div></section>
-      <section className="dp-lawyer-section"><header><span>SECTION D</span><div><h3>Office &amp; Consultation</h3><p>Share office details and how clients can arrange a consultation.</p></div></header><div className="dp-fields">
+      <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Office & Consultation" /><div><h3>Office &amp; Consultation</h3><p>Share office details and how clients can arrange a consultation.</p></div></header><div className="dp-fields">
         <label className="dp-field dp-field--wide"><span>Office Address</span><textarea rows={3} value={lawyer.officeAddress || ""} onChange={(event) => updateLawyer("officeAddress", event.target.value)} /></label>
         <div className="dp-field dp-field--wide"><RepeaterField title="Office Timing" items={lawyer.officeTimings || []} fields={[{ key: "day", label: "Day", type: "select", options: lawyerChoices.weekdays }, { key: "opensAt", label: "Opens at", type: "time" }, { key: "closesAt", label: "Closes at", type: "time" }]} onChange={(value) => updateLawyer("officeTimings", value)} addLabel="Add hours" /></div>
         <label className="dp-field"><span>Consultation Fee</span><input type="number" min="0" value={lawyer.consultationFee ?? ""} onChange={(event) => updateLawyer("consultationFee", event.target.value)} /></label>
         <label className="dp-field dp-toggle-field"><input type="checkbox" checked={Boolean(lawyer.appointmentRequired)} onChange={(event) => updateLawyer("appointmentRequired", event.target.checked)} /><span>Appointment Required</span></label>
         {lawyer.appointmentRequired && <label className="dp-field"><span>Appointment Link</span><input type="url" value={lawyer.appointmentLink || ""} onChange={(event) => updateLawyer("appointmentLink", event.target.value)} placeholder="https://example.com/appointment" /></label>}
       </div></section>
-      <section className="dp-lawyer-section"><header><span>SECTION E</span><div><h3>Achievements</h3><p>Add recognition, publications, and languages you work in.</p></div></header><div className="dp-fields">
+      <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Achievements" /><div><h3>Achievements</h3><p>Add recognition, publications, and languages you work in.</p></div></header><div className="dp-fields">
         <div className="dp-field dp-field--wide"><RepeaterField title="Achievements" items={lawyer.achievements || []} fields={[{ key: "title", label: "Achievement" }, { key: "issuer", label: "Awarding organization" }, { key: "year", label: "Year", type: "number" }]} onChange={(value) => updateLawyer("achievements", value)} addLabel="Add achievement" /></div>
         <div className="dp-field dp-field--wide"><RepeaterField title="Publications" items={lawyer.publications || []} fields={[{ key: "title", label: "Publication title" }, { key: "publisher", label: "Publisher" }, { key: "url", label: "Publication link", type: "url" }]} onChange={(value) => updateLawyer("publications", value)} addLabel="Add publication" /></div>
         <MultiSelectField label="Languages" value={lawyer.languages} options={lawyerChoices.languages} onChange={(value) => updateLawyer("languages", value)} />
       </div></section>
-    </div>}
-  </section>;
+    </div>
+  );
 }
 
 const panditChoices = {
@@ -152,7 +281,7 @@ function PanditProfileSections({ profile, onCategoryChange, onPanditChange, onAp
   const update = (key, value) => onPanditChange({ ...pandit, [key]: value });
   return <>
     {profile.professionCategory === "pandit" && <div className="dp-lawyer-sections dp-pandit-sections">
-      <section className="dp-lawyer-section"><header><span>SECTION A</span><div><h3>Pandit Details</h3><p>Your title, tradition, specialties, and introduction.</p></div></header><div className="dp-fields">
+      <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Pandit Details" /><div><h3>Pandit Details</h3><p>Your title, tradition, specialties, and introduction.</p></div></header><div className="dp-fields">
         <SelectField label="Professional Title" value={pandit.professionalTitle} options={panditChoices.titles} onChange={(value) => update("professionalTitle", value)} />
         <label className="dp-field"><span>Years of Experience</span><input type="number" min="0" max="100" value={pandit.yearsOfExperience ?? ""} onChange={(event) => update("yearsOfExperience", event.target.value)} /></label>
         <label className="dp-field"><span>Tradition / Sampradaya</span><input value={pandit.tradition || ""} onChange={(event) => update("tradition", event.target.value)} /></label>
@@ -160,8 +289,8 @@ function PanditProfileSections({ profile, onCategoryChange, onPanditChange, onAp
         <MultiSelectField label="Languages" value={pandit.languages} options={panditChoices.languages} onChange={(value) => update("languages", value)} />
         <div className="dp-field dp-field--wide dp-pandit-rich-text"><Suspense fallback={<Loader variant="inline" label="Loading rich text editor" />}><RichTextEditor name="pandit-about" label="About Pandit" value={pandit.aboutPandit || ""} onChange={(value) => update("aboutPandit", value)} onUploadImage={onUploadRichTextImage} height={220} /></Suspense></div>
       </div></section>
-      <section className="dp-lawyer-section"><header><span>SECTION B</span><div><h3>Puja &amp; Religious Services</h3><p>Describe each puja, its duration, price, image, and required samagri.</p></div></header><PanditServicesField items={pandit.services || []} onChange={(value) => update("services", value)} onApplyMedia={onApplyMedia} /></section>
-      <section className="dp-lawyer-section"><header><span>SECTION C</span><div><h3>Booking Details</h3><p>Set where and when devotees can book your services.</p></div></header><div className="dp-fields">
+      <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Puja & Religious Services" /><div><h3>Puja &amp; Religious Services</h3><p>Describe each puja, its duration, price, image, and required samagri.</p></div></header><PanditServicesField items={pandit.services || []} onChange={(value) => update("services", value)} onApplyMedia={onApplyMedia} /></section>
+      <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Booking Details" /><div><h3>Booking Details</h3><p>Set where and when devotees can book your services.</p></div></header><div className="dp-fields">
         <MultiSelectField label="Booking Type" value={pandit.bookingTypes} options={panditChoices.bookingTypes} onChange={(value) => update("bookingTypes", value)} />
         <label className="dp-field dp-toggle-field"><input type="checkbox" checked={Boolean(pandit.advanceBooking)} onChange={(event) => update("advanceBooking", event.target.checked)} /><span>Advance Booking</span></label>
         <MultiSelectField label="Available Days" value={pandit.availableDays} options={panditChoices.weekdays} onChange={(value) => update("availableDays", value)} />
@@ -169,14 +298,14 @@ function PanditProfileSections({ profile, onCategoryChange, onPanditChange, onAp
         <label className="dp-field"><span>Booking Contact</span><PhoneNumberInput value={pandit.bookingContactPhone} countryCode={pandit.bookingContactPhoneCountryCode || "+91"} onValueChange={(value) => update("bookingContactPhone", value)} onCountryCodeChange={(value) => update("bookingContactPhoneCountryCode", value)} /></label>
         <label className="dp-field"><span>Booking Link</span><input type="url" value={pandit.bookingLink || ""} onChange={(event) => update("bookingLink", event.target.value)} placeholder="https://example.com/book" /></label>
       </div></section>
-      <section className="dp-lawyer-section"><header><span>SECTION D</span><div><h3>Experience &amp; Credentials</h3><p>Add your training, experience, rituals, and certificates.</p></div></header><div className="dp-fields">
+      <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Experience & Credentials" /><div><h3>Experience &amp; Credentials</h3><p>Add your training, experience, rituals, and certificates.</p></div></header><div className="dp-fields">
         <label className="dp-field"><span>Education / Training</span><input value={pandit.educationTraining || ""} onChange={(event) => update("educationTraining", event.target.value)} /></label>
         <label className="dp-field"><span>Institution</span><input value={pandit.institution || ""} onChange={(event) => update("institution", event.target.value)} /></label>
         <label className="dp-field"><span>Years of Practice</span><input type="number" min="0" max="100" value={pandit.yearsOfPractice ?? ""} onChange={(event) => update("yearsOfPractice", event.target.value)} /></label>
         <div className="dp-field dp-field--wide"><RepeaterField title="Special Rituals" items={pandit.specialRituals || []} fields={[{ key: "name", label: "Ritual name" }, { key: "description", label: "Details", type: "textarea" }]} onChange={(value) => update("specialRituals", value)} addLabel="Add ritual" /></div>
         <div className="dp-field dp-field--wide"><PanditCertificateField items={pandit.certificates || []} onChange={(value) => update("certificates", value)} onUpload={onUploadCertificate} /></div>
       </div></section>
-      <section className="dp-lawyer-section"><header><span>SECTION E</span><div><h3>Gallery</h3><p>Show puja photos, event videos, and temple or work photos.</p></div></header><div className="dp-pandit-galleries">
+      <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Gallery" /><div><h3>Gallery</h3><p>Show puja photos, event videos, and temple or work photos.</p></div></header><div className="dp-pandit-galleries">
         <PanditImageGallery title="Puja Photos" galleryKey="pujaPhotos" items={pandit.pujaPhotos || []} onApplyMedia={onApplyMedia} onChange={(value) => update("pujaPhotos", value)} />
         <div className="dp-field dp-field--wide"><RepeaterField title="Event Videos" items={pandit.eventVideos || []} fields={[{ key: "title", label: "Video title" }, { key: "url", label: "Video URL", type: "url" }]} onChange={(value) => update("eventVideos", value)} addLabel="Add video" /></div>
         <PanditImageGallery title="Temple / Work Photos" galleryKey="workPhotos" items={pandit.workPhotos || []} onApplyMedia={onApplyMedia} onChange={(value) => update("workPhotos", value)} />
@@ -198,7 +327,7 @@ function DoctorProfileSections({ profile, onDoctorChange, onApplyMedia }) {
   const doctor = profile.doctorProfile || {};
   const update = (key, value) => onDoctorChange({ ...doctor, [key]: value });
   return profile.professionCategory === "doctor" ? <div className="dp-lawyer-sections dp-doctor-sections">
-    <section className="dp-lawyer-section"><header><span>SECTION A</span><div><h3>Medical Details</h3><p>Your clinical title, qualifications, registration, and experience.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Medical Details" /><div><h3>Medical Details</h3><p>Your clinical title, qualifications, registration, and experience.</p></div></header><div className="dp-fields">
       <SelectField label="Medical Title" value={doctor.medicalTitle} options={doctorChoices.medicalTitles} onChange={(value) => update("medicalTitle", value)} />
       <SelectField label="Specialization" value={doctor.specialization} options={doctorChoices.specializations} onChange={(value) => update("specialization", value)} />
       <div className="dp-field dp-field--wide"><RepeaterField title="Qualifications" items={doctor.qualifications || []} fields={[{ key: "degree", label: "Degree" }, { key: "institution", label: "Institution" }, { key: "year", label: "Year", type: "number" }]} onChange={(value) => update("qualifications", value)} addLabel="Add qualification" /></div>
@@ -206,13 +335,13 @@ function DoctorProfileSections({ profile, onDoctorChange, onApplyMedia }) {
       <label className="dp-field"><span>Registration Council</span><input value={doctor.registrationCouncil || ""} onChange={(event) => update("registrationCouncil", event.target.value)} /></label>
       <label className="dp-field"><span>Experience (years)</span><input type="number" min="0" max="100" value={doctor.experience ?? ""} onChange={(event) => update("experience", event.target.value)} /></label>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION B</span><div><h3>Treatments &amp; Services</h3><p>List treatments, consultation options, and conditions you support.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Treatments & Services" /><div><h3>Treatments &amp; Services</h3><p>List treatments, consultation options, and conditions you support.</p></div></header><div className="dp-fields">
       <div className="dp-field dp-field--wide"><RepeaterField title="Treatments" items={doctor.treatments || []} fields={[{ key: "name", label: "Treatment" }, { key: "description", label: "Treatment Description", type: "textarea" }]} onChange={(value) => update("treatments", value)} addLabel="Add treatment" /></div>
       <MultiSelectField label="Service Type" value={doctor.serviceTypes} options={doctorChoices.serviceTypes} onChange={(value) => update("serviceTypes", value)} />
       <label className="dp-field"><span>Consultation Fee (₹)</span><input type="number" min="0" value={doctor.consultationFee ?? ""} onChange={(event) => update("consultationFee", event.target.value)} /></label>
       <MultiSelectField label="Conditions Treated" value={doctor.conditionsTreated} options={doctorChoices.conditionsTreated} onChange={(value) => update("conditionsTreated", value)} />
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION C</span><div><h3>Clinic Information</h3><p>Share clinic location, images, working hours, and availability.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Clinic Information" /><div><h3>Clinic Information</h3><p>Share clinic location, images, working hours, and availability.</p></div></header><div className="dp-fields">
       <label className="dp-field"><span>Clinic Name</span><input value={doctor.clinicName || ""} onChange={(event) => update("clinicName", event.target.value)} /></label>
       <label className="dp-field dp-field--wide"><span>Clinic Address</span><textarea rows={3} value={doctor.clinicAddress || ""} onChange={(event) => update("clinicAddress", event.target.value)} /></label>
       <div className="dp-field dp-field--wide"><PanditImageGallery title="Clinic Images" galleryKey="clinicImages" mediaPrefix="doctor-gallery" items={doctor.clinicImages || []} onApplyMedia={onApplyMedia} onChange={(value) => update("clinicImages", value)} /></div>
@@ -220,13 +349,13 @@ function DoctorProfileSections({ profile, onDoctorChange, onApplyMedia }) {
       <div className="dp-field dp-field--wide"><RepeaterField title="Working Hours" items={doctor.workingHours || []} fields={[{ key: "day", label: "Day", type: "select", options: doctorChoices.weekdays }, { key: "opensAt", label: "Opens at", type: "time" }, { key: "closesAt", label: "Closes at", type: "time" }]} onChange={(value) => update("workingHours", value)} addLabel="Add hours" /></div>
       <label className="dp-field dp-toggle-field"><input type="checkbox" checked={Boolean(doctor.emergencyAvailable)} onChange={(event) => update("emergencyAvailable", event.target.checked)} /><span>Emergency Available</span></label>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION D</span><div><h3>Appointment</h3><p>Choose appointment channels and booking details.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Appointment" /><div><h3>Appointment</h3><p>Choose appointment channels and booking details.</p></div></header><div className="dp-fields">
       <MultiSelectField label="Appointment Type" value={doctor.appointmentTypes} options={doctorChoices.appointmentTypes} onChange={(value) => update("appointmentTypes", value)} />
       <label className="dp-field"><span>Appointment Duration (minutes)</span><input type="number" min="0" value={doctor.appointmentDuration ?? ""} onChange={(event) => update("appointmentDuration", event.target.value)} /></label>
       <label className="dp-field"><span>Booking URL</span><input type="url" value={doctor.bookingUrl || ""} onChange={(event) => update("bookingUrl", event.target.value)} placeholder="https://example.com/appointment" /></label>
       <label className="dp-field"><span>WhatsApp Booking</span><PhoneNumberInput value={doctor.whatsAppBookingPhone} countryCode={doctor.whatsAppBookingPhoneCountryCode || "+91"} onValueChange={(value) => update("whatsAppBookingPhone", value)} onCountryCodeChange={(value) => update("whatsAppBookingPhoneCountryCode", value)} /></label>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION E</span><div><h3>Professional Achievements</h3><p>Highlight awards, research, and professional memberships.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Professional Achievements" /><div><h3>Professional Achievements</h3><p>Highlight awards, research, and professional memberships.</p></div></header><div className="dp-fields">
       <div className="dp-field dp-field--wide"><RepeaterField title="Awards" items={doctor.awards || []} fields={[{ key: "title", label: "Award" }, { key: "organization", label: "Awarding organization" }, { key: "year", label: "Year", type: "number" }]} onChange={(value) => update("awards", value)} addLabel="Add award" /></div>
       <div className="dp-field dp-field--wide"><RepeaterField title="Research Publications" items={doctor.researchPublications || []} fields={[{ key: "title", label: "Publication title" }, { key: "journal", label: "Journal / publisher" }, { key: "url", label: "Publication URL", type: "url" }]} onChange={(value) => update("researchPublications", value)} addLabel="Add publication" /></div>
       <div className="dp-field dp-field--wide"><RepeaterField title="Memberships" items={doctor.memberships || []} fields={[{ key: "organization", label: "Association / organization" }, { key: "membershipNumber", label: "Membership number" }, { key: "year", label: "Year", type: "number" }]} onChange={(value) => update("memberships", value)} addLabel="Add membership" /></div>
@@ -259,7 +388,7 @@ function PhotographerProfileSections({ profile, onPhotographerChange, onApplyMed
   const photographer = profile.photographerProfile || {};
   const update = (key, value) => onPhotographerChange({ ...photographer, [key]: value });
   return profile.professionCategory === "photographer" ? <div className="dp-lawyer-sections dp-photographer-sections">
-    <section className="dp-lawyer-section"><header><span>SECTION A</span><div><h3>Professional Details</h3><p>Your photography focus, experience, equipment, and introduction.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Professional Details" /><div><h3>Professional Details</h3><p>Your photography focus, experience, equipment, and introduction.</p></div></header><div className="dp-fields">
       <MultiSelectField label="Photography Type" value={photographer.photographyTypes} options={photographerChoices.photographyTypes} onChange={(value) => update("photographyTypes", value)} />
       <label className="dp-field"><span>Experience (years)</span><input type="number" min="0" max="100" value={photographer.experience ?? ""} onChange={(event) => update("experience", event.target.value)} /></label>
       <label className="dp-field"><span>Studio Name</span><input value={photographer.studioName || ""} onChange={(event) => update("studioName", event.target.value)} /></label>
@@ -267,10 +396,10 @@ function PhotographerProfileSections({ profile, onPhotographerChange, onApplyMed
       <div className="dp-field dp-field--wide"><StringRepeater label="Equipment" values={photographer.equipment || []} onChange={(value) => update("equipment", value)} placeholder="e.g. Canon EOS R6" /></div>
       <div className="dp-field dp-field--wide dp-pandit-rich-text"><Suspense fallback={<Loader variant="inline" label="Loading rich text editor" />}><RichTextEditor name="photographer-about" label="About" value={photographer.about || ""} onChange={(value) => update("about", value)} onUploadImage={onUploadRichTextImage} height={220} /></Suspense></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION B</span><div><h3>Services</h3><p>Describe each service, pricing, duration, deliverables, and image.</p></div></header><PhotographerServiceRepeater items={photographer.services || []} onChange={(value) => update("services", value)} onApplyMedia={onApplyMedia} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION C</span><div><h3>Portfolio</h3><p>Organize completed projects by category and add images, dates, and video links.</p></div></header><PhotographerPortfolioRepeater items={photographer.projects || []} onChange={(value) => update("projects", value)} onApplyMedia={onApplyMedia} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION D</span><div><h3>Packages</h3><p>Show package pricing, inclusions, duration, and artwork.</p></div></header><PhotographerPackageRepeater items={photographer.packages || []} onChange={(value) => update("packages", value)} onApplyMedia={onApplyMedia} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION E</span><div><h3>Booking</h3><p>Set advance booking, service locations, and booking contacts.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Services" /><div><h3>Services</h3><p>Describe each service, pricing, duration, deliverables, and image.</p></div></header><PhotographerServiceRepeater items={photographer.services || []} onChange={(value) => update("services", value)} onApplyMedia={onApplyMedia} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Portfolio" /><div><h3>Portfolio</h3><p>Organize completed projects by category and add images, dates, and video links.</p></div></header><PhotographerPortfolioRepeater items={photographer.projects || []} onChange={(value) => update("projects", value)} onApplyMedia={onApplyMedia} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Packages" /><div><h3>Packages</h3><p>Show package pricing, inclusions, duration, and artwork.</p></div></header><PhotographerPackageRepeater items={photographer.packages || []} onChange={(value) => update("packages", value)} onApplyMedia={onApplyMedia} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Booking" /><div><h3>Booking</h3><p>Set advance booking, service locations, and booking contacts.</p></div></header><div className="dp-fields">
       <label className="dp-field dp-toggle-field"><input type="checkbox" checked={Boolean(photographer.advanceBooking)} onChange={(event) => update("advanceBooking", event.target.checked)} /><span>Advance Booking</span></label>
       <div className="dp-field dp-field--wide"><RepeaterField title="Available Locations" items={photographer.availableLocations || []} fields={[{ key: "location", label: "City or area" }]} onChange={(value) => update("availableLocations", value)} addLabel="Add location" /></div>
       <label className="dp-field"><span>Booking Contact</span><PhoneNumberInput value={photographer.bookingContactPhone} countryCode={photographer.bookingContactPhoneCountryCode || "+91"} onValueChange={(value) => update("bookingContactPhone", value)} onCountryCodeChange={(value) => update("bookingContactPhoneCountryCode", value)} /></label>
@@ -302,7 +431,7 @@ function InteriorDesignerProfileSections({ profile, onInteriorDesignerChange, on
   const designer = profile.interiorDesignerProfile || {};
   const update = (key, value) => onInteriorDesignerChange({ ...designer, [key]: value });
   return profile.professionCategory === "interior-designer" ? <div className="dp-lawyer-sections dp-photographer-sections">
-    <section className="dp-lawyer-section"><header><span>SECTION A</span><div><h3>Professional Details</h3><p>Share your design expertise, style, and qualifications.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Professional Details" /><div><h3>Professional Details</h3><p>Share your design expertise, style, and qualifications.</p></div></header><div className="dp-fields">
       <SelectField label="Designation" value={designer.designation} options={interiorDesignerChoices.designations} onChange={(value) => update("designation", value)} />
       <label className="dp-field"><span>Experience (years)</span><input type="number" min="0" max="100" value={designer.experience ?? ""} onChange={(event) => update("experience", event.target.value)} /></label>
       <label className="dp-field"><span>Studio Name</span><input value={designer.studioName || ""} onChange={(event) => update("studioName", event.target.value)} /></label>
@@ -310,14 +439,14 @@ function InteriorDesignerProfileSections({ profile, onInteriorDesignerChange, on
       <MultiSelectField label="Design Style" value={designer.styles} options={interiorDesignerChoices.styles} onChange={(value) => update("styles", value)} />
       <div className="dp-field dp-field--wide"><RepeaterField title="Qualifications" items={designer.qualifications || []} fields={[{ key: "qualification", label: "Qualification" }, { key: "institution", label: "Institution" }, { key: "year", label: "Year", type: "number" }]} onChange={(value) => update("qualifications", value)} addLabel="Add qualification" /></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION B</span><div><h3>Services</h3><p>List your design services, pricing, images, and inclusions.</p></div></header><InteriorServiceRepeater items={designer.services || []} onChange={(value) => update("services", value)} onApplyMedia={onApplyMedia} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION C</span><div><h3>Projects Portfolio</h3><p>Showcase project details, before and after galleries, and videos.</p></div></header><InteriorProjectsRepeater items={designer.projects || []} onChange={(value) => update("projects", value)} onApplyMedia={onApplyMedia} onUploadRichTextImage={onUploadRichTextImage} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION D</span><div><h3>Design Process</h3><p>Explain your workflow and how clients can work with you.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Services" /><div><h3>Services</h3><p>List your design services, pricing, images, and inclusions.</p></div></header><InteriorServiceRepeater items={designer.services || []} onChange={(value) => update("services", value)} onApplyMedia={onApplyMedia} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Projects Portfolio" /><div><h3>Projects Portfolio</h3><p>Showcase project details, before and after galleries, and videos.</p></div></header><InteriorProjectsRepeater items={designer.projects || []} onChange={(value) => update("projects", value)} onApplyMedia={onApplyMedia} onUploadRichTextImage={onUploadRichTextImage} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Design Process" /><div><h3>Design Process</h3><p>Explain your workflow and how clients can work with you.</p></div></header><div className="dp-fields">
       <div className="dp-field dp-field--wide"><RepeaterField title="Process Steps" items={designer.processSteps || []} fields={[{ key: "step", label: "Step name" }, { key: "description", label: "Step description", type: "textarea" }]} onChange={(value) => update("processSteps", value)} addLabel="Add step" /></div>
       <label className="dp-field"><span>Estimated Timeline</span><input value={designer.estimatedTimeline || ""} onChange={(event) => update("estimatedTimeline", event.target.value)} placeholder="e.g. 45–60 days" /></label>
       <label className="dp-field dp-toggle-field"><input type="checkbox" checked={Boolean(designer.consultationAvailable)} onChange={(event) => update("consultationAvailable", event.target.checked)} /><span>Consultation Available</span></label>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION E</span><div><h3>Contact &amp; Enquiry</h3><p>Let clients know how to request a quote or consultation.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Contact & Enquiry" /><div><h3>Contact &amp; Enquiry</h3><p>Let clients know how to request a quote or consultation.</p></div></header><div className="dp-fields">
       <label className="dp-field dp-field--wide"><span>Studio Address</span><textarea rows={3} value={designer.studioAddress || ""} onChange={(event) => update("studioAddress", event.target.value)} /></label>
       <label className="dp-field"><span>Consultation Fee (₹)</span><input type="number" min="0" value={designer.consultationFee ?? ""} onChange={(event) => update("consultationFee", event.target.value)} /></label>
       <MultiSelectField label="Enquiry Type" value={designer.enquiryTypes} options={interiorDesignerChoices.enquiryTypes} onChange={(value) => update("enquiryTypes", value)} />
@@ -370,7 +499,7 @@ function ArchitectProfileSections({ profile, onArchitectChange, onApplyMedia, on
   const architect = profile.architectProfile || {};
   const update = (key, value) => onArchitectChange({ ...architect, [key]: value });
   return profile.professionCategory === "architect" ? <div className="dp-lawyer-sections dp-photographer-sections">
-    <section className="dp-lawyer-section"><header><span>SECTION 1</span><div><h3>Professional Details</h3><p>Introduce your architecture practice and design philosophy.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Professional Details" /><div><h3>Professional Details</h3><p>Introduce your architecture practice and design philosophy.</p></div></header><div className="dp-fields">
       <SelectField label="Designation" value={architect.designation} options={architectChoices.designations} onChange={(value) => update("designation", value)} />
       <label className="dp-field"><span>Firm Name</span><input value={architect.firmName || ""} onChange={(event) => update("firmName", event.target.value)} /></label>
       <label className="dp-field"><span>Experience (years)</span><input type="number" min="0" max="100" value={architect.experience ?? ""} onChange={(event) => update("experience", event.target.value)} /></label>
@@ -378,16 +507,16 @@ function ArchitectProfileSections({ profile, onArchitectChange, onApplyMedia, on
       <label className="dp-field dp-field--wide"><span>Design Philosophy</span><textarea rows={4} value={architect.designPhilosophy || ""} onChange={(event) => update("designPhilosophy", event.target.value)} /></label>
       <div className="dp-field"><span>Profile Photo</span><MediaPicker value={architect.profilePhoto} category="profile" compact label="Choose profile photo" onApply={(selection) => onApplyMedia("architect-profile", selection)} supportingText="Upload or choose your architect profile photo." /></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 2</span><div><h3>Services</h3><p>Describe service categories, pricing, and the work you offer.</p></div></header><ArchitectServicesRepeater items={architect.services || []} onChange={(value) => update("services", value)} onApplyMedia={onApplyMedia} onUploadRichTextImage={onUploadRichTextImage} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 3</span><div><h3>Portfolio</h3><p>Show project details, images, budget, and completion date.</p></div></header><ArchitectProjectsRepeater items={architect.projects || []} onChange={(value) => update("projects", value)} onApplyMedia={onApplyMedia} onUploadRichTextImage={onUploadRichTextImage} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 4</span><div><h3>Qualifications</h3><p>Add your academic background and professional credentials.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Services" /><div><h3>Services</h3><p>Describe service categories, pricing, and the work you offer.</p></div></header><ArchitectServicesRepeater items={architect.services || []} onChange={(value) => update("services", value)} onApplyMedia={onApplyMedia} onUploadRichTextImage={onUploadRichTextImage} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Portfolio" /><div><h3>Portfolio</h3><p>Show project details, images, budget, and completion date.</p></div></header><ArchitectProjectsRepeater items={architect.projects || []} onChange={(value) => update("projects", value)} onApplyMedia={onApplyMedia} onUploadRichTextImage={onUploadRichTextImage} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Qualifications" /><div><h3>Qualifications</h3><p>Add your academic background and professional credentials.</p></div></header><div className="dp-fields">
       <SelectField label="Degree" value={architect.degree} options={architectChoices.degrees} onChange={(value) => update("degree", value)} />
       <label className="dp-field"><span>University</span><input value={architect.university || ""} onChange={(event) => update("university", event.target.value)} /></label>
       <label className="dp-field"><span>Graduation Year</span><input type="number" min="1950" max={new Date().getFullYear() + 10} value={architect.graduationYear ?? ""} onChange={(event) => update("graduationYear", event.target.value)} /></label>
       <label className="dp-field"><span>Professional Registration</span><input value={architect.professionalRegistration || ""} onChange={(event) => update("professionalRegistration", event.target.value)} /></label>
       <div className="dp-field dp-field--wide"><ArchitectCertificateRepeater items={architect.certificates || []} onChange={(value) => update("certificates", value)} onUpload={onUploadCertificate} /></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 5</span><div><h3>Design Process</h3><p>Set expectations for planning, consultation, and project delivery.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Design Process" /><div><h3>Design Process</h3><p>Set expectations for planning, consultation, and project delivery.</p></div></header><div className="dp-fields">
       <div className="dp-field dp-field--wide"><StringRepeater label="Process Steps" values={architect.processSteps || []} onChange={(value) => update("processSteps", value)} placeholder="e.g. Consultation, Planning, Design" /></div>
       <label className="dp-field"><span>Timeline</span><input value={architect.timeline || ""} onChange={(event) => update("timeline", event.target.value)} placeholder="e.g. 60–90 days" /></label>
       <label className="dp-field dp-toggle-field"><input type="checkbox" checked={Boolean(architect.consultationAvailable)} onChange={(event) => update("consultationAvailable", event.target.checked)} /><span>Consultation Available</span></label>
@@ -449,7 +578,7 @@ function MakeupArtistProfileSections({ profile, onMakeupArtistChange, onApplyMed
   const artist = profile.makeupArtistProfile || {};
   const update = (key, value) => onMakeupArtistChange({ ...artist, [key]: value });
   return profile.professionCategory === "makeup-artist" ? <div className="dp-lawyer-sections dp-photographer-sections">
-    <section className="dp-lawyer-section"><header><span>SECTION 1</span><div><h3>Artist Details</h3><p>Share your makeup specializations, style, and introduction.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Artist Details" /><div><h3>Artist Details</h3><p>Share your makeup specializations, style, and introduction.</p></div></header><div className="dp-fields">
       <SelectField label="Designation" value={artist.designation} options={makeupArtistChoices.designations} onChange={(value) => update("designation", value)} />
       <label className="dp-field"><span>Studio Name</span><input value={artist.studioName || ""} onChange={(event) => update("studioName", event.target.value)} /></label>
       <label className="dp-field"><span>Experience (years)</span><input type="number" min="0" max="100" value={artist.experience ?? ""} onChange={(event) => update("experience", event.target.value)} /></label>
@@ -458,10 +587,10 @@ function MakeupArtistProfileSections({ profile, onMakeupArtistChange, onApplyMed
       <div className="dp-field"><span>Profile Photo</span><MediaPicker value={artist.profilePhoto} category="profile" compact label="Choose profile photo" onApply={(selection) => onApplyMedia("makeup-profile", selection)} supportingText="Upload or choose your artist profile photo." /></div>
       <div className="dp-field dp-field--wide dp-pandit-rich-text"><Suspense fallback={<Loader variant="inline" label="Loading rich text editor" />}><RichTextEditor name="makeup-artist-about" label="About" value={artist.about || ""} onChange={(value) => update("about", value)} onUploadImage={onUploadRichTextImage} height={220} /></Suspense></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 2</span><div><h3>Makeup Services</h3><p>List service types, duration, pricing, and images.</p></div></header><MakeupServicesRepeater items={artist.services || []} onChange={(value) => update("services", value)} onApplyMedia={onApplyMedia} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 3</span><div><h3>Portfolio</h3><p>Show completed looks, client projects, photos, and video.</p></div></header><MakeupPortfolioRepeater items={artist.projects || []} onChange={(value) => update("projects", value)} onApplyMedia={onApplyMedia} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 4</span><div><h3>Packages</h3><p>Set package prices, features, and included services.</p></div></header><MakeupPackagesRepeater items={artist.packages || []} onChange={(value) => update("packages", value)} onApplyMedia={onApplyMedia} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 5</span><div><h3>Booking &amp; Availability</h3><p>Set booking options, locations, contact, and working days.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Makeup Services" /><div><h3>Makeup Services</h3><p>List service types, duration, pricing, and images.</p></div></header><MakeupServicesRepeater items={artist.services || []} onChange={(value) => update("services", value)} onApplyMedia={onApplyMedia} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Portfolio" /><div><h3>Portfolio</h3><p>Show completed looks, client projects, photos, and video.</p></div></header><MakeupPortfolioRepeater items={artist.projects || []} onChange={(value) => update("projects", value)} onApplyMedia={onApplyMedia} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Packages" /><div><h3>Packages</h3><p>Set package prices, features, and included services.</p></div></header><MakeupPackagesRepeater items={artist.packages || []} onChange={(value) => update("packages", value)} onApplyMedia={onApplyMedia} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Booking & Availability" /><div><h3>Booking &amp; Availability</h3><p>Set booking options, locations, contact, and working days.</p></div></header><div className="dp-fields">
       <MultiSelectField label="Booking Type" value={artist.bookingTypes} options={makeupArtistChoices.bookingTypes} onChange={(value) => update("bookingTypes", value)} />
       <label className="dp-field dp-toggle-field"><input type="checkbox" checked={Boolean(artist.advanceBooking)} onChange={(event) => update("advanceBooking", event.target.checked)} /><span>Advance Booking</span></label>
       <div className="dp-field dp-field--wide"><StringRepeater label="Available Locations" values={artist.availableLocations || []} onChange={(value) => update("availableLocations", value)} placeholder="e.g. Ambala, Chandigarh" /></div>
@@ -496,7 +625,7 @@ function PhysiotherapistProfileSections({ profile, onPhysiotherapistChange, onAp
   const physio = profile.physiotherapistProfile || {};
   const update = (key, value) => onPhysiotherapistChange({ ...physio, [key]: value });
   return profile.professionCategory === "physiotherapist" ? <div className="dp-lawyer-sections dp-photographer-sections">
-    <section className="dp-lawyer-section"><header><span>SECTION 1</span><div><h3>Professional Details</h3><p>Share your physiotherapy expertise and introduction.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Professional Details" /><div><h3>Professional Details</h3><p>Share your physiotherapy expertise and introduction.</p></div></header><div className="dp-fields">
       <label className="dp-field"><span>Full Name</span><input value={physio.fullName || ""} onChange={(event) => update("fullName", event.target.value)} /></label>
       <label className="dp-field"><span>Designation</span><input value={physio.designation || ""} onChange={(event) => update("designation", event.target.value)} /></label>
       <label className="dp-field"><span>Experience (years)</span><input type="number" min="0" max="100" value={physio.experience ?? ""} onChange={(event) => update("experience", event.target.value)} /></label>
@@ -504,8 +633,8 @@ function PhysiotherapistProfileSections({ profile, onPhysiotherapistChange, onAp
       <div className="dp-field"><span>Profile Photo</span><MediaPicker value={physio.profilePhoto} category="profile" compact label="Choose profile photo" onApply={(selection) => onApplyMedia("physio-profile", selection)} supportingText="Upload or choose your profile photo." /></div>
       <div className="dp-field dp-field--wide dp-pandit-rich-text"><Suspense fallback={<Loader variant="inline" label="Loading rich text editor" />}><RichTextEditor name="physiotherapist-about" label="About" value={physio.about || ""} onChange={(value) => update("about", value)} onUploadImage={onUploadRichTextImage} height={220} /></Suspense></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 2</span><div><h3>Treatments &amp; Services</h3><p>Describe treatment options, categories, session times, and fees.</p></div></header><PhysiotherapyTreatmentsRepeater items={physio.treatments || []} onChange={(value) => update("treatments", value)} onApplyMedia={onApplyMedia} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 3</span><div><h3>Clinic Details</h3><p>Add clinic location, photos, hours, and home-visit availability.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Treatments & Services" /><div><h3>Treatments &amp; Services</h3><p>Describe treatment options, categories, session times, and fees.</p></div></header><PhysiotherapyTreatmentsRepeater items={physio.treatments || []} onChange={(value) => update("treatments", value)} onApplyMedia={onApplyMedia} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Clinic Details" /><div><h3>Clinic Details</h3><p>Add clinic location, photos, hours, and home-visit availability.</p></div></header><div className="dp-fields">
       <label className="dp-field"><span>Clinic Name</span><input value={physio.clinicName || ""} onChange={(event) => update("clinicName", event.target.value)} /></label>
       <label className="dp-field dp-field--wide"><span>Clinic Address</span><textarea rows={3} value={physio.clinicAddress || ""} onChange={(event) => update("clinicAddress", event.target.value)} /></label>
       <div className="dp-field dp-field--wide"><PanditImageGallery title="Clinic Images" galleryKey="clinicImages" mediaPrefix="physio-clinic" items={physio.clinicImages || []} onApplyMedia={onApplyMedia} onChange={(value) => update("clinicImages", value)} /></div>
@@ -513,14 +642,14 @@ function PhysiotherapistProfileSections({ profile, onPhysiotherapistChange, onAp
       <div className="dp-field dp-field--wide"><RepeaterField title="Working Hours" items={physio.workingHours || []} fields={[{ key: "day", label: "Day", type: "select", options: physiotherapistChoices.weekdays }, { key: "opensAt", label: "Opens at", type: "time" }, { key: "closesAt", label: "Closes at", type: "time" }]} onChange={(value) => update("workingHours", value)} addLabel="Add hours" /></div>
       <label className="dp-field dp-toggle-field"><input type="checkbox" checked={Boolean(physio.homeVisitAvailable)} onChange={(event) => update("homeVisitAvailable", event.target.checked)} /><span>Home Visit Available</span></label>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 4</span><div><h3>Qualifications</h3><p>Add your education, special certifications, and certificates.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Qualifications" /><div><h3>Qualifications</h3><p>Add your education, special certifications, and certificates.</p></div></header><div className="dp-fields">
       <SelectField label="Degree" value={physio.degree} options={physiotherapistChoices.degrees} onChange={(value) => update("degree", value)} />
       <label className="dp-field"><span>University</span><input value={physio.university || ""} onChange={(event) => update("university", event.target.value)} /></label>
       <label className="dp-field"><span>Graduation Year</span><input type="number" min="1950" max={new Date().getFullYear() + 10} value={physio.graduationYear ?? ""} onChange={(event) => update("graduationYear", event.target.value)} /></label>
       <div className="dp-field dp-field--wide"><StringRepeater label="Special Certifications" values={physio.specialCertifications || []} onChange={(value) => update("specialCertifications", value)} placeholder="e.g. Sports Physiotherapy" /></div>
       <div className="dp-field dp-field--wide"><ArchitectCertificateRepeater items={physio.certificates || []} onChange={(value) => update("certificates", value)} onUpload={onUploadCertificate} /></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 5</span><div><h3>Appointment</h3><p>Set appointment options, online booking, and consultation fee.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Appointment" /><div><h3>Appointment</h3><p>Set appointment options, online booking, and consultation fee.</p></div></header><div className="dp-fields">
       <MultiSelectField label="Appointment Type" value={physio.appointmentTypes} options={physiotherapistChoices.appointmentTypes} onChange={(value) => update("appointmentTypes", value)} />
       <label className="dp-field"><span>Booking Link</span><input type="url" value={physio.bookingLink || ""} onChange={(event) => update("bookingLink", event.target.value)} placeholder="https://example.com/booking" /></label>
       <label className="dp-field"><span>WhatsApp</span><PhoneNumberInput value={physio.whatsAppPhone} countryCode={physio.whatsAppPhoneCountryCode || "+91"} onValueChange={(value) => update("whatsAppPhone", value)} onCountryCodeChange={(value) => update("whatsAppPhoneCountryCode", value)} /></label>
@@ -575,7 +704,7 @@ function LICAgentProfileSections({ profile, onLICAgentChange, onApplyMedia, onUp
   const agent = profile.licAgentProfile || {};
   const update = (key, value) => onLICAgentChange({ ...agent, [key]: value });
   return profile.professionCategory === "lic-agent" ? <div className="dp-lawyer-sections dp-photographer-sections">
-    <section className="dp-lawyer-section"><header><span>SECTION 1</span><div><h3>Agent Details</h3><p>Introduce yourself, your LIC experience, and your branch.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Agent Details" /><div><h3>Agent Details</h3><p>Introduce yourself, your LIC experience, and your branch.</p></div></header><div className="dp-fields">
       <label className="dp-field"><span>Agent Name</span><input value={agent.agentName || ""} onChange={(event) => update("agentName", event.target.value)} /></label>
       <SelectField label="Designation" value={agent.designation} options={licAgentChoices.designations} onChange={(value) => update("designation", value)} />
       <label className="dp-field"><span>Agent Code</span><input value={agent.agentCode || ""} onChange={(event) => update("agentCode", event.target.value)} /></label>
@@ -584,10 +713,10 @@ function LICAgentProfileSections({ profile, onLICAgentChange, onApplyMedia, onUp
       <div className="dp-field"><span>Profile Photo</span><MediaPicker value={agent.profilePhoto} category="profile" compact label="Choose profile photo" onApply={(selection) => onApplyMedia("lic-profile", selection)} supportingText="Upload or choose your agent profile photo." /></div>
       <div className="dp-field dp-field--wide dp-pandit-rich-text"><Suspense fallback={<Loader variant="inline" label="Loading rich text editor" />}><RichTextEditor name="lic-agent-about" label="About" value={agent.about || ""} onChange={(value) => update("about", value)} onUploadImage={onUploadRichTextImage} height={220} /></Suspense></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 2</span><div><h3>Insurance Plans</h3><p>Share plans you advise on, premium frequencies, and key benefits.</p></div></header><LICPlansRepeater items={agent.plans || []} onChange={(value) => update("plans", value)} onApplyMedia={onApplyMedia} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 3</span><div><h3>Services</h3><p>Describe policy assistance and how clients can reach you.</p></div></header><LICServicesRepeater items={agent.services || []} onChange={(value) => update("services", value)} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 4</span><div><h3>Achievements</h3><p>Highlight qualifications, awards, and professional milestones.</p></div></header><LICAchievementsRepeater items={agent.achievements || []} onChange={(value) => update("achievements", value)} onApplyMedia={onApplyMedia} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 5</span><div><h3>Contact &amp; Appointment</h3><p>Set your office location, WhatsApp, and working days.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Insurance Plans" /><div><h3>Insurance Plans</h3><p>Share plans you advise on, premium frequencies, and key benefits.</p></div></header><LICPlansRepeater items={agent.plans || []} onChange={(value) => update("plans", value)} onApplyMedia={onApplyMedia} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Services" /><div><h3>Services</h3><p>Describe policy assistance and how clients can reach you.</p></div></header><LICServicesRepeater items={agent.services || []} onChange={(value) => update("services", value)} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Achievements" /><div><h3>Achievements</h3><p>Highlight qualifications, awards, and professional milestones.</p></div></header><LICAchievementsRepeater items={agent.achievements || []} onChange={(value) => update("achievements", value)} onApplyMedia={onApplyMedia} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Contact & Appointment" /><div><h3>Contact &amp; Appointment</h3><p>Set your office location, WhatsApp, and working days.</p></div></header><div className="dp-fields">
       <label className="dp-field dp-field--wide"><span>Office Address</span><textarea rows={3} value={agent.officeAddress || ""} onChange={(event) => update("officeAddress", event.target.value)} /></label>
       <label className="dp-field"><span>WhatsApp</span><PhoneNumberInput value={agent.whatsAppPhone} countryCode={agent.whatsAppPhoneCountryCode || "+91"} onValueChange={(value) => update("whatsAppPhone", value)} onCountryCodeChange={(value) => update("whatsAppPhoneCountryCode", value)} /></label>
       <label className="dp-field"><span>Appointment Link</span><input type="url" value={agent.appointmentLink || ""} onChange={(event) => update("appointmentLink", event.target.value)} placeholder="https://example.com/booking" /></label>
@@ -621,7 +750,7 @@ function DentistProfileSections({ profile, onDentistChange, onApplyMedia, onUplo
   const dentist = profile.dentistProfile || {};
   const update = (key, value) => onDentistChange({ ...dentist, [key]: value });
   return profile.professionCategory === "dentist" ? <div className="dp-lawyer-sections dp-photographer-sections">
-    <section className="dp-lawyer-section"><header><span>SECTION 1</span><div><h3>Dentist Details</h3><p>Introduce yourself, your dental specialties, and registration.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Dentist Details" /><div><h3>Dentist Details</h3><p>Introduce yourself, your dental specialties, and registration.</p></div></header><div className="dp-fields">
       <label className="dp-field"><span>Doctor Name</span><input value={dentist.doctorName || ""} onChange={(event) => update("doctorName", event.target.value)} /></label>
       <SelectField label="Designation" value={dentist.designation} options={dentistChoices.designations} onChange={(value) => update("designation", value)} />
       <MultiSelectField label="Specialization" value={dentist.specializations} options={dentistChoices.specializations} onChange={(value) => update("specializations", value)} />
@@ -630,8 +759,8 @@ function DentistProfileSections({ profile, onDentistChange, onApplyMedia, onUplo
       <div className="dp-field"><span>Profile Photo</span><MediaPicker value={dentist.profilePhoto} category="profile" compact label="Choose profile photo" onApply={(selection) => onApplyMedia("dentist-profile", selection)} supportingText="Upload or choose your dentist profile photo." /></div>
       <div className="dp-field dp-field--wide dp-pandit-rich-text"><Suspense fallback={<Loader variant="inline" label="Loading rich text editor" />}><RichTextEditor name="dentist-about" label="About" value={dentist.about || ""} onChange={(value) => update("about", value)} onUploadImage={onUploadRichTextImage} height={220} /></Suspense></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 2</span><div><h3>Dental Treatments</h3><p>Describe dental services, pricing, duration, and treatment images.</p></div></header><DentalTreatmentsRepeater items={dentist.treatments || []} onChange={(value) => update("treatments", value)} onApplyMedia={onApplyMedia} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 3</span><div><h3>Clinic Details</h3><p>Share clinic location, images, working hours, and emergency availability.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Dental Treatments" /><div><h3>Dental Treatments</h3><p>Describe dental services, pricing, duration, and treatment images.</p></div></header><DentalTreatmentsRepeater items={dentist.treatments || []} onChange={(value) => update("treatments", value)} onApplyMedia={onApplyMedia} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Clinic Details" /><div><h3>Clinic Details</h3><p>Share clinic location, images, working hours, and emergency availability.</p></div></header><div className="dp-fields">
       <label className="dp-field"><span>Clinic Name</span><input value={dentist.clinicName || ""} onChange={(event) => update("clinicName", event.target.value)} /></label>
       <label className="dp-field dp-field--wide"><span>Address</span><textarea rows={3} value={dentist.address || ""} onChange={(event) => update("address", event.target.value)} /></label>
       <div className="dp-field dp-field--wide"><PanditImageGallery title="Clinic Images" galleryKey="clinicImages" mediaPrefix="dentist-clinic" items={dentist.clinicImages || []} onApplyMedia={onApplyMedia} onChange={(value) => update("clinicImages", value)} /></div>
@@ -639,7 +768,7 @@ function DentistProfileSections({ profile, onDentistChange, onApplyMedia, onUplo
       <div className="dp-field dp-field--wide"><RepeaterField title="Working Hours" items={dentist.workingHours || []} fields={[{ key: "day", label: "Day", type: "select", options: dentistChoices.weekdays }, { key: "opensAt", label: "Opens at", type: "time" }, { key: "closesAt", label: "Closes at", type: "time" }]} onChange={(value) => update("workingHours", value)} addLabel="Add hours" /></div>
       <label className="dp-field dp-toggle-field"><input type="checkbox" checked={Boolean(dentist.emergencyAvailable)} onChange={(event) => update("emergencyAvailable", event.target.checked)} /><span>Emergency Available</span></label>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 4</span><div><h3>Qualifications</h3><p>Add dental qualifications, university, and registration credentials.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Qualifications" /><div><h3>Qualifications</h3><p>Add dental qualifications, university, and registration credentials.</p></div></header><div className="dp-fields">
       <SelectField label="Degree" value={dentist.degree} options={dentistChoices.degrees} onChange={(value) => update("degree", value)} />
       <div className="dp-field dp-field--wide"><StringRepeater label="Additional Qualifications" values={dentist.additionalQualifications || []} onChange={(value) => update("additionalQualifications", value)} placeholder="e.g. MDS in Orthodontics" /></div>
       <label className="dp-field"><span>University</span><input value={dentist.university || ""} onChange={(event) => update("university", event.target.value)} /></label>
@@ -647,7 +776,7 @@ function DentistProfileSections({ profile, onDentistChange, onApplyMedia, onUplo
       <label className="dp-field"><span>Registration Council</span><input value={dentist.registrationCouncil || ""} onChange={(event) => update("registrationCouncil", event.target.value)} /></label>
       <div className="dp-field dp-field--wide"><ArchitectCertificateRepeater items={dentist.certificates || []} onChange={(value) => update("certificates", value)} onUpload={onUploadCertificate} /></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 5</span><div><h3>Appointment</h3><p>Choose appointment options, booking link, and consultation charges.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Appointment" /><div><h3>Appointment</h3><p>Choose appointment options, booking link, and consultation charges.</p></div></header><div className="dp-fields">
       <MultiSelectField label="Appointment Type" value={dentist.appointmentTypes} options={dentistChoices.appointmentTypes} onChange={(value) => update("appointmentTypes", value)} />
       <label className="dp-field"><span>Booking Link</span><input type="url" value={dentist.bookingLink || ""} onChange={(event) => update("bookingLink", event.target.value)} placeholder="https://example.com/booking" /></label>
       <label className="dp-field"><span>Consultation Fee (₹)</span><input type="number" min="0" value={dentist.consultationFee ?? ""} onChange={(event) => update("consultationFee", event.target.value)} /></label>
@@ -697,7 +826,7 @@ function EngineerProfileSections({ profile, onEngineerChange, onApplyMedia, onUp
   const engineer = profile.engineerProfile || {};
   const update = (key, value) => onEngineerChange({ ...engineer, [key]: value });
   return profile.professionCategory === "engineer" ? <div className="dp-lawyer-sections dp-photographer-sections">
-    <section className="dp-lawyer-section"><header><span>SECTION 1</span><div><h3>Professional Details</h3><p>Introduce your engineering field, experience, and company.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Professional Details" /><div><h3>Professional Details</h3><p>Introduce your engineering field, experience, and company.</p></div></header><div className="dp-fields">
       <label className="dp-field"><span>Full Name</span><input value={engineer.fullName || ""} onChange={(event) => update("fullName", event.target.value)} /></label>
       <SelectField label="Engineering Field" value={engineer.engineeringField} options={engineerChoices.engineeringFields} onChange={(value) => update("engineeringField", value)} />
       <label className="dp-field"><span>Designation</span><input value={engineer.designation || ""} onChange={(event) => update("designation", event.target.value)} /></label>
@@ -706,16 +835,16 @@ function EngineerProfileSections({ profile, onEngineerChange, onApplyMedia, onUp
       <div className="dp-field"><span>Profile Photo</span><MediaPicker value={engineer.profilePhoto} category="profile" compact label="Choose profile photo" onApply={(selection) => onApplyMedia("engineer-profile", selection)} supportingText="Upload or choose your profile photo." /></div>
       <div className="dp-field dp-field--wide dp-pandit-rich-text"><Suspense fallback={<Loader variant="inline" label="Loading rich text editor" />}><RichTextEditor name="engineer-about" label="About" value={engineer.about || ""} onChange={(value) => update("about", value)} onUploadImage={onUploadRichTextImage} height={220} /></Suspense></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 2</span><div><h3>Engineering Expertise</h3><p>Highlight your specializations, technical skills, and industries.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Engineering Expertise" /><div><h3>Engineering Expertise</h3><p>Highlight your specializations, technical skills, and industries.</p></div></header><div className="dp-fields">
       <MultiSelectField label="Specialization" value={engineer.specializations} options={engineerChoices.specializations} onChange={(value) => update("specializations", value)} />
       <MultiSelectField label="Technical Skills" value={engineer.technicalSkills} options={engineerChoices.technicalSkills} onChange={(value) => update("technicalSkills", value)} />
       <MultiSelectField label="Industry Expertise" value={engineer.industryExpertise} options={engineerChoices.industryExpertise} onChange={(value) => update("industryExpertise", value)} />
       <div className="dp-field dp-field--wide"><StringRepeater label="Software Tools" values={engineer.softwareTools || []} onChange={(value) => update("softwareTools", value)} placeholder="e.g. AutoCAD" /></div>
       <MultiSelectField label="Languages" value={engineer.languages} options={engineerChoices.languages} onChange={(value) => update("languages", value)} />
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 3</span><div><h3>Services</h3><p>List your engineering services, pricing, and sample work.</p></div></header><EngineerServicesRepeater items={engineer.services || []} onChange={(value) => update("services", value)} onApplyMedia={onApplyMedia} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 4</span><div><h3>Projects</h3><p>Show project type, location, budget, images, and completion date.</p></div></header><EngineerProjectsRepeater items={engineer.projects || []} onChange={(value) => update("projects", value)} onApplyMedia={onApplyMedia} onUploadRichTextImage={onUploadRichTextImage} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 5</span><div><h3>Qualifications</h3><p>Add your engineering education and certifications.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Services" /><div><h3>Services</h3><p>List your engineering services, pricing, and sample work.</p></div></header><EngineerServicesRepeater items={engineer.services || []} onChange={(value) => update("services", value)} onApplyMedia={onApplyMedia} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Projects" /><div><h3>Projects</h3><p>Show project type, location, budget, images, and completion date.</p></div></header><EngineerProjectsRepeater items={engineer.projects || []} onChange={(value) => update("projects", value)} onApplyMedia={onApplyMedia} onUploadRichTextImage={onUploadRichTextImage} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Qualifications" /><div><h3>Qualifications</h3><p>Add your engineering education and certifications.</p></div></header><div className="dp-fields">
       <SelectField label="Degree" value={engineer.degree} options={engineerChoices.degrees} onChange={(value) => update("degree", value)} />
       <label className="dp-field"><span>Branch</span><input value={engineer.branch || ""} onChange={(event) => update("branch", event.target.value)} /></label>
       <label className="dp-field"><span>University</span><input value={engineer.university || ""} onChange={(event) => update("university", event.target.value)} /></label>
@@ -762,7 +891,7 @@ function FinancialAdvisorProfileSections({ profile, onFinancialAdvisorChange, on
   const advisor = profile.financialAdvisorProfile || {};
   const update = (key, value) => onFinancialAdvisorChange({ ...advisor, [key]: value });
   return profile.professionCategory === "financial-advisor" ? <div className="dp-lawyer-sections dp-photographer-sections">
-    <section className="dp-lawyer-section"><header><span>SECTION 1</span><div><h3>Advisor Details</h3><p>Introduce yourself, your advisory firm, and your experience.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Advisor Details" /><div><h3>Advisor Details</h3><p>Introduce yourself, your advisory firm, and your experience.</p></div></header><div className="dp-fields">
       <label className="dp-field"><span>Full Name</span><input value={advisor.fullName || ""} onChange={(event) => update("fullName", event.target.value)} /></label>
       <label className="dp-field"><span>Designation</span><input value={advisor.designation || ""} onChange={(event) => update("designation", event.target.value)} /></label>
       <label className="dp-field"><span>Experience (years)</span><input type="number" min="0" max="100" value={advisor.experience ?? ""} onChange={(event) => update("experience", event.target.value)} /></label>
@@ -770,22 +899,22 @@ function FinancialAdvisorProfileSections({ profile, onFinancialAdvisorChange, on
       <div className="dp-field"><span>Profile Photo</span><MediaPicker value={advisor.profilePhoto} category="profile" compact label="Choose profile photo" onApply={(selection) => onApplyMedia("financial-profile", selection)} supportingText="Upload or choose your profile photo." /></div>
       <div className="dp-field dp-field--wide dp-pandit-rich-text"><Suspense fallback={<Loader variant="inline" label="Loading rich text editor" />}><RichTextEditor name="financial-advisor-about" label="About" value={advisor.about || ""} onChange={(value) => update("about", value)} onUploadImage={onUploadRichTextImage} height={220} /></Suspense></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 2</span><div><h3>Financial Services</h3><p>Describe your services, fees, client options, and images.</p></div></header><FinancialServicesRepeater items={advisor.services || []} onChange={(value) => update("services", value)} onApplyMedia={onApplyMedia} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 3</span><div><h3>Investment Expertise</h3><p>Choose the financial areas and client profiles you advise.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Financial Services" /><div><h3>Financial Services</h3><p>Describe your services, fees, client options, and images.</p></div></header><FinancialServicesRepeater items={advisor.services || []} onChange={(value) => update("services", value)} onApplyMedia={onApplyMedia} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Investment Expertise" /><div><h3>Investment Expertise</h3><p>Choose the financial areas and client profiles you advise.</p></div></header><div className="dp-fields">
       <MultiSelectField label="Expertise" value={advisor.expertise} options={financialAdvisorChoices.expertise} onChange={(value) => update("expertise", value)} />
       <MultiSelectField label="Client Category" value={advisor.clientCategories} options={financialAdvisorChoices.clientCategories} onChange={(value) => update("clientCategories", value)} />
       <MultiSelectField label="Risk Profile" value={advisor.riskProfiles} options={financialAdvisorChoices.riskProfiles} onChange={(value) => update("riskProfiles", value)} />
       <SelectField label="Advisory Type" value={advisor.advisoryType} options={financialAdvisorChoices.advisoryTypes} onChange={(value) => update("advisoryType", value)} />
       <MultiSelectField label="Languages" value={advisor.languages} options={financialAdvisorChoices.languages} onChange={(value) => update("languages", value)} />
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 4</span><div><h3>Qualifications &amp; Certifications</h3><p>List education, certification, and registration details.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Qualifications & Certifications" /><div><h3>Qualifications &amp; Certifications</h3><p>List education, certification, and registration details.</p></div></header><div className="dp-fields">
       <div className="dp-field dp-field--wide"><StringRepeater label="Qualifications" values={advisor.qualifications || []} onChange={(value) => update("qualifications", value)} placeholder="e.g. MBA Finance" /></div>
       <label className="dp-field"><span>Certification Name</span><input value={advisor.certificationName || ""} onChange={(event) => update("certificationName", event.target.value)} /></label>
       <label className="dp-field"><span>Registration Number</span><input value={advisor.registrationNumber || ""} onChange={(event) => update("registrationNumber", event.target.value)} /></label>
       <label className="dp-field"><span>Issuing Authority</span><input value={advisor.issuingAuthority || ""} onChange={(event) => update("issuingAuthority", event.target.value)} /></label>
       <div className="dp-field dp-field--wide"><ArchitectCertificateRepeater items={advisor.certificates || []} onChange={(value) => update("certificates", value)} onUpload={onUploadCertificate} /></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 5</span><div><h3>Insights &amp; Resources</h3><p>Publish useful financial planning articles and guides.</p></div></header><FinancialInsightsRepeater items={advisor.insights || []} onChange={(value) => update("insights", value)} onApplyMedia={onApplyMedia} onUploadRichTextImage={onUploadRichTextImage} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Insights & Resources" /><div><h3>Insights &amp; Resources</h3><p>Publish useful financial planning articles and guides.</p></div></header><FinancialInsightsRepeater items={advisor.insights || []} onChange={(value) => update("insights", value)} onApplyMedia={onApplyMedia} onUploadRichTextImage={onUploadRichTextImage} /></section>
   </div> : null;
 }
 
@@ -810,7 +939,7 @@ function InsuranceAgentProfileSections({ profile, onInsuranceAgentChange, onAppl
   const agent = profile.insuranceAgentProfile || {};
   const update = (key, value) => onInsuranceAgentChange({ ...agent, [key]: value });
   return profile.professionCategory === "insurance-agent" ? <div className="dp-lawyer-sections dp-photographer-sections">
-    <section className="dp-lawyer-section"><header><span>SECTION 1</span><div><h3>Agent Details</h3><p>Introduce yourself and your insurance agency.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Agent Details" /><div><h3>Agent Details</h3><p>Introduce yourself and your insurance agency.</p></div></header><div className="dp-fields">
       <label className="dp-field"><span>Full Name</span><input value={agent.fullName || ""} onChange={(event) => update("fullName", event.target.value)} /></label>
       <SelectField label="Designation" value={agent.designation} options={insuranceAgentChoices.designations} onChange={(value) => update("designation", value)} />
       <label className="dp-field"><span>Agency Name</span><input value={agent.agencyName || ""} onChange={(event) => update("agencyName", event.target.value)} /></label>
@@ -819,17 +948,17 @@ function InsuranceAgentProfileSections({ profile, onInsuranceAgentChange, onAppl
       <div className="dp-field"><span>Profile Photo</span><MediaPicker value={agent.profilePhoto} category="profile" compact label="Choose profile photo" onApply={(selection) => onApplyMedia("insurance-agent-profile", selection)} supportingText="Upload or choose your profile photo." /></div>
       <div className="dp-field dp-field--wide dp-pandit-rich-text"><Suspense fallback={<Loader variant="inline" label="Loading rich text editor" />}><RichTextEditor name="insurance-agent-about" label="About" value={agent.about || ""} onChange={(value) => update("about", value)} onUploadImage={onUploadRichTextImage} height={220} /></Suspense></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 2</span><div><h3>Insurance Products</h3><p>Share the plans and policies you can help clients choose.</p></div></header><InsuranceAgentRepeater title="Insurance products" items={agent.products || []} onChange={(value) => update("products", value)} addLabel="Add product" mediaTarget="insurance-product" onApplyMedia={onApplyMedia} fields={{ initial: { productName: "", insuranceCategory: "", companyName: "", description: "", coverageAmount: "", premiumAmount: "", premiumFrequency: "", benefits: [], image: "" }, imageLabel: "Product image", inputs: [["productName", "Product Name"], ["insuranceCategory", "Insurance Category", "select", insuranceAgentChoices.categories], ["companyName", "Company Name"], ["description", "Product Description", "textarea"], ["coverageAmount", "Coverage Amount (₹)", "number"], ["premiumAmount", "Premium Amount (₹)", "number"], ["premiumFrequency", "Premium Frequency", "select", insuranceAgentChoices.frequencies]], stringList: { key: "benefits", label: "Product Benefits", placeholder: "e.g. Cashless treatment" } }} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 3</span><div><h3>Services</h3><p>Explain how you support clients through policies and claims.</p></div></header><InsuranceAgentRepeater title="Services" items={agent.services || []} onChange={(value) => update("services", value)} addLabel="Add service" mediaTarget="insurance-service" onApplyMedia={onApplyMedia} fields={{ initial: { name: "", description: "", categories: [], onlineAssistance: false, homeVisit: false, image: "" }, imageLabel: "Service image", inputs: [["name", "Service Name"], ["description", "Description", "textarea"], ["onlineAssistance", "Online Assistance", "boolean"], ["homeVisit", "Home Visit", "boolean"]], multi: { key: "categories", label: "Service Category", options: insuranceAgentChoices.serviceCategories } }} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 4</span><div><h3>Company Details</h3><p>Add the insurer and branch details associated with your work.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Insurance Products" /><div><h3>Insurance Products</h3><p>Share the plans and policies you can help clients choose.</p></div></header><InsuranceAgentRepeater title="Insurance products" items={agent.products || []} onChange={(value) => update("products", value)} addLabel="Add product" mediaTarget="insurance-product" onApplyMedia={onApplyMedia} fields={{ initial: { productName: "", insuranceCategory: "", companyName: "", description: "", coverageAmount: "", premiumAmount: "", premiumFrequency: "", benefits: [], image: "" }, imageLabel: "Product image", inputs: [["productName", "Product Name"], ["insuranceCategory", "Insurance Category", "select", insuranceAgentChoices.categories], ["companyName", "Company Name"], ["description", "Product Description", "textarea"], ["coverageAmount", "Coverage Amount (₹)", "number"], ["premiumAmount", "Premium Amount (₹)", "number"], ["premiumFrequency", "Premium Frequency", "select", insuranceAgentChoices.frequencies]], stringList: { key: "benefits", label: "Product Benefits", placeholder: "e.g. Cashless treatment" } }} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Services" /><div><h3>Services</h3><p>Explain how you support clients through policies and claims.</p></div></header><InsuranceAgentRepeater title="Services" items={agent.services || []} onChange={(value) => update("services", value)} addLabel="Add service" mediaTarget="insurance-service" onApplyMedia={onApplyMedia} fields={{ initial: { name: "", description: "", categories: [], onlineAssistance: false, homeVisit: false, image: "" }, imageLabel: "Service image", inputs: [["name", "Service Name"], ["description", "Description", "textarea"], ["onlineAssistance", "Online Assistance", "boolean"], ["homeVisit", "Home Visit", "boolean"]], multi: { key: "categories", label: "Service Category", options: insuranceAgentChoices.serviceCategories } }} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Company Details" /><div><h3>Company Details</h3><p>Add the insurer and branch details associated with your work.</p></div></header><div className="dp-fields">
       <label className="dp-field"><span>Insurance Company</span><input value={agent.insuranceCompany || ""} onChange={(event) => update("insuranceCompany", event.target.value)} /></label>
       <div className="dp-field"><span>Company Logo</span><MediaPicker value={agent.companyLogo} category="gallery" compact label="Choose company logo" onApply={(selection) => onApplyMedia("insurance-agent-company-logo", selection)} supportingText="Upload or choose a company logo." /></div>
       <label className="dp-field"><span>Branch Name</span><input value={agent.branchName || ""} onChange={(event) => update("branchName", event.target.value)} /></label>
       <label className="dp-field dp-field--wide"><span>Office Address</span><textarea rows={3} value={agent.officeAddress || ""} onChange={(event) => update("officeAddress", event.target.value)} /></label>
       <label className="dp-field"><span>Website</span><input type="url" value={agent.website || ""} onChange={(event) => update("website", event.target.value)} placeholder="https://example.com" /></label>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 5</span><div><h3>Achievements</h3><p>Highlight awards and professional recognition.</p></div></header><InsuranceAgentRepeater title="Achievements" items={agent.achievements || []} onChange={(value) => update("achievements", value)} addLabel="Add achievement" mediaTarget="insurance-achievement" onApplyMedia={onApplyMedia} fields={{ initial: { title: "", description: "", year: "", image: "" }, imageLabel: "Award image", inputs: [["title", "Achievement Title"], ["description", "Description", "textarea"], ["year", "Achievement Year", "number"]] }} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 6</span><div><h3>Contact &amp; Appointment</h3><p>Choose how clients can reach you and when you are available.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Achievements" /><div><h3>Achievements</h3><p>Highlight awards and professional recognition.</p></div></header><InsuranceAgentRepeater title="Achievements" items={agent.achievements || []} onChange={(value) => update("achievements", value)} addLabel="Add achievement" mediaTarget="insurance-achievement" onApplyMedia={onApplyMedia} fields={{ initial: { title: "", description: "", year: "", image: "" }, imageLabel: "Award image", inputs: [["title", "Achievement Title"], ["description", "Description", "textarea"], ["year", "Achievement Year", "number"]] }} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Contact & Appointment" /><div><h3>Contact &amp; Appointment</h3><p>Choose how clients can reach you and when you are available.</p></div></header><div className="dp-fields">
       <div className="dp-field"><span>WhatsApp</span><PhoneNumberInput value={agent.whatsAppPhone} countryCode={agent.whatsAppPhoneCountryCode} onValueChange={(value) => update("whatsAppPhone", value)} onCountryCodeChange={(value) => update("whatsAppPhoneCountryCode", value)} /></div>
       <div className="dp-field"><span>Contact Number</span><PhoneNumberInput value={agent.contactNumber} countryCode={agent.contactNumberCountryCode} onValueChange={(value) => update("contactNumber", value)} onCountryCodeChange={(value) => update("contactNumberCountryCode", value)} /></div>
       <label className="dp-field"><span>Appointment Link</span><input type="url" value={agent.appointmentLink || ""} onChange={(event) => update("appointmentLink", event.target.value)} placeholder="https://example.com/booking" /></label>
@@ -855,7 +984,7 @@ function AstrologerProfileSections({ profile, onAstrologerChange, onApplyMedia, 
   const astrologer = profile.astrologerProfile || {};
   const update = (key, value) => onAstrologerChange({ ...astrologer, [key]: value });
   return profile.professionCategory === "astrologer" ? <div className="dp-lawyer-sections dp-photographer-sections">
-    <section className="dp-lawyer-section"><header><span>SECTION 1</span><div><h3>Astrologer Details</h3><p>Introduce your background, tradition, and consultation style.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Astrologer Details" /><div><h3>Astrologer Details</h3><p>Introduce your background, tradition, and consultation style.</p></div></header><div className="dp-fields">
       <label className="dp-field"><span>Full Name</span><input value={astrologer.fullName || ""} onChange={(event) => update("fullName", event.target.value)} /></label>
       <SelectField label="Designation" value={astrologer.designation} options={astrologerChoices.designations} onChange={(value) => update("designation", value)} />
       <label className="dp-field"><span>Experience (years)</span><input type="number" min="0" max="100" value={astrologer.experience ?? ""} onChange={(event) => update("experience", event.target.value)} /></label>
@@ -864,16 +993,16 @@ function AstrologerProfileSections({ profile, onAstrologerChange, onApplyMedia, 
       <div className="dp-field"><span>Profile Photo</span><MediaPicker value={astrologer.profilePhoto} category="profile" compact label="Choose profile photo" onApply={(selection) => onApplyMedia("astrologer-profile", selection)} supportingText="Upload or choose your profile photo." /></div>
       <div className="dp-field dp-field--wide dp-pandit-rich-text"><Suspense fallback={<Loader variant="inline" label="Loading rich text editor" />}><RichTextEditor name="astrologer-about" label="About" value={astrologer.about || ""} onChange={(value) => update("about", value)} onUploadImage={onUploadRichTextImage} height={220} /></Suspense></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 2</span><div><h3>Astrology Services</h3><p>List your readings, consultations, and other services.</p></div></header><InsuranceAgentRepeater title="Astrology services" items={astrologer.services || []} onChange={(value) => update("services", value)} addLabel="Add service" mediaTarget="astrologer-service" onApplyMedia={onApplyMedia} fields={{ initial: { name: "", description: "", categories: [], duration: "", durationUnit: "Minutes", consultationFee: "", image: "" }, imageLabel: "Service image", inputs: [["name", "Service Name"], ["description", "Description", "textarea"], ["duration", "Duration", "number"], ["durationUnit", "Duration Unit", "select", astrologerChoices.durationUnits], ["consultationFee", "Consultation Fee (₹)", "number"]], multi: { key: "categories", label: "Service Category", options: astrologerChoices.serviceCategories } }} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 3</span><div><h3>Specializations</h3><p>Show visitors the topics and tools you work with.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Astrology Services" /><div><h3>Astrology Services</h3><p>List your readings, consultations, and other services.</p></div></header><InsuranceAgentRepeater title="Astrology services" items={astrologer.services || []} onChange={(value) => update("services", value)} addLabel="Add service" mediaTarget="astrologer-service" onApplyMedia={onApplyMedia} fields={{ initial: { name: "", description: "", categories: [], duration: "", durationUnit: "Minutes", consultationFee: "", image: "" }, imageLabel: "Service image", inputs: [["name", "Service Name"], ["description", "Description", "textarea"], ["duration", "Duration", "number"], ["durationUnit", "Duration Unit", "select", astrologerChoices.durationUnits], ["consultationFee", "Consultation Fee (₹)", "number"]], multi: { key: "categories", label: "Service Category", options: astrologerChoices.serviceCategories } }} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Specializations" /><div><h3>Specializations</h3><p>Show visitors the topics and tools you work with.</p></div></header><div className="dp-fields">
       <MultiSelectField label="Specialization" value={astrologer.specializations} options={astrologerChoices.specializations} onChange={(value) => update("specializations", value)} />
       <label className="dp-field dp-field--wide"><span>Expertise Description</span><textarea rows={3} value={astrologer.expertiseDescription || ""} onChange={(event) => update("expertiseDescription", event.target.value)} /></label>
       <MultiSelectField label="Consultation Topics" value={astrologer.consultationTopics} options={astrologerChoices.consultationTopics} onChange={(value) => update("consultationTopics", value)} />
       <div className="dp-field dp-field--wide"><StringRepeater label="Astrology Tools" values={astrologer.astrologyTools || []} onChange={(value) => update("astrologyTools", value)} placeholder="e.g. Kundli Software" /></div>
       <MultiSelectField label="Languages" value={astrologer.languages} options={astrologerChoices.languages} onChange={(value) => update("languages", value)} />
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 4</span><div><h3>Consultation Packages</h3><p>Describe your packages, pricing, and included guidance.</p></div></header><InsuranceAgentRepeater title="Consultation packages" items={astrologer.consultationPackages || []} onChange={(value) => update("consultationPackages", value)} addLabel="Add package" mediaTarget="astrologer-package" onApplyMedia={onApplyMedia} fields={{ initial: { name: "", price: "", duration: "", durationUnit: "Minutes", features: [], consultationModes: [], image: "" }, imageLabel: "Package image", inputs: [["name", "Package Name"], ["price", "Price (₹)", "number"], ["duration", "Duration", "number"], ["durationUnit", "Duration Unit", "select", astrologerChoices.durationUnits]], stringList: { key: "features", label: "Package Features", placeholder: "e.g. Birth chart analysis" }, multi: { key: "consultationModes", label: "Consultation Mode", options: astrologerChoices.consultationModes } }} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 5</span><div><h3>Booking &amp; Availability</h3><p>Set booking options, availability, and contact details.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Consultation Packages" /><div><h3>Consultation Packages</h3><p>Describe your packages, pricing, and included guidance.</p></div></header><InsuranceAgentRepeater title="Consultation packages" items={astrologer.consultationPackages || []} onChange={(value) => update("consultationPackages", value)} addLabel="Add package" mediaTarget="astrologer-package" onApplyMedia={onApplyMedia} fields={{ initial: { name: "", price: "", duration: "", durationUnit: "Minutes", features: [], consultationModes: [], image: "" }, imageLabel: "Package image", inputs: [["name", "Package Name"], ["price", "Price (₹)", "number"], ["duration", "Duration", "number"], ["durationUnit", "Duration Unit", "select", astrologerChoices.durationUnits]], stringList: { key: "features", label: "Package Features", placeholder: "e.g. Birth chart analysis" }, multi: { key: "consultationModes", label: "Consultation Mode", options: astrologerChoices.consultationModes } }} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Booking & Availability" /><div><h3>Booking &amp; Availability</h3><p>Set booking options, availability, and contact details.</p></div></header><div className="dp-fields">
       <MultiSelectField label="Booking Type" value={astrologer.bookingTypes} options={astrologerChoices.bookingTypes} onChange={(value) => update("bookingTypes", value)} />
       <MultiSelectField label="Available Days" value={astrologer.availableDays} options={astrologerChoices.weekdays} onChange={(value) => update("availableDays", value)} />
       <div className="dp-field dp-field--wide"><InsuranceAgentRepeater title="Working Hours" items={astrologer.workingHours || []} onChange={(value) => update("workingHours", value)} addLabel="Add hours" fields={{ initial: { day: "", opensAt: "", closesAt: "" }, inputs: [["day", "Day", "select", astrologerChoices.weekdays], ["opensAt", "Opens at", "time"], ["closesAt", "Closes at", "time"]] }} /></div>
@@ -881,7 +1010,7 @@ function AstrologerProfileSections({ profile, onAstrologerChange, onApplyMedia, 
       <div className="dp-field"><span>WhatsApp</span><PhoneNumberInput value={astrologer.whatsAppPhone} countryCode={astrologer.whatsAppPhoneCountryCode} onValueChange={(value) => update("whatsAppPhone", value)} onCountryCodeChange={(value) => update("whatsAppPhoneCountryCode", value)} /></div>
       <label className="dp-field dp-field--wide"><span>Office Address</span><textarea rows={3} value={astrologer.officeAddress || ""} onChange={(event) => update("officeAddress", event.target.value)} /></label>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 6</span><div><h3>Testimonials</h3><p>Share client feedback and consultation ratings.</p></div></header><InsuranceAgentRepeater title="Testimonials" items={astrologer.testimonials || []} onChange={(value) => update("testimonials", value)} addLabel="Add testimonial" mediaTarget="astrologer-testimonial" onApplyMedia={onApplyMedia} fields={{ initial: { clientName: "", review: "", rating: "", reviewDate: "", clientPhoto: "" }, imageKey: "clientPhoto", imageLabel: "Client photo", inputs: [["clientName", "Client Name"], ["review", "Review", "textarea"], ["rating", "Rating (1–5)", "number"], ["reviewDate", "Review Date", "date"]] }} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Testimonials" /><div><h3>Testimonials</h3><p>Share client feedback and consultation ratings.</p></div></header><InsuranceAgentRepeater title="Testimonials" items={astrologer.testimonials || []} onChange={(value) => update("testimonials", value)} addLabel="Add testimonial" mediaTarget="astrologer-testimonial" onApplyMedia={onApplyMedia} fields={{ initial: { clientName: "", review: "", rating: "", reviewDate: "", clientPhoto: "" }, imageKey: "clientPhoto", imageLabel: "Client photo", inputs: [["clientName", "Client Name"], ["review", "Review", "textarea"], ["rating", "Rating (1–5)", "number"], ["reviewDate", "Review Date", "date"]] }} /></section>
   </div> : null;
 }
 
@@ -902,7 +1031,7 @@ function GraphicDesignerProfileSections({ profile, onGraphicDesignerChange, onAp
   const designer = profile.graphicDesignerProfile || {};
   const update = (key, value) => onGraphicDesignerChange({ ...designer, [key]: value });
   return profile.professionCategory === "graphic-designer" ? <div className="dp-lawyer-sections dp-photographer-sections">
-    <section className="dp-lawyer-section"><header><span>SECTION 1</span><div><h3>Designer Details</h3><p>Introduce your studio, design style, and creative experience.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Designer Details" /><div><h3>Designer Details</h3><p>Introduce your studio, design style, and creative experience.</p></div></header><div className="dp-fields">
       <label className="dp-field"><span>Full Name</span><input value={designer.fullName || ""} onChange={(event) => update("fullName", event.target.value)} /></label>
       <SelectField label="Designation" value={designer.designation} options={graphicDesignerChoices.designations} onChange={(value) => update("designation", value)} />
       <label className="dp-field"><span>Studio Name</span><input value={designer.studioName || ""} onChange={(event) => update("studioName", event.target.value)} /></label>
@@ -911,17 +1040,17 @@ function GraphicDesignerProfileSections({ profile, onGraphicDesignerChange, onAp
       <div className="dp-field"><span>Profile Photo</span><MediaPicker value={designer.profilePhoto} category="profile" compact label="Choose profile photo" onApply={(selection) => onApplyMedia("graphic-designer-profile", selection)} supportingText="Upload or choose your profile photo." /></div>
       <div className="dp-field dp-field--wide dp-pandit-rich-text"><Suspense fallback={<Loader variant="inline" label="Loading rich text editor" />}><RichTextEditor name="graphic-designer-about" label="About" value={designer.about || ""} onChange={(value) => update("about", value)} onUploadImage={onUploadRichTextImage} height={220} /></Suspense></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 2</span><div><h3>Design Services</h3><p>Describe your services, pricing, and delivery times.</p></div></header><InsuranceAgentRepeater title="Design services" items={designer.services || []} onChange={(value) => update("services", value)} addLabel="Add service" mediaTarget="graphic-service" onApplyMedia={onApplyMedia} fields={{ initial: { name: "", description: "", categories: [], startingPrice: "", deliveryTime: "", deliveryUnit: "Days", image: "" }, imageLabel: "Service image", inputs: [["name", "Service Name"], ["description", "Description", "textarea"], ["startingPrice", "Starting Price (₹)", "number"], ["deliveryTime", "Delivery Time", "number"], ["deliveryUnit", "Delivery Unit", "select", graphicDesignerChoices.deliveryUnits]], multi: { key: "categories", label: "Service Category", options: graphicDesignerChoices.serviceCategories } }} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 3</span><div><h3>Portfolio</h3><p>Show selected work with project details and images.</p></div></header><InsuranceAgentRepeater title="Portfolio projects" items={designer.projects || []} onChange={(value) => update("projects", value)} addLabel="Add project" mediaTarget="graphic-project" onApplyMedia={onApplyMedia} onUploadRichTextImage={onUploadRichTextImage} fields={{ initial: { name: "", category: "", clientName: "", description: "", images: [], videoUrl: "", projectDate: "", projectLink: "" }, inputs: [["name", "Project Name"], ["category", "Project Category", "select", graphicDesignerChoices.projectCategories], ["clientName", "Client Name"], ["description", "Project Description", "richText"], ["videoUrl", "Project Video URL", "url"], ["projectDate", "Project Date", "date"], ["projectLink", "Project Link", "url"]], gallery: { key: "images", label: "Project Images" } }} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 4</span><div><h3>Tools &amp; Skills</h3><p>List your design skills, software, and credentials.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Design Services" /><div><h3>Design Services</h3><p>Describe your services, pricing, and delivery times.</p></div></header><InsuranceAgentRepeater title="Design services" items={designer.services || []} onChange={(value) => update("services", value)} addLabel="Add service" mediaTarget="graphic-service" onApplyMedia={onApplyMedia} fields={{ initial: { name: "", description: "", categories: [], startingPrice: "", deliveryTime: "", deliveryUnit: "Days", image: "" }, imageLabel: "Service image", inputs: [["name", "Service Name"], ["description", "Description", "textarea"], ["startingPrice", "Starting Price (₹)", "number"], ["deliveryTime", "Delivery Time", "number"], ["deliveryUnit", "Delivery Unit", "select", graphicDesignerChoices.deliveryUnits]], multi: { key: "categories", label: "Service Category", options: graphicDesignerChoices.serviceCategories } }} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Portfolio" /><div><h3>Portfolio</h3><p>Show selected work with project details and images.</p></div></header><InsuranceAgentRepeater title="Portfolio projects" items={designer.projects || []} onChange={(value) => update("projects", value)} addLabel="Add project" mediaTarget="graphic-project" onApplyMedia={onApplyMedia} onUploadRichTextImage={onUploadRichTextImage} fields={{ initial: { name: "", category: "", clientName: "", description: "", images: [], videoUrl: "", projectDate: "", projectLink: "" }, inputs: [["name", "Project Name"], ["category", "Project Category", "select", graphicDesignerChoices.projectCategories], ["clientName", "Client Name"], ["description", "Project Description", "richText"], ["videoUrl", "Project Video URL", "url"], ["projectDate", "Project Date", "date"], ["projectLink", "Project Link", "url"]], gallery: { key: "images", label: "Project Images" } }} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Tools & Skills" /><div><h3>Tools &amp; Skills</h3><p>List your design skills, software, and credentials.</p></div></header><div className="dp-fields">
       <MultiSelectField label="Design Skills" value={designer.designSkills} options={graphicDesignerChoices.designSkills} onChange={(value) => update("designSkills", value)} />
       <MultiSelectField label="Software Tools" value={designer.softwareTools} options={graphicDesignerChoices.softwareTools} onChange={(value) => update("softwareTools", value)} />
       <MultiSelectField label="Specialization" value={designer.specializations} options={graphicDesignerChoices.specializations} onChange={(value) => update("specializations", value)} />
       <SelectField label="Experience Level" value={designer.experienceLevel} options={graphicDesignerChoices.experienceLevels} onChange={(value) => update("experienceLevel", value)} />
       <div className="dp-field dp-field--wide"><StringRepeater label="Certifications" values={designer.certifications || []} onChange={(value) => update("certifications", value)} placeholder="e.g. Adobe Certified" /></div>
     </div></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 5</span><div><h3>Packages</h3><p>Offer clear creative packages and deliverables.</p></div></header><InsuranceAgentRepeater title="Design packages" items={designer.packages || []} onChange={(value) => update("packages", value)} addLabel="Add package" mediaTarget="graphic-package" onApplyMedia={onApplyMedia} fields={{ initial: { name: "", price: "", features: [], revisions: "", deliveryTime: "", deliveryUnit: "Days", image: "" }, imageLabel: "Package image", inputs: [["name", "Package Name"], ["price", "Price (₹)", "number"], ["revisions", "Revisions", "number"], ["deliveryTime", "Delivery Time", "number"], ["deliveryUnit", "Delivery Unit", "select", graphicDesignerChoices.deliveryUnits]], stringList: { key: "features", label: "Package Features", placeholder: "e.g. Logo, Brand Colors" } }} /></section>
-    <section className="dp-lawyer-section"><header><span>SECTION 6</span><div><h3>Contact &amp; Enquiry</h3><p>Let clients contact you about a project or package.</p></div></header><div className="dp-fields">
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Packages" /><div><h3>Packages</h3><p>Offer clear creative packages and deliverables.</p></div></header><InsuranceAgentRepeater title="Design packages" items={designer.packages || []} onChange={(value) => update("packages", value)} addLabel="Add package" mediaTarget="graphic-package" onApplyMedia={onApplyMedia} fields={{ initial: { name: "", price: "", features: [], revisions: "", deliveryTime: "", deliveryUnit: "Days", image: "" }, imageLabel: "Package image", inputs: [["name", "Package Name"], ["price", "Price (₹)", "number"], ["revisions", "Revisions", "number"], ["deliveryTime", "Delivery Time", "number"], ["deliveryUnit", "Delivery Unit", "select", graphicDesignerChoices.deliveryUnits]], stringList: { key: "features", label: "Package Features", placeholder: "e.g. Logo, Brand Colors" } }} /></section>
+    <section className="dp-lawyer-section"><header><TailoredSectionIcon title="Contact & Enquiry" /><div><h3>Contact &amp; Enquiry</h3><p>Let clients contact you about a project or package.</p></div></header><div className="dp-fields">
       <div className="dp-field"><span>WhatsApp</span><PhoneNumberInput value={designer.whatsAppPhone} countryCode={designer.whatsAppPhoneCountryCode} onValueChange={(value) => update("whatsAppPhone", value)} onCountryCodeChange={(value) => update("whatsAppPhoneCountryCode", value)} /></div>
       <label className="dp-field"><span>Email</span><input type="email" value={designer.email || ""} onChange={(event) => update("email", event.target.value)} /></label>
       <label className="dp-field"><span>Website</span><input type="url" value={designer.website || ""} onChange={(event) => update("website", event.target.value)} placeholder="https://example.com" /></label>
@@ -933,22 +1062,323 @@ function GraphicDesignerProfileSections({ profile, onGraphicDesignerChange, onAp
 
 function YearSelect({ value, onChange, label }) {
   const thisYear = new Date().getFullYear();
-  return <label className="dp-field"><span>{label}</span><select value={value || ""} onChange={(event) => onChange(event.target.value)}><option value="">Select year</option>{Array.from({ length: 81 }, (_, index) => String(thisYear - index)).map((year) => <option key={year} value={year}>{year}</option>)}{label.startsWith("End") && <option value="Present">Present</option>}</select></label>;
+  return (
+    <label className={labelClass}>
+      <span>{label}</span>
+      <select
+        value={value || ""}
+        onChange={(event) => onChange(event.target.value)}
+        className={inputClass}
+      >
+        <option value="">Select year</option>
+        {Array.from({ length: 81 }, (_, index) => String(thisYear - index)).map(
+          (year) => (
+            <option key={year} value={year}>
+              {year}
+            </option>
+          )
+        )}
+        {label.startsWith("End") && <option value="Present">Present</option>}
+      </select>
+    </label>
+  );
 }
 
-function ProfessionalSection({ name, items = [], onChange, applyMedia }) {
-  const fields = professionalFields[name] || collectionConfig[name] || ["title", "url"];
-  const add = () => onChange(name, [...items, Object.fromEntries(fields.filter((field) => Array.isArray(field)).map(([key]) => [key, key === "platform" ? "Instagram" : ""]))]);
-  const update = (index, key, value) => onChange(name, items.map((item, i) => i === index ? { ...item, [key]: value } : item));
-  const yearLabel = (key) => key === "from" ? "Start year *" : "End year";
-  return <section className="dp-collection"><div className="dp-collection__heading"><div><h3>{sectionTitles[name] || name}</h3><p>Shown on your public profile when provided.</p></div><button type="button" className="dp-small-button" onClick={add}>＋ Add item</button></div>
-    {items.length ? <div className="dp-collection__list">{items.map((item, index) => <article className="dp-collection__item" key={item._id || index}><header><b>{item.role || item.qualification || item.name || item.title || item.platform || `${sectionTitles[name]} ${index + 1}`}</b><button type="button" onClick={async () => { if (await confirmAction({ title: `Remove ${sectionTitles[name] || "this item"}?`, message: "This item will be removed from your profile draft.", confirmLabel: "Remove item", tone: "danger" })) onChange(name, items.filter((_, i) => i !== index)); }}>Remove</button></header><div className="dp-collection__fields">{fields.map(([key, label, type]) => type === "year" ? <YearSelect key={key} value={item[key] || (key === "to" && name === "education" ? item.year : "")} label={yearLabel(key)} onChange={(value) => update(index, key, value)} /> : <label key={key} className={`dp-field ${type === "textarea" ? "dp-field--wide" : ""}`}><span>{label}</span>{type === "textarea" ? <textarea rows={3} value={item[key] || ""} onChange={(event) => update(index, key, event.target.value)} /> : type === "select" ? <select value={item[key] || "Instagram"} onChange={(event) => update(index, key, event.target.value)}>{professionalPlatforms.map((platform) => <option key={platform}>{platform}</option>)}</select> : key === "phone" ? <PhoneNumberInput value={item.phone} countryCode={item.phoneCountryCode} onValueChange={(value) => update(index, "phone", value)} onCountryCodeChange={(value) => update(index, "phoneCountryCode", value)} /> : <input type={type || "text"} value={item[key] || ""} onChange={(event) => update(index, key, event.target.value)} />}</label>)}
-      {name === "portfolio" && <div className="dp-field dp-field--wide"><span>Project image</span><MediaPicker value={item.image} category="gallery" onApply={(selection) => applyMedia(`portfolio:${index}`, selection)} supportingText="Upload an image for this project." /></div>}
-      {name === "certifications" && <div className="dp-field dp-field--wide"><span>Certificate image</span><MediaPicker value={item.certificateFile} category="gallery" onApply={(selection) => applyMedia(`certification:${index}`, selection)} supportingText="Upload a JPG, PNG, or WebP certificate image." /></div>}
-      {name === "testimonials" && <div className="dp-field dp-field--wide"><span>Author photo</span><MediaPicker value={item.image} category="profile" onApply={(selection) => applyMedia(`testimonial:${index}`, selection)} supportingText="Upload the testimonial author’s photo." /></div>}
-    </div></article>)}</div> : <p className="dp-empty">No items yet. Add one to show it on your profile.</p>}
-  </section>;
+const inputClass =
+  "w-full rounded-[14px] border border-[#e3dac6] bg-[#fffdf8] px-3.5 py-2.5 text-[13.5px] font-medium text-[#1e1d1a] placeholder-[#9c9485] outline-none transition focus:border-[#eab308] focus:bg-white focus:ring-2 focus:ring-[#fde68a]/40";
+
+const labelClass =
+  "flex flex-col gap-1.5 text-[12.5px] font-semibold text-[#3c382f]";
+
+const commonSectionMeta = {
+  experience: {
+    subtitle: "Roles, companies, and career milestones.",
+    icon: Briefcase,
+    iconBg: "bg-[#dbeafe] text-[#1d4ed8]",
+  },
+  education: {
+    subtitle: "Degrees, institutes, and academic background.",
+    icon: GraduationCap,
+    iconBg: "bg-[#f2edfe] text-[#7c3aed]",
+  },
+  skills: {
+    subtitle: "Key strengths and areas of expertise.",
+    icon: Sparkles,
+    iconBg: "bg-[#fef0b8] text-[#92400e]",
+  },
+  portfolio: {
+    subtitle: "Showcase featured work and case studies.",
+    icon: FolderKanban,
+    iconBg: "bg-[#dff5e8] text-[#059669]",
+  },
+  certifications: {
+    subtitle: "Licenses, credentials, and certificate copies.",
+    icon: Award,
+    iconBg: "bg-[#fef0b8] text-[#92400e]",
+  },
+  services: {
+    subtitle: "Offerings visitors can inquire about or book.",
+    icon: Wrench,
+    iconBg: "bg-[#e8f3fe] text-[#2563eb]",
+  },
+  testimonials: {
+    subtitle: "Quotes from clients, patients, or colleagues.",
+    icon: MessageSquareQuote,
+    iconBg: "bg-[#fcebe6] text-[#dc2626]",
+  },
+  socialLinks: {
+    subtitle: "Add your active social platforms shown in Connect.",
+    icon: Share2,
+    iconBg: "bg-[#dff5e8] text-[#059669]",
+  },
+  customLinks: {
+    subtitle: "Add booking pages, articles, or resource links.",
+    icon: Link2,
+    iconBg: "bg-[#dbeafe] text-[#1d4ed8]",
+  },
+  files: {
+    subtitle: "Share brochures, Drive links, or documents.",
+    icon: FileText,
+    iconBg: "bg-[#f2edfe] text-[#7c3aed]",
+  },
+  faqs: {
+    subtitle: "Answer common questions visitors ask.",
+    icon: HelpCircle,
+    iconBg: "bg-[#fef0b8] text-[#92400e]",
+  },
+  languages: {
+    subtitle: "Languages you consult or communicate in.",
+    icon: Globe,
+    iconBg: "bg-[#e8f3fe] text-[#2563eb]",
+  },
+};
+
+function platformSymbol(platform) {
+  return (
+    {
+      Instagram: "◎",
+      YouTube: "▶",
+      TikTok: "♪",
+      X: "𝕏",
+      Threads: "@",
+      Snapchat: "◉",
+      Twitch: "▣",
+      Facebook: "f",
+      LinkedIn: "in",
+      Pinterest: "P",
+      Discord: "◉",
+      Spotify: "●",
+      SoundCloud: "☁",
+      GitHub: "⌘",
+    }[platform] || "↗"
+  );
 }
+
+const EMPTY_ITEMS = [];
+
+const ProfessionalSection = memo(function ProfessionalSection({ name, items = EMPTY_ITEMS, onChange, applyMedia }) {
+  const fields = professionalFields[name] || collectionConfig[name] || ["title", "url"];
+  const meta = commonSectionMeta[name] || {
+    subtitle: "Shown on your public profile when provided.",
+    icon: Layers,
+    iconBg: "bg-[#fef0b8] text-[#92400e]",
+  };
+  const Icon = meta.icon;
+  const title = sectionTitles[name] || name;
+
+  const add = () =>
+    onChange(name, [
+      ...items,
+      Object.fromEntries(
+        fields
+          .filter((field) => Array.isArray(field))
+          .map(([key]) => [key, key === "platform" ? "Instagram" : ""])
+      ),
+    ]);
+  const update = (index, key, value) =>
+    onChange(
+      name,
+      items.map((item, i) => (i === index ? { ...item, [key]: value } : item))
+    );
+  const yearLabel = (key) => (key === "from" ? "Start year *" : "End year");
+
+  return (
+    <article className="bq-bento flex flex-col gap-4 p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${meta.iconBg}`}
+          >
+            <Icon size={18} />
+          </span>
+          <div>
+            <h2 className="text-[16.5px] font-bold text-[#1e1d1a]">{title}</h2>
+            <p className="text-[12.5px] text-[#6f6a5f]">{meta.subtitle}</p>
+          </div>
+        </div>
+        <SecondaryButton onClick={add}>
+          <Plus size={15} /> Add item
+        </SecondaryButton>
+      </div>
+
+      {items.length ? (
+        <div className="flex flex-col gap-3">
+          {items.map((item, index) => (
+            <div
+              key={item._id || index}
+              className="flex flex-col gap-3 rounded-2xl border border-[#ece4d2] bg-[#f8f3e6]/75 p-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <strong className="truncate text-[13.5px] font-bold text-[#1e1d1a]">
+                  {item.role ||
+                    item.qualification ||
+                    item.name ||
+                    item.title ||
+                    item.platform ||
+                    `${title} ${index + 1}`}
+                </strong>
+                <button
+                  type="button"
+                  aria-label={`Remove ${title} item ${index + 1}`}
+                  onClick={async () => {
+                    if (
+                      await confirmAction({
+                        title: `Remove ${title}?`,
+                        message:
+                          "This item will be removed from your profile draft.",
+                        confirmLabel: "Remove item",
+                        tone: "danger",
+                      })
+                    ) {
+                      onChange(
+                        name,
+                        items.filter((_, i) => i !== index)
+                      );
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#f3c5c5] bg-[#fdf0f0] px-2.5 py-1 text-[11.5px] font-semibold text-[#b91c1c] transition hover:bg-[#fbe1e1]"
+                >
+                  <Trash2 size={12} /> Remove
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {fields.map(([key, label, type]) =>
+                  type === "year" ? (
+                    <YearSelect
+                      key={key}
+                      value={item[key] || (key === "to" && name === "education" ? item.year : "")}
+                      label={yearLabel(key)}
+                      onChange={(value) => update(index, key, value)}
+                    />
+                  ) : (
+                    <label
+                      key={key}
+                      className={`${labelClass} ${type === "textarea" ? "md:col-span-2" : ""}`}
+                    >
+                      <span>{label}</span>
+                      {type === "textarea" ? (
+                        <textarea
+                          rows={3}
+                          value={item[key] || ""}
+                          onChange={(event) =>
+                            update(index, key, event.target.value)
+                          }
+                          className={`${inputClass} resize-y`}
+                        />
+                      ) : type === "select" ? (
+                        <div className="flex items-center overflow-hidden rounded-[14px] border border-[#e3dac6] bg-[#fffdf8] focus-within:border-[#eab308]">
+                          <span className="border-r border-[#ece4d2] bg-[#f4ede0]/80 px-3 py-2.5 text-[14px] font-bold text-[#1e1d1a]">
+                            {platformSymbol(item[key] || "Instagram")}
+                          </span>
+                          <select
+                            value={item[key] || "Instagram"}
+                            onChange={(event) =>
+                              update(index, key, event.target.value)
+                            }
+                            className="w-full border-0 bg-transparent px-3 py-2.5 text-[13.5px] font-medium text-[#1e1d1a] outline-none"
+                          >
+                            {professionalPlatforms.map((platform) => (
+                              <option key={platform}>{platform}</option>
+                            ))}
+                          </select>
+                        </div>
+                      ) : key === "phone" ? (
+                        <PhoneNumberInput
+                          value={item.phone}
+                          countryCode={item.phoneCountryCode}
+                          onValueChange={(value) => update(index, "phone", value)}
+                          onCountryCodeChange={(value) =>
+                            update(index, "phoneCountryCode", value)
+                          }
+                        />
+                      ) : (
+                        <input
+                          type={type || "text"}
+                          value={item[key] || ""}
+                          onChange={(event) =>
+                            update(index, key, event.target.value)
+                          }
+                          className={inputClass}
+                        />
+                      )}
+                    </label>
+                  )
+                )}
+
+                {name === "portfolio" && (
+                  <div className={`${labelClass} md:col-span-2`}>
+                    <span>Project image</span>
+                    <MediaPicker
+                      value={item.image}
+                      category="gallery"
+                      onApply={(selection) =>
+                        applyMedia(`portfolio:${index}`, selection)
+                      }
+                      supportingText="Upload an image for this project."
+                    />
+                  </div>
+                )}
+
+                {name === "certifications" && (
+                  <div className={`${labelClass} md:col-span-2`}>
+                    <span>Certificate image</span>
+                    <MediaPicker
+                      value={item.certificateFile}
+                      category="gallery"
+                      onApply={(selection) =>
+                        applyMedia(`certification:${index}`, selection)
+                      }
+                      supportingText="Upload a JPG, PNG, or WebP certificate image."
+                    />
+                  </div>
+                )}
+
+                {name === "testimonials" && (
+                  <div className={`${labelClass} md:col-span-2`}>
+                    <span>Author photo</span>
+                    <MediaPicker
+                      value={item.image}
+                      category="profile"
+                      onApply={(selection) =>
+                        applyMedia(`testimonial:${index}`, selection)
+                      }
+                      supportingText="Upload the testimonial author’s photo."
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-dashed border-[#dfd6c1] bg-[#f8f3e6]/60 px-4 py-6 text-center text-[13px] text-[#6f6a5f]">
+          No items yet. Click Add item to show it on your profile.
+        </div>
+      )}
+    </article>
+  );
+});
 
 function ScalarFields({ fields, data, onChange, readOnly = false }) {
   return <div className="dp-fields">{fields.map(([label, key, type = "text"]) => <label className={`dp-field ${type === "textarea" ? "dp-field--wide" : ""}`} key={key}><span>{label}</span>{type === "textarea" ? <textarea rows={4} value={data[key] || ""} disabled={readOnly} onChange={(event) => onChange(key, event.target.value)} /> : type === "tel" ? <PhoneNumberInput value={data[key]} countryCode={data[`${key}CountryCode`]} onValueChange={(value) => onChange(key, value)} onCountryCodeChange={(value) => onChange(`${key}CountryCode`, value)} disabled={readOnly} /> : <input type={type} value={data[key] || ""} disabled={readOnly} onChange={(event) => onChange(key, event.target.value)} />}</label>)}</div>;
@@ -958,56 +1388,119 @@ function CompanyContentEditor({ company, updateCompany }) {
   return <section className="dp-card dp-section"><div className="dp-section-heading"><div><p className="dp-eyebrow">BUSINESS CONTENT</p><h2>Company information and sections</h2><p>Manage the shared content displayed on your business and employee profiles.</p></div></div><div className="dp-company-content">{[...companyCollectionKeys].map((key) => <label className="dp-field" key={key}><span>{companyFieldLabels[key]}</span><textarea rows={4} value={Array.isArray(company[key]) || (company[key] && typeof company[key] === "object") ? JSON.stringify(company[key], null, 2) : company[key] || ""} onChange={(event) => { const value = event.target.value; if (["contact", "location"].includes(key)) { try { updateCompany(key, JSON.parse(value || "{}")); } catch { updateCompany(key, value); } } else { try { updateCompany(key, JSON.parse(value || "[]")); } catch { updateCompany(key, value); } } }} placeholder={["contact", "location"].includes(key) ? "Enter valid JSON object" : "Enter a JSON list"} /></label>)}</div></section>;
 }
 
+const productSlug = "professional-profile";
+const kind = "professional";
+const packageTemplates = templateOptions[kind];
+
+const categoryProfileKeyMap = {
+  lawyer: "lawyerProfile",
+  pandit: "panditProfile",
+  doctor: "doctorProfile",
+  photographer: "photographerProfile",
+  "interior-designer": "interiorDesignerProfile",
+  architect: "architectProfile",
+  "makeup-artist": "makeupArtistProfile",
+  physiotherapist: "physiotherapistProfile",
+  "lic-agent": "licAgentProfile",
+  dentist: "dentistProfile",
+  engineer: "engineerProfile",
+  "financial-advisor": "financialAdvisorProfile",
+  "insurance-agent": "insuranceAgentProfile",
+  astrologer: "astrologerProfile",
+  "graphic-designer": "graphicDesignerProfile",
+};
+
+const insightWindows = [
+  ["week", "7 days"],
+  ["month", "30 days"],
+  ["year", "12 months"],
+];
+
+function countFilledKeys(obj) {
+  if (!obj || typeof obj !== "object") return 0;
+  return Object.values(obj).filter((value) => {
+    if (Array.isArray(value)) return value.length > 0;
+    if (typeof value === "boolean") return value;
+    if (value && typeof value === "object") return Object.keys(value).length > 0;
+    return String(value ?? "").trim().length > 0;
+  }).length;
+}
+
 export default function ProfessionalDashboard() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { session } = useAuth();
-  const kind = "professional";
-  const productSlug = "professional-profile";
+  const { session, signOut } = useAuth();
   const config = configs[kind];
-  const packageTemplates = templateOptions[kind];
+
   const [dashboard, setDashboard] = useState(null);
   const [profile, setProfile] = useState({});
-  const [company, setCompany] = useState({});
-  const [members, setMembers] = useState([]);
+  const [builderConfig, setBuilderConfig] = useState(() =>
+    normalizeBuilderConfig({})
+  );
+  const [savedBuilderJson, setSavedBuilderJson] = useState("");
+  const [savedProfileJson, setSavedProfileJson] = useState("");
   const [activeTab, setActiveTab] = useState("home");
+  const [builderTab, setBuilderTab] = useState("content");
+  const [tourOpen, setTourOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useNotificationMessage('error');
-  const [notice, setNotice] = useNotificationMessage('success');
-  const [slugAvailability, setSlugAvailability] = useState({ status: "idle", suggestion: "" });
-  const [memberForm, setMemberForm] = useState({ name: "", email: "", password: "", designation: "" });
-  const [addingMember, setAddingMember] = useState(false);
+  const [savingCategory, setSavingCategory] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const token = session?.accessToken;
-  const isBusinessOwner = kind === "business" && dashboard?.canManageCompany;
-  const currentTheme = profile.theme || dashboard?.profile?.theme;
-  const selectedTheme = packageTemplates.some((template) => template.id === currentTheme) ? currentTheme : packageTemplates[0].id;
-  const selectedColor = profileColors.some((color) => color.value === profile.themeColor) ? profile.themeColor : "#788879";
+  const [slugAvailability, setSlugAvailability] = useState({
+    status: "idle",
+    suggestion: "",
+  });
 
-  useEffect(() => {
-    if (activeTab === "team" && !isBusinessOwner) setActiveTab("home");
-  }, [activeTab, isBusinessOwner]);
+  const token = session?.accessToken;
+  const currentTheme = profile.theme || dashboard?.profile?.theme;
+  const selectedTheme = packageTemplates.some((template) => template.id === currentTheme)
+    ? currentTheme
+    : packageTemplates[0].id;
+  const selectedColor = profileColors.some((color) => color.value === profile.themeColor)
+    ? profile.themeColor
+    : "#788879";
+
+  // Permanently locked strictly to the saved backend category
+  const savedCategory = String(dashboard?.profile?.data?.professionCategory || "").trim();
+  const categoryMeta = getProfessionalCategoryMeta(savedCategory);
 
   const refresh = useCallback(async () => {
     const result = await apiRequest(`/profile-cards/${productSlug}/dashboard`, { token });
-        setDashboard(result.data); setProfile({ ...(result.data.profile?.data || {}), slug: result.data.profile?.slug || result.data.profile?.data?.slug || "" }); setCompany(result.data.company || {});
-    if (kind === "business" && result.data.canManageCompany) {
-      const teamResult = await apiRequest("/profile-cards/business/team", { token });
-      setMembers(teamResult.data.members || []); setCompany(teamResult.data.company || result.data.company || {});
-    }
+    setDashboard(result.data);
+    const nextProfile = {
+      ...(result.data.profile?.data || {}),
+      slug: result.data.profile?.slug || result.data.profile?.data?.slug || "",
+    };
+    setProfile(nextProfile);
+    const nextBuilder = normalizeBuilderConfig(nextProfile);
+    setBuilderConfig(nextBuilder);
+    setSavedBuilderJson(JSON.stringify(nextBuilder));
+    setSavedProfileJson(JSON.stringify(nextProfile));
     return result.data;
-  }, [productSlug, token, kind]);
+  }, [token]);
 
   useEffect(() => {
-    if (!token) { navigate("/signin", { replace: true, state: { from: { pathname: location.pathname } } }); return; }
+    if (!token) {
+      navigate("/signin", { replace: true, state: { from: { pathname: location.pathname } } });
+      return;
+    }
     let cancelled = false;
-    refresh().catch((requestError) => {
-      if (cancelled) return;
-      if (requestError.message.includes("active subscription")) navigate("/dashboard", { replace: true });
-      else setError(requestError.message || "Could not load this profile workspace.");
-    }).finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+    refresh()
+      .catch((requestError) => {
+        if (cancelled) return;
+        if (requestError.message?.includes("active subscription")) {
+          navigate("/dashboard", { replace: true });
+        } else {
+          notifyError(requestError.message || "Could not load this profile workspace.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [token, navigate, location.pathname, refresh]);
 
   useEffect(() => {
@@ -1020,27 +1513,106 @@ export default function ProfessionalDashboard() {
     setSlugAvailability({ status: "checking", suggestion: "" });
     const timer = window.setTimeout(async () => {
       try {
-        const result = await apiRequest(`/profile-cards/${productSlug}/slug-availability?slug=${encodeURIComponent(slug)}`, { token });
-        if (!cancelled) setSlugAvailability({ status: result.data.available ? "available" : result.data.reason || "taken", suggestion: result.data.suggestion || "" });
+        const result = await apiRequest(
+          `/profile-cards/${productSlug}/slug-availability?slug=${encodeURIComponent(slug)}`,
+          { token }
+        );
+        if (!cancelled) {
+          setSlugAvailability({
+            status: result.data.available ? "available" : result.data.reason || "taken",
+            suggestion: result.data.suggestion || "",
+          });
+        }
       } catch {
         if (!cancelled) setSlugAvailability({ status: "error", suggestion: "" });
       }
     }, 400);
-    return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [profile.slug, productSlug, token]);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [profile.slug, token]);
 
-  const updateProfile = (key, value) => setProfile((current) => ({ ...current, [key]: value }));
-  const updateCompany = (key, value) => setCompany((current) => ({ ...current, [key]: value }));
+  const updateProfile = useCallback(
+    (key, value) => setProfile((current) => ({ ...current, [key]: value })),
+    []
+  );
 
-  async function applyMedia(target, selection) {
-    setUploading(true); setError("");
+  async function handleManualRefresh() {
+    setRefreshing(true);
+    try {
+      await refresh();
+      notifySuccess("Workspace refreshed.");
+    } catch (requestError) {
+      notifyError(requestError.message || "Could not refresh workspace.");
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  async function handleLockCategory(categoryId) {
+    if (!categoryId || savedCategory) return;
+    const meta = getProfessionalCategoryMeta(categoryId);
+    setSavingCategory(true);
+    try {
+      const fallbackName = String(
+        profile.displayName || session?.user?.name || meta?.label || "Professional"
+      ).trim();
+      await apiRequest(`/profile-cards/${productSlug}/profile`, {
+        method: "PUT",
+        token,
+        body: {
+          profile: {
+            ...profile,
+            displayName: fallbackName,
+            professionCategory: categoryId,
+            theme: selectedTheme,
+            themeColor: selectedColor,
+          },
+        },
+      });
+      await refresh();
+      notifySuccess(
+        `${meta?.label || "Category"} locked! Your tailored sections are now ready.`
+      );
+    } catch (requestError) {
+      notifyError(requestError.message || "Could not lock this profession category.");
+    } finally {
+      setSavingCategory(false);
+    }
+  }
+
+  async function applyMedia(target, selection, blockId = null) {
+    setUploading(true); 
     try {
       let imageUrl = selection.url;
       if (selection.file) {
         const form = new FormData(); form.append("photo", selection.file);
         const result = await apiRequest(`/profile-cards/${productSlug}/media`, { method: "POST", token, body: form }); imageUrl = result.data.url;
       }
-      if (target === "companyLogo") updateCompany("logo", imageUrl);
+      if (target === "gallery-block" && blockId) {
+        setBuilderConfig((current) => ({
+          ...current,
+          blocks: current.blocks.map((block) =>
+            block.id === blockId
+              ? {
+                  ...block,
+                  data: {
+                    ...(block.data || {}),
+                    items: [
+                      ...(Array.isArray(block.data?.items) ? block.data.items : []),
+                      {
+                        title: selection.file?.name?.replace(/\.[^.]+$/, "") || "Gallery image",
+                        image: imageUrl,
+                        caption: "",
+                      },
+                    ],
+                  },
+                }
+              : block
+          ),
+        }));
+      } else if (target === "companyLogo") updateCompany("logo", imageUrl);
       else if (target === "companyCover") updateCompany("coverImages", [imageUrl, ...(company.coverImages || []).filter((item) => (item?.image || item) !== imageUrl)]);
       else if (target === "gallery") updateProfile("gallery", [...(profile.gallery || []), { title: selection.file?.name?.replace(/\.[^.]+$/, "") || "Gallery image", image: imageUrl, caption: "" }]);
       else if (target.startsWith("pandit-service:")) {
@@ -1195,669 +1767,1323 @@ export default function ProfessionalDashboard() {
         updateProfile(key === "certification" ? "certifications" : key === "testimonial" ? "testimonials" : "portfolio", (profile[key === "certification" ? "certifications" : key === "testimonial" ? "testimonials" : "portfolio"] || []).map((item, itemIndex) => itemIndex === Number(index) ? { ...item, [field]: imageUrl } : item));
       }
       else updateProfile(target, imageUrl);
-      setNotice("Image selected. Save changes to publish it.");
-    } catch (requestError) { setError(requestError.message || "Could not upload this image."); }
+      notifySuccess("Image selected. Save changes to publish it.");
+    } catch (requestError) { notifyError(requestError.message || "Could not upload this image."); }
     finally { setUploading(false); }
   }
+
 
   async function uploadResume(file) {
     if (!file) return;
-    if (file.type !== "application/pdf") { setError("Please choose a PDF file."); return; }
-    setUploading(true); setError(""); setNotice("");
+    if (file.type !== "application/pdf") {
+      notifyError("Please choose a PDF file.");
+      return;
+    }
+    setUploading(true);
     try {
-      const form = new FormData(); form.append("resume", file);
-      const result = await apiRequest(`/profile-cards/${productSlug}/resume`, { method: "POST", token, body: form });
-      updateProfile("resumeUrl", result.data.url); updateProfile("resumeFileName", file.name);
-      setNotice("Resume uploaded. Save changes to publish it.");
-    } catch (requestError) { setError(requestError.message || "Could not upload this PDF."); }
-    finally { setUploading(false); }
+      const form = new FormData();
+      form.append("resume", file);
+      const result = await apiRequest(`/profile-cards/${productSlug}/resume`, {
+        method: "POST",
+        token,
+        body: form,
+      });
+      updateProfile("resumeUrl", result.data.url);
+      updateProfile("resumeFileName", file.name);
+      notifySuccess("Resume uploaded. Save changes to publish it.");
+    } catch (requestError) {
+      notifyError(requestError.message || "Could not upload this PDF.");
+    } finally {
+      setUploading(false);
+    }
   }
 
-  async function uploadPanditCertificate(index, file) {
+  async function uploadPdfFor(sectionKey, index, file) {
     if (!file) return;
-    if (file.type !== "application/pdf") { setError("Choose a PDF file for this certificate."); return; }
-    setUploading(true); setError(""); setNotice("");
+    if (file.type !== "application/pdf") {
+      notifyError("Choose a PDF file for this certificate.");
+      return;
+    }
+    setUploading(true);
     try {
-      const form = new FormData(); form.append("resume", file);
-      const result = await apiRequest(`/profile-cards/${productSlug}/resume`, { method: "POST", token, body: form });
-      setProfile((current) => ({ ...current, panditProfile: { ...(current.panditProfile || {}), certificates: (current.panditProfile?.certificates || []).map((item, itemIndex) => itemIndex === index ? { ...item, url: result.data.url, fileName: file.name } : item) } }));
-      setNotice("Certificate uploaded. Save changes to publish it.");
-    } catch (requestError) { setError(requestError.message || "Could not upload this certificate."); }
-    finally { setUploading(false); }
+      const form = new FormData();
+      form.append("resume", file);
+      const result = await apiRequest(`/profile-cards/${productSlug}/resume`, {
+        method: "POST",
+        token,
+        body: form,
+      });
+      setProfile((current) => ({
+        ...current,
+        [sectionKey]: {
+          ...(current[sectionKey] || {}),
+          certificates: (current[sectionKey]?.certificates || []).map((item, itemIndex) =>
+            itemIndex === index
+              ? { ...item, url: result.data.url, fileName: file.name }
+              : item
+          ),
+        },
+      }));
+      notifySuccess("Certificate uploaded. Save changes to publish it.");
+    } catch (requestError) {
+      notifyError(requestError.message || "Could not upload this certificate.");
+    } finally {
+      setUploading(false);
+    }
   }
 
-  async function uploadArchitectCertificate(index, file) {
-    if (!file) return;
-    if (file.type !== "application/pdf") { setError("Choose a PDF file for this certificate."); return; }
-    setUploading(true); setError(""); setNotice("");
-    try {
-      const form = new FormData(); form.append("resume", file);
-      const result = await apiRequest(`/profile-cards/${productSlug}/resume`, { method: "POST", token, body: form });
-      setProfile((current) => ({ ...current, architectProfile: { ...(current.architectProfile || {}), certificates: (current.architectProfile?.certificates || []).map((item, itemIndex) => itemIndex === index ? { ...item, url: result.data.url, fileName: file.name } : item) } }));
-      setNotice("Certificate uploaded. Save changes to publish it.");
-    } catch (requestError) { setError(requestError.message || "Could not upload this certificate."); }
-    finally { setUploading(false); }
-  }
-
-  async function uploadPhysiotherapistCertificate(index, file) {
-    if (!file) return;
-    if (file.type !== "application/pdf") { setError("Choose a PDF file for this certificate."); return; }
-    setUploading(true); setError(""); setNotice("");
-    try {
-      const form = new FormData(); form.append("resume", file);
-      const result = await apiRequest(`/profile-cards/${productSlug}/resume`, { method: "POST", token, body: form });
-      setProfile((current) => ({ ...current, physiotherapistProfile: { ...(current.physiotherapistProfile || {}), certificates: (current.physiotherapistProfile?.certificates || []).map((item, itemIndex) => itemIndex === index ? { ...item, url: result.data.url, fileName: file.name } : item) } }));
-      setNotice("Certificate uploaded. Save changes to publish it.");
-    } catch (requestError) { setError(requestError.message || "Could not upload this certificate."); }
-    finally { setUploading(false); }
-  }
-
-  async function uploadDentistCertificate(index, file) {
-    if (!file) return;
-    if (file.type !== "application/pdf") { setError("Choose a PDF file for this certificate."); return; }
-    setUploading(true); setError(""); setNotice("");
-    try {
-      const form = new FormData(); form.append("resume", file);
-      const result = await apiRequest(`/profile-cards/${productSlug}/resume`, { method: "POST", token, body: form });
-      setProfile((current) => ({ ...current, dentistProfile: { ...(current.dentistProfile || {}), certificates: (current.dentistProfile?.certificates || []).map((item, itemIndex) => itemIndex === index ? { ...item, url: result.data.url, fileName: file.name } : item) } }));
-      setNotice("Certificate uploaded. Save changes to publish it.");
-    } catch (requestError) { setError(requestError.message || "Could not upload this certificate."); }
-    finally { setUploading(false); }
-  }
-
-  async function uploadFinancialAdvisorCertificate(index, file) {
-    if (!file) return;
-    if (file.type !== "application/pdf") { setError("Choose a PDF file for this certificate."); return; }
-    setUploading(true); setError(""); setNotice("");
-    try {
-      const form = new FormData(); form.append("resume", file);
-      const result = await apiRequest(`/profile-cards/${productSlug}/resume`, { method: "POST", token, body: form });
-      setProfile((current) => ({ ...current, financialAdvisorProfile: { ...(current.financialAdvisorProfile || {}), certificates: (current.financialAdvisorProfile?.certificates || []).map((item, itemIndex) => itemIndex === index ? { ...item, url: result.data.url, fileName: file.name } : item) } }));
-      setNotice("Certificate uploaded. Save changes to publish it.");
-    } catch (requestError) { setError(requestError.message || "Could not upload this certificate."); }
-    finally { setUploading(false); }
-  }
-
-  async function uploadPanditAboutImage(file) {
+  async function uploadRichTextImage(file) {
     if (!file) return "";
     setUploading(true);
     try {
-      const form = new FormData(); form.append("photo", file);
-      const result = await apiRequest(`/profile-cards/${productSlug}/media`, { method: "POST", token, body: form });
+      const form = new FormData();
+      form.append("photo", file);
+      const result = await apiRequest(`/profile-cards/${productSlug}/media`, {
+        method: "POST",
+        token,
+        body: form,
+      });
       return result.data.url;
-    } finally { setUploading(false); }
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function saveProfile() {
-    if (!["available", "error"].includes(slugAvailability.status)) { setError("Choose an available profile URL slug before saving."); return; }
-    if (kind === "professional") {
-      const invalidExperience = (profile.experience || []).find((item) => (item.role || item.company || item.from || item.city || item.country) && ![item.role, item.company, item.from, item.city, item.country].every((value) => String(value || "").trim()));
-      const invalidEducation = (profile.education || []).find((item) => (item.qualification || item.school) && ![item.qualification, item.school].every((value) => String(value || "").trim()));
-      const invalidCertification = (profile.certifications || []).find((item) => (item.name || item.issuer) && ![item.name, item.issuer].every((value) => String(value || "").trim()));
-      if (invalidExperience || invalidEducation || invalidCertification) { setError("Complete the required fields in your experience, education, and certification entries before saving."); return; }
+    if (!["available", "error"].includes(slugAvailability.status)) {
+      notifyError("Choose an available profile URL slug before saving.");
+      return;
     }
-    setSaving(true); setError(""); setNotice("");
+    const invalidExperience = (profile.experience || []).find(
+      (item) =>
+        (item.role || item.company || item.from || item.city || item.country) &&
+        ![item.role, item.company, item.from, item.city, item.country].every((value) =>
+          String(value || "").trim()
+        )
+    );
+    const invalidEducation = (profile.education || []).find(
+      (item) =>
+        (item.qualification || item.school) &&
+        ![item.qualification, item.school].every((value) => String(value || "").trim())
+    );
+    const invalidCertification = (profile.certifications || []).find(
+      (item) =>
+        (item.name || item.issuer) &&
+        ![item.name, item.issuer].every((value) => String(value || "").trim())
+    );
+    if (invalidExperience || invalidEducation || invalidCertification) {
+      notifyError(
+        "Complete the required fields in your experience, education, and certification entries before saving."
+      );
+      return;
+    }
+    setSaving(true);
     try {
-      const result = await apiRequest(`/profile-cards/${productSlug}/profile`, { method: "PUT", token, body: { profile: { ...profile, theme: selectedTheme, themeColor: selectedColor }, ...(isBusinessOwner ? { company } : {}) } });
-      await refresh(); setNotice(result.message || "Profile saved.");
-    } catch (requestError) { setError(requestError.message || "Could not save profile changes."); }
-    finally { setSaving(false); }
+      const synced = syncBuilderIntoProfile(profile, builderConfig);
+      const result = await apiRequest(`/profile-cards/${productSlug}/profile`, {
+        method: "PUT",
+        token,
+        body: {
+          profile: {
+            ...synced,
+            professionCategory: savedCategory || profile.professionCategory,
+            theme: selectedTheme,
+            themeColor: synced.themeColor || selectedColor,
+          },
+        },
+      });
+      await refresh();
+      notifySuccess(result.message || "Profile saved.");
+    } catch (requestError) {
+      notifyError(requestError.message || "Could not save profile changes.");
+    } finally {
+      setSaving(false);
+    }
   }
 
-  async function addMember(event) {
-    event.preventDefault(); setError(""); setNotice(""); setAddingMember(true);
+  const navItems = [
+    { id: "home", label: "Home", icon: Home },
+    {
+      id: "edit-content",
+      label: "Professional Studio",
+      icon: LayoutDashboard,
+      ...(!savedCategory ? { badge: "Setup" } : {}),
+    },
+    { id: "leads", label: "Leads", icon: Inbox },
+    { id: "analytics", label: "Analytics", icon: BarChart3 },
+    ...(dashboard?.canManageSubscription
+      ? [{ id: "plan", label: "Plan details", icon: Receipt }]
+      : []),
+  ];
+
+  const handleResetBuilder = () => {
     try {
-      const result = await apiRequest("/profile-cards/business/team", { method: "POST", token, body: memberForm });
-      setMemberForm({ name: "", email: "", password: "", designation: "" });
-      await refresh(); setNotice(result.message);
-    } catch (requestError) { setError(requestError.message || "Could not create the employee account."); }
-    finally { setAddingMember(false); }
+      if (savedBuilderJson) setBuilderConfig(JSON.parse(savedBuilderJson));
+      if (savedProfileJson) setProfile(JSON.parse(savedProfileJson));
+    } catch {
+      // Ignore parse errors
+    }
+  };
+
+  const dirtyCount =
+    (savedBuilderJson && JSON.stringify(builderConfig) !== savedBuilderJson ? 1 : 0) +
+    (savedProfileJson && JSON.stringify(profile) !== savedProfileJson ? 1 : 0);
+
+  const handleStartTour = useCallback(() => {
+    setActiveTab("edit-content");
+    setBuilderTab("content");
+    window.setTimeout(() => setTourOpen(true), 80);
+  }, []);
+
+  const handleTourBeforeStep = useCallback((step) => {
+    if (step?.builderTab) setBuilderTab(step.builderTab);
+  }, []);
+
+  const navGroups = [
+    {
+      label: "Workspace",
+      items: navItems,
+    },
+    ...(savedCategory
+      ? [
+          {
+            label: "Help",
+            items: [
+              {
+                id: "quick-tour",
+                label: "Quick tour",
+                icon: HelpCircle,
+                hasChevron: false,
+                onClick: handleStartTour,
+              },
+            ],
+          },
+        ]
+      : []),
+  ];
+
+  const visibleContent = config.sections.filter(
+    (key) =>
+      ![
+        "products",
+        "openingHours",
+        "articles",
+        "testimonials",
+        "socialLinks",
+        "customLinks",
+        "faqs",
+        "languages",
+        "socialPosts",
+        "gallery",
+      ].includes(key)
+  );
+
+  const subStatus = dashboard?.subscription?.cancelAtPeriodEnd
+    ? "cancels soon"
+    : dashboard?.subscription?.status || "active";
+
+  const displayName =
+    profile.displayName || session?.user?.name || "Professional";
+  const accountEmail =
+    session?.user?.email || profile.contactEmail || "";
+  const savedSlug = dashboard?.profile?.slug || profile.slug || "your-name";
+  const savedPublicUrl = `${window.location.origin}/${encodeURIComponent(savedSlug)}`;
+
+  const tailoredKey = categoryProfileKeyMap[savedCategory];
+  const tailoredFilledCount = tailoredKey ? countFilledKeys(profile[tailoredKey]) : 0;
+  const commonFilledCount = visibleContent.filter(
+    (key) => Array.isArray(profile[key]) && profile[key].length > 0
+  ).length;
+  const CategoryIcon = categoryMeta?.icon || ShieldCheck;
+
+  // Build unified category block definitions so ALL 15 tailored categories appear inside
+  // DynamicBuilderPanel's "Add section to Body" popup & Body list (instead of separate cards above!)
+  const renderActiveCategorySections = useCallback(() => {
+    switch (savedCategory) {
+      case "lawyer":
+        return (
+          <LawyerProfileSections
+            profile={profile}
+            onLawyerChange={(value) => updateProfile("lawyerProfile", value)}
+          />
+        );
+      case "pandit":
+        return (
+          <PanditProfileSections
+            profile={profile}
+            onPanditChange={(value) => updateProfile("panditProfile", value)}
+            onApplyMedia={applyMedia}
+            onUploadCertificate={(index, file) => uploadPdfFor("panditProfile", index, file)}
+            onUploadRichTextImage={uploadRichTextImage}
+          />
+        );
+      case "doctor":
+        return (
+          <DoctorProfileSections
+            profile={profile}
+            onDoctorChange={(value) => updateProfile("doctorProfile", value)}
+            onApplyMedia={applyMedia}
+          />
+        );
+      case "photographer":
+        return (
+          <PhotographerProfileSections
+            profile={profile}
+            onPhotographerChange={(value) => updateProfile("photographerProfile", value)}
+            onApplyMedia={applyMedia}
+            onUploadRichTextImage={uploadRichTextImage}
+          />
+        );
+      case "interior-designer":
+        return (
+          <InteriorDesignerProfileSections
+            profile={profile}
+            onInteriorDesignerChange={(value) =>
+              updateProfile("interiorDesignerProfile", value)
+            }
+            onApplyMedia={applyMedia}
+            onUploadRichTextImage={uploadRichTextImage}
+          />
+        );
+      case "architect":
+        return (
+          <ArchitectProfileSections
+            profile={profile}
+            onArchitectChange={(value) => updateProfile("architectProfile", value)}
+            onApplyMedia={applyMedia}
+            onUploadCertificate={(index, file) => uploadPdfFor("architectProfile", index, file)}
+            onUploadRichTextImage={uploadRichTextImage}
+          />
+        );
+      case "makeup-artist":
+        return (
+          <MakeupArtistProfileSections
+            profile={profile}
+            onMakeupArtistChange={(value) => updateProfile("makeupArtistProfile", value)}
+            onApplyMedia={applyMedia}
+            onUploadRichTextImage={uploadRichTextImage}
+          />
+        );
+      case "physiotherapist":
+        return (
+          <PhysiotherapistProfileSections
+            profile={profile}
+            onPhysiotherapistChange={(value) =>
+              updateProfile("physiotherapistProfile", value)
+            }
+            onApplyMedia={applyMedia}
+            onUploadCertificate={(index, file) =>
+              uploadPdfFor("physiotherapistProfile", index, file)
+            }
+            onUploadRichTextImage={uploadRichTextImage}
+          />
+        );
+      case "lic-agent":
+        return (
+          <LICAgentProfileSections
+            profile={profile}
+            onLICAgentChange={(value) => updateProfile("licAgentProfile", value)}
+            onApplyMedia={applyMedia}
+            onUploadRichTextImage={uploadRichTextImage}
+          />
+        );
+      case "dentist":
+        return (
+          <DentistProfileSections
+            profile={profile}
+            onDentistChange={(value) => updateProfile("dentistProfile", value)}
+            onApplyMedia={applyMedia}
+            onUploadCertificate={(index, file) => uploadPdfFor("dentistProfile", index, file)}
+            onUploadRichTextImage={uploadRichTextImage}
+          />
+        );
+      case "engineer":
+        return (
+          <EngineerProfileSections
+            profile={profile}
+            onEngineerChange={(value) => updateProfile("engineerProfile", value)}
+            onApplyMedia={applyMedia}
+            onUploadRichTextImage={uploadRichTextImage}
+          />
+        );
+      case "financial-advisor":
+        return (
+          <FinancialAdvisorProfileSections
+            profile={profile}
+            onFinancialAdvisorChange={(value) =>
+              updateProfile("financialAdvisorProfile", value)
+            }
+            onApplyMedia={applyMedia}
+            onUploadCertificate={(index, file) =>
+              uploadPdfFor("financialAdvisorProfile", index, file)
+            }
+            onUploadRichTextImage={uploadRichTextImage}
+          />
+        );
+      case "insurance-agent":
+        return (
+          <InsuranceAgentProfileSections
+            profile={profile}
+            onInsuranceAgentChange={(value) =>
+              updateProfile("insuranceAgentProfile", value)
+            }
+            onApplyMedia={applyMedia}
+            onUploadRichTextImage={uploadRichTextImage}
+          />
+        );
+      case "astrologer":
+        return (
+          <AstrologerProfileSections
+            profile={profile}
+            onAstrologerChange={(value) => updateProfile("astrologerProfile", value)}
+            onApplyMedia={applyMedia}
+            onUploadRichTextImage={uploadRichTextImage}
+          />
+        );
+      case "graphic-designer":
+        return (
+          <GraphicDesignerProfileSections
+            profile={profile}
+            onGraphicDesignerChange={(value) =>
+              updateProfile("graphicDesignerProfile", value)
+            }
+            onApplyMedia={applyMedia}
+            onUploadRichTextImage={uploadRichTextImage}
+          />
+        );
+      default:
+        return null;
+    }
+  }, [savedCategory, profile, updateProfile, applyMedia, uploadPdfFor, uploadRichTextImage]);
+
+  const categorySpecs = useMemo(
+    () => getCategorySectionSpecs(savedCategory),
+    [savedCategory]
+  );
+
+  const categoryExtraBlockDefs = useMemo(
+    () =>
+      categorySpecs.map((sec) => ({
+        ...sec,
+        countItems: () => countCategorySectionFilled(sec, profile[sec.profileKey]),
+        renderEditor: () => (
+          <div className="dp-cat-single-view" data-cat-idx={sec.index}>
+            {renderActiveCategorySections()}
+          </div>
+        ),
+      })),
+    [categorySpecs, profile, renderActiveCategorySections]
+  );
+
+  // Auto-seed the selected category's sections into builderConfig.blocks once on initial load
+  const seededCategoryRef = useRef(new Set());
+  useEffect(() => {
+    if (loading || !savedCategory || !categorySpecs.length) return;
+    if (seededCategoryRef.current.has(savedCategory)) return;
+    const prefix = `cat-${savedCategory}-`;
+    const alreadyHas = Array.isArray(builderConfig?.blocks) &&
+      builderConfig.blocks.some((b) => String(b?.type || "").startsWith(prefix));
+    seededCategoryRef.current.add(savedCategory);
+    if (!alreadyHas) {
+      const catBlocks = categorySpecs.map((sec) => ({
+        id: `blk-${sec.type}`,
+        type: sec.type,
+        title: sec.title,
+        variant: "card",
+        visible: true,
+        data: {},
+      }));
+      setBuilderConfig((current) => ({
+        ...current,
+        blocks: [...catBlocks, ...(Array.isArray(current?.blocks) ? current.blocks : [])],
+      }));
+    }
+  }, [loading, savedCategory, categorySpecs, builderConfig?.blocks]);
+
+  if (loading) {
+    return (
+      <div className="bq-shell flex min-h-screen items-center justify-center p-6">
+        <Loader label="Loading your Professional Profile..." />
+      </div>
+    );
   }
 
-  async function purchaseEmployee(member) {
-    navigate(`/payment?product=business-profile&beneficiaryUserId=${encodeURIComponent(member.employeeUserId._id)}`);
-  }
+  return (
+    <>
+      <SEO
+        title="Professional Profile Studio | Blinq"
+        description="Manage your tailored professional digital profile, portfolio, leads, and analytics."
+        robots="noindex,nofollow"
+      />
 
-  async function cancelEmployee(member) {
-    if (!member.employeeUserId?._id || !(await confirmAction({ title: "Cancel this subscription?", message: `${member.employeeUserId.name}'s ₹99/month subscription will be cancelled. Their dashboard remains available until the current billing period ends.`, confirmLabel: "Cancel subscription", tone: "danger" }))) return;
-    setError("");
-    try {
-      await apiRequest("/payments/razorpay/subscriptions/business-profile/cancel", { method: "POST", token, body: { beneficiaryUserId: member.employeeUserId._id } });
-      await refresh(); setNotice("Employee subscription cancellation was scheduled.");
-    } catch (requestError) { setError(requestError.message || "Could not cancel this employee subscription."); }
-  }
+      <DashboardShell
+        brandName="Blinq"
+        brandTagline="Professional Profile"
+        navGroups={navGroups}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        searchPlaceholder="Search workspace sections…"
+        topStats={[
+          {
+            label: "Category",
+            value: categoryMeta ? categoryMeta.label : "Unset",
+            icon: CategoryIcon,
+            tone: categoryMeta ? "mint" : "butter",
+          },
+          {
+            label: "Profile",
+            value: dashboard?.profile?.slug ? "Live" : "Draft",
+            icon: Layers,
+            tone: dashboard?.profile?.slug ? "sky" : "peach",
+          },
+          {
+            label: "Plan",
+            value: subStatus,
+            icon: Sparkles,
+            tone: subStatus === "active" ? "mint" : "peach",
+          },
+        ]}
+        user={{
+          name: displayName,
+          email: accountEmail,
+          profilePhoto: profile.profilePhoto || session?.user?.profilePhoto,
+          role: categoryMeta ? categoryMeta.label : "Professional Profile",
+        }}
+        profileMenuItems={[
+          ...navItems.map((item) => ({
+            label: item.label,
+            icon: item.icon,
+            onClick: () => setActiveTab(item.id),
+            arrow: item.id === "edit-content",
+          })),
+          {
+            label: "Master Dashboard",
+            icon: ExternalLink,
+            onClick: () => navigate("/dashboard"),
+          },
+        ]}
+        backToStoreTo="/dashboard"
+        backToStoreLabel="Master Dashboard"
+        onSignOut={() => {
+          void signOut({ redirectToHome: true });
+          navigate("/", { replace: true });
+        }}
+      >
+        {activeTab === "home" && (
+          <DashboardHome dashboardName="Professional Profile" />
+        )}
 
-  async function toggleMember(member) {
-    const nextStatus = member.status === "suspended" ? "active" : "suspended";
-    if (!(await confirmAction({ title: `${nextStatus === "suspended" ? "Suspend" : "Restore"} dashboard access?`, message: `${member.employeeUserId?.name || "This team member"} will ${nextStatus === "suspended" ? "lose access to" : "regain access to"} the dashboard.`, confirmLabel: nextStatus === "suspended" ? "Suspend access" : "Restore access", tone: nextStatus === "suspended" ? "danger" : "info" }))) return;
-    try { await apiRequest(`/profile-cards/business/team/${member._id}/status`, { method: "PATCH", token, body: { status: nextStatus } }); await refresh(); }
-    catch (requestError) { setError(requestError.message || "Could not update this team member."); }
-  }
+        {activeTab === "edit-content" && !savedCategory && (
+          <div className="flex flex-col gap-5">
+            <PageHeader
+              breadcrumbs={["Workspace", "Choose Category"]}
+              title="Professional Studio"
+              actions={
+                <SecondaryButton onClick={handleManualRefresh} disabled={refreshing}>
+                  <RefreshCw size={15} className={refreshing ? "animate-spin" : ""} />
+                  {refreshing ? "Refreshing" : "Refresh"}
+                </SecondaryButton>
+              }
+            />
+            <ProfessionalCategoryPicker
+              onConfirmCategory={handleLockCategory}
+              saving={savingCategory}
+            />
+          </div>
+        )}
 
-  const tabs = [["home", "⌂", "Home"], ["edit-content", "✎", "Edit Content"], ["leads", "✉", "Leads"], ["analytics", "⌁", "Analytics"], ...(dashboard?.canManageSubscription ? [["plan", "₹", "Plan details"]] : []), ...(isBusinessOwner ? [["team", "♧", "Team"]] : [])];
-  const visibleContent = config.sections.filter((key) => !(key === "products" || key === "openingHours" || key === "articles") || kind === "business");
+        {activeTab === "edit-content" && savedCategory && (
+          <section className="flex flex-col gap-5">
+            <PageHeader
+              breadcrumbs={["Workspace", "Professional Studio"]}
+              title="Professional Studio"
+              actions={
+                <>
+                  <SecondaryButton onClick={handleManualRefresh} disabled={refreshing}>
+                    <RefreshCw size={15} className={refreshing ? "animate-spin" : ""} />
+                    {refreshing ? "Refreshing" : "Refresh"}
+                  </SecondaryButton>
+                  <span data-tour="save-btn" className="inline-flex">
+                    <PrimaryButton
+                      onClick={saveProfile}
+                      disabled={
+                        saving ||
+                        uploading ||
+                        !["available", "error"].includes(slugAvailability.status)
+                      }
+                    >
+                      {saving ? (
+                        <Loader variant="button" label="Saving…" />
+                      ) : (
+                        <>
+                          <Check size={16} /> Save changes
+                        </>
+                      )}
+                    </PrimaryButton>
+                  </span>
+                </>
+              }
+            />
 
-  if (loading) return <main className="dp-dashboard"><Loader label={`Loading your ${config.title}...`} /></main>;
+            {/* Locked Category Banner */}
+            <article className="bq-bento flex flex-wrap items-center justify-between gap-4 border-[#e5bd4a]/45 px-6 py-4">
+              <div className="flex min-w-0 items-center gap-4">
+                <span
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm"
+                  style={{
+                    background:
+                      categoryMeta?.banner ||
+                      "linear-gradient(145deg, #2d261e 0%, #9c7946 100%)",
+                  }}
+                >
+                  <CategoryIcon size={22} />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-[17px] font-extrabold tracking-tight text-[#1e1d1a]">
+                      {categoryMeta?.label || savedCategory} Profile
+                    </h2>
+                    <StatusPill tone="butter">
+                      <span className="inline-flex items-center gap-1">
+                        <Lock size={11} /> Locked
+                      </span>
+                    </StatusPill>
+                  </div>
+                  <p className="mt-0.5 text-[12.5px] text-[#6f6a5f]">
+                    {categoryMeta?.sectionsHint ||
+                      "Your profession category is permanently locked to keep your tailored sections consistent."}
+                  </p>
+                </div>
+              </div>
+              <span className="text-[11.5px] font-medium text-[#7a7364]">
+                Category cannot be changed once selected
+              </span>
+            </article>
 
-  return <main className="dp-dashboard"><div className="dp-shell">
-    <header className="dp-topbar"><nav aria-label="Breadcrumb"><Link to="/dashboard">Master Dashboard</Link><span>/</span><span>{dashboard?.product?.name || config.title}</span></nav><span>{dashboard?.member ? `Team profile · ${dashboard.member.designation || "Employee"}` : "Profile workspace"}</span></header>
-    <div className="dp-content"><header className="dp-heading"><div><p className="dp-eyebrow">DIGITAL PROFILE</p><h1>{dashboard?.product?.name || config.title}</h1><p>{config.subtitle}</p></div><span className="dp-status"><i /> {dashboard?.subscription?.cancelAtPeriodEnd ? "Cancels at period end" : "Subscription active"}</span></header>
-      {error && <p className="dp-alert dp-alert--error" role="alert">{error}</p>}{notice && <p className="dp-alert dp-alert--success" role="status">{notice}</p>}
-      <nav className="dp-tabs" aria-label="Profile dashboard sections">{tabs.map(([id, icon, label]) => <button type="button" key={id} className={activeTab === id ? "is-active" : ""} onClick={() => setActiveTab(id)}><span>{icon}</span>{label}</button>)}</nav>
-      <div className={`dp-workspace ${activeTab !== "edit-content" ? "dp-workspace--single" : ""}`}><div className="dp-workspace__main">
-      {activeTab === "home" && <DashboardHome />}
-      {activeTab === "overview" && <section className="dp-card dp-overview-main"><p className="dp-eyebrow">YOUR PROFILE</p><h2>{isBusinessOwner ? company.companyName || "Your business" : profile.displayName || "Your profile"}</h2><p>{isBusinessOwner ? company.description || "Add your business details and shared company content." : profile.headline || profile.niche || profile.designation || config.subtitle}</p><div className="dp-kpis"><article><b>{dashboard?.plan?.price ? `₹${dashboard.plan.price}` : "₹99"}</b><span>/ month · profile plan</span></article>{kind === "business" && <article><b>{members.length || 0}</b><span>team members</span></article>}<article><b>{dashboard?.profile?.status || "draft"}</b><span>profile status</span></article></div><button type="button" className="dp-primary" onClick={() => setActiveTab("edit-content")}>Edit profile details →</button></section>}
+            {/* Quick KPI Bento */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <SummaryStatCard
+                icon={CategoryIcon}
+                label="Profession category"
+                value={categoryMeta?.label || savedCategory}
+                meta="Permanently locked"
+                tone="butter"
+              />
+              <SummaryStatCard
+                icon={Layers}
+                label="Sections filled"
+                value={String(tailoredFilledCount + commonFilledCount)}
+                meta={`${tailoredFilledCount} tailored · ${commonFilledCount} common`}
+                tone="mint"
+              />
+              <SummaryStatCard
+                icon={Globe}
+                label="Profile status"
+                value={dashboard?.profile?.slug ? "Live" : "Draft"}
+                meta={`/${savedSlug}`}
+                tone={dashboard?.profile?.slug ? "sky" : "peach"}
+              />
+            </div>
 
-      {activeTab === "edit-content" && <section className="dp-card dp-section"><div className="dp-section-heading"><div><p className="dp-eyebrow">{isBusinessOwner ? "COMPANY PROFILE" : "IDENTITY & CONTACT"}</p><h2>{isBusinessOwner ? "Business details" : dashboard?.member ? "Your employee profile" : `${config.title} details`}</h2><p>{isBusinessOwner ? "Add the business information customers should see." : "Personal information shown on your public profile."}</p></div></div>{isBusinessOwner ? <div className="dp-fields"><label className="dp-field"><span>Business name *</span><input required value={company.companyName || ""} onChange={(event) => updateCompany("companyName", event.target.value)} /></label><label className="dp-field"><span>Website</span><input type="url" value={company.contact?.website || ""} onChange={(event) => updateCompany("contact", { ...(company.contact || {}), website: event.target.value })} /></label><label className="dp-field"><span>Business email</span><input type="email" value={company.contact?.email || ""} onChange={(event) => updateCompany("contact", { ...(company.contact || {}), email: event.target.value })} /></label><label className="dp-field"><span>Business phone</span><PhoneNumberInput value={company.contact?.phone} countryCode={company.contact?.phoneCountryCode} onValueChange={(phone) => updateCompany("contact", { ...(company.contact || {}), phone })} onCountryCodeChange={(phoneCountryCode) => updateCompany("contact", { ...(company.contact || {}), phoneCountryCode })} /></label><label className="dp-field dp-field--wide"><span>Business address</span><input value={company.location?.address || ""} onChange={(event) => updateCompany("location", { ...(company.location || {}), address: event.target.value })} /></label><label className="dp-field"><span>City</span><input value={company.location?.city || ""} onChange={(event) => updateCompany("location", { ...(company.location || {}), city: event.target.value })} /></label><label className="dp-field"><span>Country</span><input value={company.location?.country || ""} onChange={(event) => updateCompany("location", { ...(company.location || {}), country: event.target.value })} /></label><label className="dp-field dp-field--wide"><span>About the business</span><textarea rows={5} value={company.about || company.description || ""} onChange={(event) => { updateCompany("about", event.target.value); updateCompany("description", event.target.value); }} /></label><div className="dp-field"><span>Business logo</span><MediaPicker value={company.logo} category="business" onApply={(selection) => applyMedia("companyLogo", selection)} disabled={uploading} supportingText="Upload, paste a link, or choose a suggested logo." /></div><div className="dp-field"><span>Cover image</span><MediaPicker value={company.coverImages?.[0]?.image || company.coverImages?.[0]} category="cover" onApply={(selection) => applyMedia("companyCover", selection)} disabled={uploading} supportingText="Choose a wide image for the public business profile." /></div><label className="dp-field"><span>Business profile URL</span><input value={company.slug || ""} onChange={(event) => updateCompany("slug", event.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/--+/g, "-").replace(/^-|-$/g, ""))} /><small>blinq.com/{company.slug || "your-business"}/{profile.slug || "your.name"}</small></label><label className="dp-field"><span>Your public display name *</span><input required value={profile.displayName || ""} onChange={(event) => updateProfile("displayName", event.target.value)} /></label><label className="dp-field"><span>Public contact email</span><input type="email" value={profile.contactEmail || ""} onChange={(event) => updateProfile("contactEmail", event.target.value)} /></label><label className="dp-field"><span>Public contact phone</span><PhoneNumberInput value={profile.contactPhone} countryCode={profile.contactPhoneCountryCode} onValueChange={(value) => updateProfile("contactPhone", value)} onCountryCodeChange={(value) => updateProfile("contactPhoneCountryCode", value)} /></label><label className="dp-field dp-field--wide"><span>Professional bio</span><textarea rows={4} value={profile.bio || ""} onChange={(event) => updateProfile("bio", event.target.value)} /></label><label className="dp-field"><span>Individual profile URL</span><input value={profile.slug || ""} onChange={(event) => updateProfile("slug", event.target.value.toLowerCase().replace(/[^a-z0-9.-]+/g, ""))} /><small>3–40 characters: lowercase letters, numbers, dots and hyphens.</small></label><div className="dp-field"><span>Profile photo</span><MediaPicker value={profile.profilePhoto} category="profile" onApply={(selection) => applyMedia("profilePhoto", selection)} disabled={uploading} supportingText="Upload or choose a photo for your individual profile." /></div></div> : <><ScalarFields fields={config.fields} data={profile} onChange={updateProfile} /><section className="dp-resume-upload"><div><b>Resume / CV (PDF)</b><p>Upload a PDF file, up to 12 MB.</p>{profile.resumeUrl && <a href={apiAssetUrl(profile.resumeUrl)} target="_blank" rel="noreferrer">{profile.resumeFileName || "View current resume"} ↗</a>}</div><label className="dp-small-button">{uploading ? "Uploading…" : profile.resumeUrl ? "Replace PDF" : "Upload PDF"}<input type="file" accept="application/pdf,.pdf" disabled={uploading} onChange={(event) => { uploadResume(event.target.files?.[0]); event.target.value = ""; }} hidden /></label>{profile.resumeUrl && <button type="button" className="dp-text-button" onClick={async () => { if (await confirmAction({ title: "Remove your resume?", message: "The PDF will be removed from your profile draft.", confirmLabel: "Remove PDF", tone: "danger" })) { updateProfile("resumeUrl", ""); updateProfile("resumeFileName", ""); } }}>Remove</button>}</section><div className="dp-inline-settings"><label className="dp-field dp-field--wide"><span>Profile URL slug *</span><div className="dp-slug-input"><span>{window.location.host}/</span><input required minLength={3} maxLength={40} pattern="[a-z0-9]+([-.][a-z0-9]+)*" autoCapitalize="none" autoComplete="off" spellCheck="false" value={profile.slug || ""} onChange={(event) => updateProfile("slug", event.target.value.toLowerCase())} placeholder="your.name" /></div><small className={`dp-slug-status is-${slugAvailability.status}`} aria-live="polite">{slugAvailability.status === "checking" && "Checking availability…"}{slugAvailability.status === "available" && "This slug is available."}{slugAvailability.status === "taken" && `This slug is already taken.${slugAvailability.suggestion ? ` Try ${slugAvailability.suggestion}.` : ""}`}{slugAvailability.status === "reserved" && "This slug is reserved. Choose another."}{slugAvailability.status === "format" && "Use 3–40 lowercase letters, numbers, dots, or hyphens."}{slugAvailability.status === "invalid" && "Use 3–40 characters, starting and ending with a letter or number."}{slugAvailability.status === "empty" && "Enter a profile slug."}{slugAvailability.status === "error" && "Could not check availability. Saving will validate it on the server."}</small>{slugAvailability.suggestion && slugAvailability.status === "taken" && <button type="button" className="dp-slug-suggestion" onClick={() => updateProfile("slug", slugAvailability.suggestion)}>Use {slugAvailability.suggestion}</button>}</label><div className="dp-field"><span>Cover photo</span><MediaPicker value={profile.coverPhoto} category="cover" onApply={(selection) => applyMedia("coverPhoto", selection)} disabled={uploading} supportingText="Upload, paste a link, or choose a Google cover suggestion." /></div><div className="dp-field"><span>Profile photo</span><MediaPicker value={profile.profilePhoto} category="profile" onApply={(selection) => applyMedia("profilePhoto", selection)} disabled={uploading} supportingText="Upload, paste a link, or choose a suggested avatar." /></div></div></>}{dashboard?.member && <p className="dp-info">Shared company information, such as its logo, about section, services, and articles, is managed by your business owner.</p>}</section>}
+            {/* Main Workspace + Sticky Standardized Mobile Preview */}
+            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+              <div className="flex flex-col gap-5 xl:col-span-8">
+                {/* Identity & Media Card (matches Creator/Business Studio) */}
+                <article className="bq-bento flex flex-col gap-5 p-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#fef0b8] text-[#92400e]">
+                        <User size={18} />
+                      </span>
+                      <div>
+                        <h2 className="text-[17px] font-bold text-[#1e1d1a]">
+                          Professional identity &amp; contact
+                        </h2>
+                        <p className="text-[12.5px] text-[#6f6a5f]">
+                          Personal details shown at the top of your public profile.
+                        </p>
+                      </div>
+                    </div>
+                    <StatusPill tone={dashboard?.profile?.slug ? "mint" : "neutral"}>
+                      {dashboard?.profile?.slug ? "Live" : "Draft"}
+                    </StatusPill>
+                  </div>
 
-      {activeTab === "edit-content" && (isBusinessOwner ? <CompanyContentEditor company={company} updateCompany={updateCompany} /> : <div className="dp-content-stack"><LawyerProfileSections profile={profile} onCategoryChange={(value) => updateProfile("professionCategory", value)} onLawyerChange={(value) => updateProfile("lawyerProfile", value)} /><PanditProfileSections profile={profile} onCategoryChange={(value) => updateProfile("professionCategory", value)} onPanditChange={(value) => updateProfile("panditProfile", value)} onApplyMedia={applyMedia} onUploadCertificate={uploadPanditCertificate} onUploadRichTextImage={uploadPanditAboutImage} /><DoctorProfileSections profile={profile} onDoctorChange={(value) => updateProfile("doctorProfile", value)} onApplyMedia={applyMedia} /><PhotographerProfileSections profile={profile} onPhotographerChange={(value) => updateProfile("photographerProfile", value)} onApplyMedia={applyMedia} onUploadRichTextImage={uploadPanditAboutImage} /><InteriorDesignerProfileSections profile={profile} onInteriorDesignerChange={(value) => updateProfile("interiorDesignerProfile", value)} onApplyMedia={applyMedia} onUploadRichTextImage={uploadPanditAboutImage} /><ArchitectProfileSections profile={profile} onArchitectChange={(value) => updateProfile("architectProfile", value)} onApplyMedia={applyMedia} onUploadCertificate={uploadArchitectCertificate} onUploadRichTextImage={uploadPanditAboutImage} /><MakeupArtistProfileSections profile={profile} onMakeupArtistChange={(value) => updateProfile("makeupArtistProfile", value)} onApplyMedia={applyMedia} onUploadRichTextImage={uploadPanditAboutImage} /><PhysiotherapistProfileSections profile={profile} onPhysiotherapistChange={(value) => updateProfile("physiotherapistProfile", value)} onApplyMedia={applyMedia} onUploadCertificate={uploadPhysiotherapistCertificate} onUploadRichTextImage={uploadPanditAboutImage} /><LICAgentProfileSections profile={profile} onLICAgentChange={(value) => updateProfile("licAgentProfile", value)} onApplyMedia={applyMedia} onUploadRichTextImage={uploadPanditAboutImage} /><DentistProfileSections profile={profile} onDentistChange={(value) => updateProfile("dentistProfile", value)} onApplyMedia={applyMedia} onUploadCertificate={uploadDentistCertificate} onUploadRichTextImage={uploadPanditAboutImage} /><EngineerProfileSections profile={profile} onEngineerChange={(value) => updateProfile("engineerProfile", value)} onApplyMedia={applyMedia} onUploadRichTextImage={uploadPanditAboutImage} /><FinancialAdvisorProfileSections profile={profile} onFinancialAdvisorChange={(value) => updateProfile("financialAdvisorProfile", value)} onApplyMedia={applyMedia} onUploadCertificate={uploadFinancialAdvisorCertificate} onUploadRichTextImage={uploadPanditAboutImage} /><InsuranceAgentProfileSections profile={profile} onInsuranceAgentChange={(value) => updateProfile("insuranceAgentProfile", value)} onApplyMedia={applyMedia} onUploadRichTextImage={uploadPanditAboutImage} /><AstrologerProfileSections profile={profile} onAstrologerChange={(value) => updateProfile("astrologerProfile", value)} onApplyMedia={applyMedia} onUploadRichTextImage={uploadPanditAboutImage} /><GraphicDesignerProfileSections profile={profile} onGraphicDesignerChange={(value) => updateProfile("graphicDesignerProfile", value)} onApplyMedia={applyMedia} onUploadRichTextImage={uploadPanditAboutImage} />{visibleContent.filter((key) => key !== "gallery").map((key) => <ProfessionalSection key={key} name={key} items={profile[key] || []} onChange={updateProfile} applyMedia={applyMedia} />)}<section className="dp-card dp-section"><div className="dp-section-heading"><div><p className="dp-eyebrow">MEDIA</p><h2>Photo gallery</h2><p>Gallery images are compressed on upload. Save to publish.</p></div><MediaPicker category="gallery" compact label={uploading ? "Uploading…" : "＋ Upload photo"} onApply={(selection) => applyMedia("gallery", selection)} disabled={uploading} supportingText="Choose an upload, image link, or suggested image." /></div>{profile.gallery?.length ? <div className="dp-gallery-grid">{profile.gallery.map((item, index) => <article className="dp-gallery-item" key={item._id || `${item.image}-${index}`}><img src={apiAssetUrl(item.image)} alt={item.title || `Gallery image ${index + 1}`} loading="lazy" /><button type="button" onClick={async () => { if (await confirmAction({ title: "Remove this image?", message: "This image will be removed from your profile draft.", confirmLabel: "Remove image", tone: "danger" })) updateProfile("gallery", profile.gallery.filter((_, itemIndex) => itemIndex !== index)); }}>Remove image</button></article>)}</div> : <p className="dp-empty">Uploaded images will appear here.</p>}</section></div>)}
+                  {/* Photo & Cover Row */}
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#ece4d2] bg-[#f8f3e6]/75 p-3.5">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="bq-avatar-gold flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl text-[18px] font-bold text-[#1e1d1a]">
+                          {profile.profilePhoto ? (
+                            <img
+                              src={apiAssetUrl(profile.profilePhoto)}
+                              alt="Profile"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            displayName.charAt(0).toUpperCase()
+                          )}
+                        </span>
+                        <div className="min-w-0 leading-tight">
+                          <strong className="block truncate text-[13.5px] font-bold text-[#1e1d1a]">
+                            Profile photo
+                          </strong>
+                          <span className="text-[11.5px] text-[#6f6a5f]">
+                            Avatar image
+                          </span>
+                        </div>
+                      </div>
+                      <MediaPicker
+                        value={profile.profilePhoto}
+                        category="profile"
+                        compact
+                        label={uploading ? "Uploading…" : "Change"}
+                        onApply={(selection) => applyMedia("profilePhoto", selection)}
+                        disabled={uploading}
+                        supportingText=""
+                      />
+                    </div>
+                  </div>
 
-      {activeTab === "analytics" && <DigitalProfileInsights productSlug={productSlug} />}
-      {activeTab === "leads" && <DigitalProfileLeads productSlug={productSlug} />}
-      {activeTab === "plan" && dashboard?.canManageSubscription && <GoogleReviewPlanDetails productSlug={productSlug} fallbackProductName={config.title} />}
-      {activeTab === "team" && dashboard?.canManageCompany && <div className="dp-team"><section className="dp-card dp-section"><div className="dp-section-heading"><div><p className="dp-eyebrow">COMPANY PROFILE</p><h2>Shared company information</h2><p>These details appear across your company and employee profiles.</p></div></div><div className="dp-fields">{["companyName", "logo", "bookingUrl", "about", "description"].map((key) => <label key={key} className={`dp-field ${["about", "description"].includes(key) ? "dp-field--wide" : ""}`}><span>{companyFieldLabels[key]}</span>{["about", "description"].includes(key) ? <textarea rows={4} value={company[key] || ""} onChange={(event) => updateCompany(key, event.target.value)} /> : <input type={key === "bookingUrl" || key === "logo" ? "url" : "text"} value={company[key] || ""} onChange={(event) => updateCompany(key, event.target.value)} />}</label>)}</div><div className="dp-company-content">{[...companyCollectionKeys].map((key) => <label className="dp-field" key={key}><span>{companyFieldLabels[key]}</span><textarea rows={3} value={Array.isArray(company[key]) || (company[key] && typeof company[key] === "object") ? JSON.stringify(company[key], null, 2) : company[key] || ""} onChange={(event) => { const value = event.target.value; if (["contact", "location"].includes(key)) { try { updateCompany(key, JSON.parse(value || "{}")); } catch { updateCompany(key, value); } } else if (companyCollectionKeys.has(key)) { try { updateCompany(key, JSON.parse(value || "[]")); } catch { updateCompany(key, value); } } }} placeholder="Enter valid JSON for this shared content section" /></label>)}</div></section>
-        <section className="dp-card dp-section"><div className="dp-section-heading"><div><p className="dp-eyebrow">TEAM MANAGEMENT</p><h2>Employee profiles</h2><p>Each employee has a separate login and their own ₹99/month profile subscription.</p></div></div><form className="dp-team-form" onSubmit={addMember}><label className="dp-field"><span>Employee name</span><input required value={memberForm.name} onChange={(event) => setMemberForm({ ...memberForm, name: event.target.value })} /></label><label className="dp-field"><span>Employee email</span><input type="email" required value={memberForm.email} onChange={(event) => setMemberForm({ ...memberForm, email: event.target.value })} /></label><label className="dp-field"><span>Designation</span><input value={memberForm.designation} onChange={(event) => setMemberForm({ ...memberForm, designation: event.target.value })} /></label><label className="dp-field"><span>Initial password (10+ characters)</span><input type="password" minLength={10} required value={memberForm.password} onChange={(event) => setMemberForm({ ...memberForm, password: event.target.value })} /></label><p className="dp-info dp-field--wide">Share the login details directly with the employee. They can change their password in My Profile. Email invitations are not configured yet.</p><button className="dp-primary" type="submit" disabled={addingMember}>{addingMember ? "Creating account…" : "Create employee account"}</button></form>
-          <div className="dp-team-list">{members.map((member) => <article className="dp-team-member" key={member._id}><div><b>{member.employeeUserId?.name || "Employee"}</b><span>{member.employeeUserId?.email} · {member.designation || "Team member"}</span><small>Profile: {member.profileId?.slug || "Set up after subscription"} · {member.subscription?.status || "No active subscription"}{member.subscription?.cancelAtPeriodEnd ? " · Cancels at period end" : ""}</small></div><div className="dp-team-actions">{member.status === "pending_payment" && <button type="button" className="dp-small-button" onClick={() => purchaseEmployee(member)}>Purchase profile · ₹99/mo</button>}{member.subscription && ["active", "authenticated"].includes(member.subscription.status) && !member.subscription.cancelAtPeriodEnd && <button type="button" className="dp-danger-button" onClick={() => cancelEmployee(member)}>Cancel subscription</button>}<button type="button" className="dp-text-button" onClick={() => toggleMember(member)}>{member.status === "suspended" ? "Restore access" : "Suspend access"}</button></div></article>)}</div>
-        </section></div>}
-      {activeTab === "edit-content" && <div className="dp-save-row"><span>Changes remain drafts until saved.</span><button type="button" className="dp-primary" disabled={saving || uploading || !(slugAvailability.status === "available" || slugAvailability.status === "error")} onClick={saveProfile}>{saving ? "Saving…" : "Save changes"}</button></div>}
-      </div>{activeTab === "edit-content" && <aside className="dp-workspace__preview"><MobileProfilePreview kind={kind} profile={profile} company={company} profileKind={dashboard?.profile?.profileKind} theme={selectedTheme} color={selectedColor} /><PackageCardMarketplace productSlugs={["custom-nfc-business-card", "metal-nfc-business-card", "wooden-nfc-business-card"]} title={`Cards for your ${kind} profile`} /></aside>}</div>
-    </div>
-  </div></main>;
+                  {/* Scalar Fields */}
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    {config.fields.map(([label, key, type = "text"]) => (
+                      <label
+                        key={key}
+                        className={`${labelClass} ${type === "textarea" ? "md:col-span-2" : ""}`}
+                      >
+                        <span>{label}</span>
+                        {type === "textarea" ? (
+                          <textarea
+                            rows={3}
+                            value={profile[key] || ""}
+                            onChange={(event) =>
+                              updateProfile(key, event.target.value)
+                            }
+                            className={`${inputClass} resize-y`}
+                          />
+                        ) : type === "tel" ? (
+                          <PhoneNumberInput
+                            value={profile[key]}
+                            countryCode={profile[`${key}CountryCode`]}
+                            onValueChange={(value) => updateProfile(key, value)}
+                            onCountryCodeChange={(value) =>
+                              updateProfile(`${key}CountryCode`, value)
+                            }
+                          />
+                        ) : (
+                          <input
+                            type={type}
+                            value={profile[key] || ""}
+                            onChange={(event) =>
+                              updateProfile(key, event.target.value)
+                            }
+                            className={inputClass}
+                          />
+                        )}
+                      </label>
+                    ))}
+
+                    {/* Slug */}
+                    <label className={`${labelClass} md:col-span-2`}>
+                      <span>
+                        Profile URL slug{" "}
+                        <span className="text-[#b45309]">*</span>
+                      </span>
+                      <div className="flex items-center overflow-hidden rounded-[14px] border border-[#e3dac6] bg-[#fffdf8] transition focus-within:border-[#eab308] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#fde68a]/40">
+                        <span className="border-r border-[#ece4d2] bg-[#f4ede0]/80 px-3 py-2.5 text-[13px] font-semibold text-[#6f6a5f]">
+                          {window.location.host}/
+                        </span>
+                        <input
+                          required
+                          minLength={3}
+                          maxLength={40}
+                          pattern="[a-z0-9]+([-.][a-z0-9]+)*"
+                          autoCapitalize="none"
+                          autoComplete="off"
+                          spellCheck="false"
+                          value={profile.slug || ""}
+                          onChange={(event) =>
+                            updateProfile(
+                              "slug",
+                              event.target.value.toLowerCase()
+                            )
+                          }
+                          placeholder="your.name"
+                          className="w-full border-0 bg-transparent px-3 py-2.5 text-[13.5px] font-medium text-[#1e1d1a] outline-none"
+                        />
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+                        <span
+                          className={
+                            slugAvailability.status === "available"
+                              ? "font-semibold text-[#047857]"
+                              : ["taken", "reserved", "format", "invalid", "error"].includes(
+                                    slugAvailability.status
+                                  )
+                                ? "font-semibold text-[#b91c1c]"
+                                : "text-[#7a7364]"
+                          }
+                        >
+                          {slugAvailability.status === "checking" &&
+                            "Checking availability…"}
+                          {slugAvailability.status === "available" &&
+                            "✓ This slug is available."}
+                          {slugAvailability.status === "taken" &&
+                            `Already taken.${slugAvailability.suggestion ? ` Try ${slugAvailability.suggestion}.` : ""}`}
+                          {slugAvailability.status === "reserved" &&
+                            "This slug is reserved. Choose another."}
+                          {(slugAvailability.status === "format" ||
+                            slugAvailability.status === "invalid") &&
+                            "Use 3–40 lowercase letters, numbers, dots, or hyphens."}
+                          {slugAvailability.status === "error" &&
+                            "Could not check availability. Saving will validate it on the server."}
+                          {["idle", "empty"].includes(slugAvailability.status) &&
+                            "3–40 lowercase letters, numbers, dots, or hyphens."}
+                        </span>
+                        {slugAvailability.suggestion &&
+                          slugAvailability.status === "taken" && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateProfile(
+                                  "slug",
+                                  slugAvailability.suggestion
+                                )
+                              }
+                              className="rounded-lg border border-[#f2d079] bg-[#fef4d1] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#92400e]"
+                            >
+                              Use {slugAvailability.suggestion}
+                            </button>
+                          )}
+                      </div>
+                    </label>
+                  </div>
+
+                  {/* Resume / CV PDF Row */}
+                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#ece4d2] bg-[#f8f3e6]/75 px-4 py-3.5">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fef0b8] text-[#92400e]">
+                        <FileText size={18} />
+                      </span>
+                      <div className="min-w-0">
+                        <strong className="block text-[13.5px] font-bold text-[#1e1d1a]">
+                          Resume / CV (PDF)
+                        </strong>
+                        <span className="block text-[12px] text-[#6f6a5f]">
+                          Upload a PDF file, up to 12 MB.
+                        </span>
+                        {profile.resumeUrl && (
+                          <a
+                            href={apiAssetUrl(profile.resumeUrl)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mt-0.5 inline-flex items-center gap-1 text-[12px] font-semibold text-[#9a7b2c] hover:underline"
+                          >
+                            {profile.resumeFileName || "View current resume"}
+                            <ExternalLink size={12} />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e3dac6] bg-[#fffdf8] px-4 py-2 text-[12.5px] font-semibold text-[#1e1d1a] transition hover:border-[#eab308] hover:bg-[#fef4d1]">
+                        <Upload size={13} />
+                        {uploading
+                          ? "Uploading…"
+                          : profile.resumeUrl
+                          ? "Replace PDF"
+                          : "Upload PDF"}
+                        <input
+                          type="file"
+                          accept="application/pdf,.pdf"
+                          disabled={uploading}
+                          hidden
+                          onChange={(event) => {
+                            uploadResume(event.target.files?.[0]);
+                            event.target.value = "";
+                          }}
+                        />
+                      </label>
+                      {profile.resumeUrl && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (
+                              await confirmAction({
+                                title: "Remove your resume?",
+                                message:
+                                  "The PDF will be removed from your profile draft.",
+                                confirmLabel: "Remove PDF",
+                                tone: "danger",
+                              })
+                            ) {
+                              updateProfile("resumeUrl", "");
+                              updateProfile("resumeFileName", "");
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 rounded-xl border border-[#f3c5c5] bg-[#fdf0f0] px-2.5 py-1.5 text-[11.5px] font-semibold text-[#b91c1c] transition hover:bg-[#fbe1e1]"
+                        >
+                          <Trash2 size={12} /> Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </article>
+
+                {/* Unified Profile Builder (Category Sections + Common Sections + 31 Templates + Drag-drop & Popup) */}
+                <section className="flex flex-col gap-3">
+                  <div className="px-1">
+                    <p className="text-[10.5px] font-bold tracking-[0.14em] text-[#9a7b2c] uppercase">
+                      {categoryMeta ? `${categoryMeta.label} & common builder` : "Shared across all professions"}
+                    </p>
+                    <h3 className="text-[18px] font-extrabold tracking-tight text-[#1e1d1a]">
+                      Design &amp; profile sections
+                    </h3>
+                  </div>
+
+                  <div className="dp-content-stack">
+                    <DynamicBuilderPanel
+                      profile={profile}
+                      config={builderConfig}
+                      onConfigChange={setBuilderConfig}
+                      onProfileChange={updateProfile}
+                      onApplyMedia={applyMedia}
+                      uploading={uploading}
+                      dirtyCount={dirtyCount}
+                      saving={saving}
+                      canSave={["available", "error"].includes(slugAvailability.status)}
+                      onSave={saveProfile}
+                      onReset={handleResetBuilder}
+                      activeTab={builderTab}
+                      onTabChange={setBuilderTab}
+                      profileType="professional"
+                      extraBlockDefs={categoryExtraBlockDefs}
+                      addFieldHint={
+                        categoryMeta
+                          ? `Add ${categoryMeta.label} sections, experience, skills, maps & FAQs`
+                          : "Add experience, education, skills, portfolio, services, maps & more"
+                      }
+                    />
+                  </div>
+                </section>
+              </div>
+
+              {/* Right Standardized Sticky Mobile Preview */}
+              <aside className="flex flex-col items-center gap-5 xl:sticky xl:top-[96px] xl:col-span-4">
+                <div data-tour="preview" className="flex justify-center">
+                  <MobilePreviewFrame publicUrl={savedPublicUrl}>
+                    <DynamicProfileView
+                      profile={profile}
+                      builderConfig={builderConfig}
+                      preview
+                      customBlockRenderer={(block, opts) =>
+                        renderCategoryBlockContent(block, profile, opts)
+                      }
+                    />
+                  </MobilePreviewFrame>
+                </div>
+              </aside>
+            </div>
+          </section>
+        )}
+
+        {activeTab === "leads" && (
+          <DigitalProfileLeads productSlug={productSlug} />
+        )}
+
+        {activeTab === "analytics" && <ProfessionalInsights />}
+
+        {activeTab === "plan" && dashboard?.canManageSubscription && (
+          <PlanDetailsPanel
+            productSlug={productSlug}
+            fallbackProductName="Professional Profile"
+          />
+        )}
+      </DashboardShell>
+
+      <QuickTourOverlay
+        open={tourOpen}
+        onClose={() => setTourOpen(false)}
+        onBeforeStep={handleTourBeforeStep}
+      />
+    </>
+  );
 }
 
-
-const windows = [["week", "7 days"], ["month", "30 days"], ["year", "12 months"]];
-function pathFor(rows, field, max) { return rows.map((item, index) => { const x = rows.length === 1 ? 50 : 12 + index / (rows.length - 1) * 976; const y = 150 - (item[field] / max) * 126; return `${index ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`; }).join(" "); }
-
-function DigitalProfileInsights({ productSlug }) {
+function ProfessionalInsights() {
   const { session } = useAuth();
   const [period, setPeriod] = useState("month");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useNotificationMessage('error');
-  useEffect(() => {
-    let cancelled = false; setLoading(true); setError("");
-    apiRequest(`/profile-cards/${productSlug}/insights?period=${period}`, { token: session?.accessToken }).then((result) => { if (!cancelled) setData(result.data); }).catch((requestError) => { if (!cancelled) setError(requestError.message || "Could not load profile analytics."); }).finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [productSlug, period, session?.accessToken]);
-  const chart = data?.chart || [];
-  const max = Math.max(1, ...chart.map((row) => row.views));
-  const viewLine = useMemo(() => pathFor(chart, "views", max), [chart, max]);
-  const qrLine = useMemo(() => pathFor(chart, "qr", max), [chart, max]);
-  const nfcLine = useMemo(() => pathFor(chart, "nfc", max), [chart, max]);
-  const totals = data?.totals || {};
-  if (loading && !data) return <Loader variant="inline" label="Loading analytics..." />;
-  return <div className={`dpi ${loading ? "is-refreshing" : ""}`}>
-    {loading && <Loader variant="compact" label="Refreshing analytics..." />}
-    <header className="dpi-heading"><div><p className="dp-eyebrow">PROFILE PERFORMANCE</p><h2>Analytics</h2><p>Views, engagement, saves, downloads, and visitor sources.</p></div><div className="gr-period-tabs" role="tablist" aria-label="Analytics time range">{windows.map(([key, label]) => <button type="button" role="tab" aria-selected={period === key} className={period === key ? "is-active" : ""} key={key} onClick={() => setPeriod(key)}>{label}</button>)}</div></header>
-    {error && <p className="dp-alert dp-alert--error" role="alert">{error}</p>}
-    <div className="dpi-kpis">{[["PROFILE VIEWS", totals.views, "◉"], ["UNIQUE VISITORS", totals.uniqueVisitors, "◎"], ["LINK & CTA CLICKS", (totals.linkClicks || 0) + (totals.ctaClicks || 0), "↗"], ["LEADS", totals.leads, "✉"], ["SAVES", totals.saves, "☆"], ["VCARD DOWNLOADS", totals.vcardDownloads, "▤"]].map(([label, value, icon]) => <article key={label}><span>{icon}</span><small>{label}</small><b>{value ?? "—"}</b></article>)}</div>
-    <section className="dp-card dpi-chart"><header><div><h3>Views and QR / NFC split</h3><p>Activity over the selected period</p></div><div className="dpi-legend"><span><i /> Views</span><span><i className="is-qr" /> QR</span><span><i className="is-nfc" /> NFC</span></div></header><div className="dpi-chart__plot"><svg viewBox="0 0 1000 175" preserveAspectRatio="none" role="img" aria-label="Profile views and QR and NFC scan activity chart"><path className="dpi-grid" d="M12 24H988 M12 66H988 M12 108H988 M12 150H988" />{viewLine && <path className="dpi-line" d={viewLine} />}{qrLine && <path className="dpi-line dpi-line--qr" d={qrLine} />}{nfcLine && <path className="dpi-line dpi-line--nfc" d={nfcLine} />}{chart.map((row, index) => { const x = chart.length === 1 ? 500 : 12 + index / (chart.length - 1) * 976; const y = 150 - row.views / max * 126; return <circle key={row.key} cx={x} cy={y} r="3.5" className="dpi-dot"><title>{row.label}: {row.views} views</title></circle>; })}</svg>{!loading && !totals.views && <span className="dpi-empty">Your profile views will appear here</span>}</div><div className="dpi-labels">{chart.filter((_, i) => i === 0 || i === chart.length - 1 || (chart.length > 8 && i % (chart.length > 20 ? 5 : 4) === 0) || (chart.length <= 8 && i % 2 === 0)).map((row) => <span key={row.key}>{row.label}</span>)}</div></section>
-    <section className="dp-card dpi-countries"><header><div><h3>Top visitor countries</h3><p>Based on country information made available by the hosting provider.</p></div></header>{data?.countries?.length ? data.countries.map((country) => <div className="dpi-country" key={country.name}><span>{country.name}</span><i><b style={{ width: `${(country.count / Math.max(1, ...data.countries.map((item) => item.count))) * 100}%` }} /></i><strong>{country.count}</strong></div>) : <p className="dpi-empty-text">Country breakdown will appear when requests include location headers.</p>}</section>
-  </div>;
-}
-
-
-function MobileProfilePreview({ kind, profile = {}, company = {}, profileKind, theme = "clean", color = "#788879" }) {
-  const business = profileKind === "business" || profileKind === "employee";
-  const cover = profile.coverPhoto || company.coverImages?.[0]?.image || company.coverImages?.[0];
-  const photo = profile.profilePhoto || (business ? company.logo : "");
-  const name = profile.displayName || company.companyName || "Your name";
-  const subtitle = profile.headline || profile.designation || profile.niche || (business ? company.description : "") || ({ creator: "Creator profile", professional: "Professional profile", business: "Business profile" }[kind]);
-  const links = [...(profile.socialLinks || []), ...(business ? company.socialLinks || [] : [])].filter((link) => link?.url).slice(0, 3);
-  const style = { "--pdp-accent": color, "--pdp-accent-foreground": getAccentTextColor(color), "--pdp-accent-readable": getReadableAccent(color, theme) };
-
-  return <section className="dp-live-preview" aria-label="Live mobile profile preview">
-    <div className="dp-live-preview__heading"><div><p className="dp-eyebrow">LIVE PREVIEW</p><h2>Your mobile profile</h2></div><span>Updates as you edit</span></div>
-    <a className="dp-live-preview__link" href={`${window.location.origin}/${encodeURIComponent(profile.slug || "your-name")}`} target="_blank" rel="noreferrer">Live Preview ↗</a><div className="dp-phone-frame"><div className="dp-phone-screen">
-      <article className={`pdp pdp--${theme}`} style={style}>
-        <div className="pdp-card">
-          <div className="pdp-cover">{cover && <img src={apiAssetUrl(cover)} alt="" />}</div>
-          <header className="pdp-identity">
-            {photo ? <img className="pdp-avatar" src={apiAssetUrl(photo)} alt="" /> : <span className="pdp-avatar dp-phone-avatar-fallback">{name.slice(0, 1).toUpperCase()}</span>}
-            <div><p className="pdp-brand">{company.companyName || "Blinq"}</p><h1>{name}</h1><p className="pdp-headline">{subtitle}</p></div>
-          </header>
-          {profile.bio && <p className="pdp-bio">{profile.bio}</p>}
-          {kind === "business" && company.about && <p className="pdp-bio">{company.about}</p>}
-          {links.length > 0 && <section className="pdp-section"><h2>Connect</h2><div className="pdp-link-list">{links.map((link, index) => <span key={link.url || index}>{link.platform || link.label || "Link"} ↗</span>)}</div></section>}
-          {kind === "professional" && (profile.experience || []).length > 0 && <section className="pdp-section"><h2>Experience</h2>{profile.experience.map((item, index) => <div className="dp-phone-preview-item" key={index}><b>{item.role || "Role"}</b><span>{item.company} · {item.from} – {item.to || "Present"}</span><span>{[item.city, item.state, item.country].filter(Boolean).join(", ")}</span></div>)}</section>}
-          {kind === "professional" && (profile.education || []).length > 0 && <section className="pdp-section"><h2>Education</h2>{profile.education.map((item, index) => <div className="dp-phone-preview-item" key={index}><b>{item.qualification || item.degree}</b><span>{item.school || item.institute} · {item.from || item.startYear} – {item.to || item.endYear || item.year}</span>{item.specialization && <span>{item.specialization}</span>}</div>)}</section>}
-          {kind === "professional" && (profile.certifications || []).length > 0 && <section className="pdp-section"><h2>Certifications</h2>{profile.certifications.map((item, index) => <div className="dp-phone-preview-item" key={index}>{item.certificateFile && <img src={apiAssetUrl(item.certificateFile)} alt="" /> }<b>{item.name}</b><span>{item.issuer}</span></div>)}</section>}
-          {kind === "professional" && (profile.portfolio || []).length > 0 && <section className="pdp-section"><h2>Portfolio</h2>{profile.portfolio.map((item, index) => <div className="dp-phone-preview-item" key={index}>{item.image && <img src={apiAssetUrl(item.image)} alt="" />}<b>{item.title}</b><span>{item.description}</span></div>)}</section>}
-          {kind === "professional" && (profile.gallery || []).length > 0 && <section className="pdp-section"><h2>Photo gallery</h2>{profile.gallery.map((item, index) => <img key={index} src={apiAssetUrl(item.image)} alt={item.title || "Gallery image"} />)}</section>}
-          {kind === "professional" && profile.resumeUrl && <p className="pdp-contact">Resume / CV PDF attached</p>}
-          {kind === "professional" && (profile.testimonials || []).length > 0 && <section className="pdp-section"><h2>Testimonials</h2>{profile.testimonials.map((item, index) => <div className="dp-phone-preview-item" key={index}>{item.image && <img src={apiAssetUrl(item.image)} alt="" />}<b>{item.name}</b><span>{item.quote}</span></div>)}</section>}
-          {kind === "professional" && (profile.skills || []).length > 0 && <section className="pdp-section"><h2>Skills</h2>{profile.skills.map((item, index) => <span className="dp-phone-preview-item" key={index}>{typeof item === "string" ? item : item?.name || ""}</span>)}</section>}
-          {kind === "professional" && (profile.services || []).length > 0 && <section className="pdp-section"><h2>Services</h2>{profile.services.map((item, index) => <div className="dp-phone-preview-item" key={index}><b>{item.title}</b><span>{item.description}</span></div>)}</section>}
-          {kind === "professional" && (profile.customLinks || []).filter((item) => item.url).length > 0 && <section className="pdp-section"><h2>Custom links</h2>{profile.customLinks.filter((item) => item.url).map((item, index) => <div className="dp-phone-preview-item" key={index}><b>{item.label}</b><span>{item.url}</span></div>)}</section>}
-          {kind === "professional" && (profile.faqs || []).length > 0 && <section className="pdp-section"><h2>FAQs</h2>{profile.faqs.map((item, index) => <div className="dp-phone-preview-item" key={index}><b>{item.question}</b><span>{item.answer}</span></div>)}</section>}
-          {kind === "professional" && (profile.files || []).filter((item) => item.url).length > 0 && <section className="pdp-section"><h2>Files</h2>{profile.files.filter((item) => item.url).map((item, index) => <div className="dp-phone-preview-item" key={index}><b>{item.title}</b><span>{item.url}</span></div>)}</section>}
-          {kind === "creator" && (profile.featuredContent || []).length > 0 && <section className="pdp-section"><h2>Featured</h2>{profile.featuredContent.slice(0, 2).map((item, index) => <div className="dp-phone-preview-item" key={index}><b>{item.title || "Featured work"}</b><span>{item.description}</span></div>)}</section>}
-          {profile.contactEmail && <p className="pdp-contact">{profile.contactEmail}</p>}
-          {company.contact?.email && <p className="pdp-contact">{company.contact.email}</p>}
-          <footer className="pdp-footer">Blinq · Tap or scan to connect</footer>
-        </div>
-      </article>
-    </div></div>
-    <p className="dp-live-preview__url">{window.location.host}/{profile.slug || "your-name"}</p>
-  </section>;
-}
-
-
-function formatMoney(amount, currency = "INR") {
-  try {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 2,
-    }).format(Number(amount) || 0);
-  } catch {
-    return `₹${(Number(amount) || 0).toLocaleString("en-IN")}`;
-  }
-}
-
-function formatPlanDetailsDate(value) {
-  if (!value) return "—";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "—";
-
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-}
-
-function StatusPill({ status }) {
-  const label = String(status || "unknown").replaceAll("_", " ");
-  const statusClass = label.toLowerCase().replaceAll(" ", "-");
-
-  return (
-    <span className={`gr-history-status gr-history-status--${statusClass}`}>
-      {label}
-    </span>
-  );
-}
-
-function GoogleReviewPlanDetails({
-  productSlug = "google-review-card",
-  fallbackProductName = "Google Review Card",
-}) {
-  const { session } = useAuth();
-  const token = session?.accessToken;
-
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useNotificationMessage('error', { preserveState: true, announce: false });
-
-  const [showCancelDialog, setShowCancelDialog] = useState(false);
-  const [cancelLoading, setCancelLoading] = useState(false);
-  const [cancelError, setCancelError] = useNotificationMessage('error');
 
   useEffect(() => {
     let cancelled = false;
-
-    async function loadPlanDetails() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const result = await apiRequest(
-          `/payments/products/${encodeURIComponent(productSlug)}/plan`,
-          { token }
-        );
-
+    setLoading(true);
+    apiRequest(`/profile-cards/${productSlug}/insights?period=${period}`, {
+      token: session?.accessToken,
+    })
+      .then((result) => {
+        if (!cancelled) setData(result.data);
+      })
+      .catch((requestError) => {
         if (!cancelled) {
-          setData(result?.data || null);
+          notifyError(requestError.message || "Could not load profile analytics.");
         }
-      } catch (requestError) {
-        if (!cancelled) {
-          setError(
-            requestError.message || "Could not load plan history."
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadPlanDetails();
-
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
     return () => {
       cancelled = true;
     };
-  }, [token, productSlug]);
+  }, [period, session?.accessToken]);
 
-  async function confirmCancellation() {
-    setCancelLoading(true);
-    setCancelError("");
-
-    try {
-      const encodedSlug = encodeURIComponent(productSlug);
-
-      await apiRequest(
-        `/payments/razorpay/subscriptions/${encodedSlug}/cancel`,
-        {
-          method: "POST",
-          token,
-        }
-      );
-
-      const result = await apiRequest(
-        `/payments/products/${encodedSlug}/plan`,
-        { token }
-      );
-
-      setData(result?.data || null);
-      setShowCancelDialog(false);
-    } catch (requestError) {
-      setCancelError(
-        requestError.message ||
-          "Could not cancel this subscription. Please try again."
-      );
-    } finally {
-      setCancelLoading(false);
-    }
-  }
-
-  if (loading) {
-    return (
-      <Loader
-        variant="inline"
-        label="Loading your plan details..."
-      />
-    );
-  }
-
-  if (error) return null;
-
-  const plan = data?.currentPlan;
-  const productName = data?.productName || fallbackProductName;
-  const subscription = data?.currentSubscription;
-
-  const billingInterval =
-    plan?.billingInterval === "yearly" ? "year" : "month";
-
-  const canCancel =
-    ["active", "authenticated"].includes(subscription?.status) &&
-    !subscription?.cancelAtPeriodEnd;
-
-  const subscriptionHistory = Array.isArray(data?.subscriptionHistory)
-    ? data.subscriptionHistory
-    : [];
-
-  const paymentHistory = Array.isArray(data?.paymentHistory)
-    ? data.paymentHistory
-    : [];
-
-  const renewalDate = formatPlanDetailsDate(
-    subscription?.currentPeriodEnd ||
-      subscription?.nextBillingDate
-  );
+  const totals = data?.totals || {};
+  const chart = data?.chart || [];
+  const countries = data?.countries || [];
+  const maxCountry = Math.max(1, ...countries.map((item) => Number(item.count) || 0));
+  const periodLabel =
+    insightWindows.find(([key]) => key === period)?.[1] || "30 days";
 
   return (
-    <div className="gr-plan-page">
-      <div className="gr-panel-heading gr-analytics-heading">
-        <div>
-          <p className="gr-eyebrow">BILLING</p>
-          <h2>Plan details</h2>
-          <p>
-            Review your {productName} plan and billing history.
-          </p>
-        </div>
+    <section className="flex flex-col gap-5">
+      <PageHeader
+        breadcrumbs={["Workspace", "Analytics"]}
+        title="Profile Analytics"
+        actions={
+          <div
+            role="tablist"
+            aria-label="Analytics time range"
+            className="inline-flex rounded-full border border-[#e3dac6] bg-[#fffdf8]/90 p-1"
+          >
+            {insightWindows.map(([key, label]) => {
+              const active = period === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setPeriod(key)}
+                  className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition ${
+                    active
+                      ? "bg-gradient-to-r from-[#ffe88c] to-[#f8cf58] text-[#1e1d1a] shadow-2xs"
+                      : "text-[#6f6a5f] hover:text-[#1e1d1a]"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        }
+      />
+
+      {loading && !data ? (
+        <Loader variant="inline" label="Loading analytics..." />
+      ) : (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <SummaryStatCard
+              icon={Eye}
+              label="Profile views"
+              value={Number(totals.views || 0).toLocaleString("en-IN")}
+              meta={`Last ${periodLabel}`}
+              tone="mint"
+            />
+            <SummaryStatCard
+              icon={Users}
+              label="Unique visitors"
+              value={Number(totals.uniqueVisitors || 0).toLocaleString("en-IN")}
+              meta="Distinct sessions"
+              tone="sky"
+            />
+            <SummaryStatCard
+              icon={MousePointerClick}
+              label="Link & CTA clicks"
+              value={(
+                (Number(totals.linkClicks) || 0) +
+                (Number(totals.ctaClicks) || 0)
+              ).toLocaleString("en-IN")}
+              meta="Outgoing engagement"
+              tone="butter"
+            />
+            <SummaryStatCard
+              icon={Mail}
+              label="Leads"
+              value={Number(totals.leads || 0).toLocaleString("en-IN")}
+              meta="Inquiries received"
+              tone="violet"
+            />
+            <SummaryStatCard
+              icon={Bookmark}
+              label="Saves"
+              value={Number(totals.saves || 0).toLocaleString("en-IN")}
+              meta="Contact saves"
+              tone="emerald"
+            />
+            <SummaryStatCard
+              icon={Download}
+              label="vCard downloads"
+              value={Number(totals.vcardDownloads || 0).toLocaleString("en-IN")}
+              meta="Saved to address book"
+              tone="peach"
+            />
+          </div>
+
+          <TrendAreaCard
+            title={`Views & QR/NFC activity (${periodLabel})`}
+            primaryLabel="Profile views"
+            secondaryLabel="QR + NFC scans"
+            data={chart.map((row) => ({
+              label: row.label || "",
+              views: Number(row.views) || 0,
+              scans: (Number(row.qr) || 0) + (Number(row.nfc) || 0),
+            }))}
+            primaryKey="views"
+            secondaryKey="scans"
+            formatValue={(v) => Number(v || 0).toLocaleString("en-IN")}
+          />
+
+          <ProgressListCard
+            title="Top visitor countries"
+            items={countries.map((country, idx) => {
+              const count = Number(country.count) || 0;
+              const tones = ["mint", "sky", "butter", "violet", "peach"];
+              return {
+                key: `${country.name}-${idx}`,
+                icon: Globe,
+                label: country.name || "Unknown",
+                value: count.toLocaleString("en-IN"),
+                percent: Math.min(100, (count / maxCountry) * 100),
+                tone: tones[idx % tones.length],
+              };
+            })}
+            emptyText="Country breakdown appears when requests include location headers."
+          />
+        </>
+      )}
+    </section>
+  );
+}
+
+function ProfessionalMobilePreview({
+  profile = {},
+  categoryMeta = null,
+  theme = "clean",
+  color = "#788879",
+}) {
+  const isDark = theme === "midnight";
+  const accent = categoryMeta?.accent || getReadableAccent(color, theme);
+  const btnFg = categoryMeta?.btnText || getAccentTextColor(color);
+  const bannerBg =
+    categoryMeta?.banner ||
+    `linear-gradient(145deg, #2d261e 0%, ${color} 100%)`;
+  const surfaceBg = isDark ? "#191917" : categoryMeta?.surface || "#faf7f0";
+  const name = profile.displayName || categoryMeta?.sampleName || "Your name";
+  const subtitle =
+    profile.headline ||
+    profile.companyName ||
+    categoryMeta?.sampleRole ||
+    "Professional profile";
+  const links = (profile.socialLinks || [])
+    .filter((link) => link?.url)
+    .slice(0, 4);
+
+  return (
+    <div
+      className={`flex min-h-full flex-col pb-5 ${isDark ? "text-[#f5f4ef]" : "text-[#1e1d1a]"}`}
+      style={{ backgroundColor: surfaceBg }}
+    >
+      {/* Cover */}
+      <div
+        className="relative h-[104px] w-full overflow-hidden"
+        style={{ background: bannerBg }}
+      >
+        {profile.coverPhoto && (
+          <img
+            src={apiAssetUrl(profile.coverPhoto)}
+            alt=""
+            className="h-full w-full object-cover"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+        {categoryMeta?.label && (
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 text-[9.5px] font-bold text-[#1e1d1a] shadow-xs">
+            <categoryMeta.icon size={10} />
+            {categoryMeta.label}
+          </span>
+        )}
       </div>
 
-      <section className="gr-panel gr-current-plan">
-        <div className="gr-current-plan__main">
-          <span className="gr-plan-icon">₹</span>
-
-          <div>
-            <p className="gr-eyebrow">CURRENT PLAN</p>
-            <h3>
-              {plan?.name || `${productName} Monthly`}
-            </h3>
-            <p>
-              Dashboard access and {productName} profile
-            </p>
-          </div>
-        </div>
-
-        <div className="gr-current-plan__price">
-          <b>{formatMoney(plan?.price)}</b>
-          <span>/ {billingInterval}</span>
-        </div>
-
-        <div className="gr-plan-features">
-          {(Array.isArray(plan?.features) ? plan.features : []).map(
-            (feature, index) => (
-              <span key={`${feature}-${index}`}>
-                ✓ {feature}
-              </span>
-            )
+      {/* Avatar & Identity */}
+      <div className="relative -mt-9 flex flex-col items-center px-4 text-center">
+        <div className="h-[68px] w-[68px] overflow-hidden rounded-full border-[3px] border-white bg-white shadow-md">
+          {profile.profilePhoto ? (
+            <img
+              src={apiAssetUrl(profile.profilePhoto)}
+              alt={name}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <span
+              className="flex h-full w-full items-center justify-center text-[24px] font-extrabold text-white"
+              style={{ background: bannerBg }}
+            >
+              {name.slice(0, 1).toUpperCase()}
+            </span>
           )}
         </div>
 
-        {subscription?.cancelAtPeriodEnd ? (
-          <div className="gr-cancel-notice" role="status">
-            <b>Cancellation scheduled</b>
-            <span>
-              Your access remains active until {renewalDate}.
-              No further renewal will be charged.
-            </span>
-          </div>
-        ) : canCancel ? (
-          <div className="gr-cancel-action">
-            <span>
-              Cancel renewal whenever you need. Your access stays
-              active through the current billing period.
-            </span>
-
-            <button
-              type="button"
-              onClick={() => {
-                setCancelError("");
-                setShowCancelDialog(true);
-              }}
-            >
-              Cancel subscription
-            </button>
-          </div>
-        ) : null}
-      </section>
-
-      <section className="gr-panel gr-history-panel">
-        <div className="gr-panel-heading">
-          <div>
-            <h3>Subscription history</h3>
-            <p>Status and dates for your subscriptions</p>
-          </div>
-
-          <span className="gr-history-count">
-            {subscriptionHistory.length} records
-          </span>
-        </div>
-
-        {subscriptionHistory.length ? (
-          <div className="gr-table-scroll">
-            <table className="gr-history-table">
-              <thead>
-                <tr>
-                  <th>Plan</th>
-                  <th>Order</th>
-                  <th>Status</th>
-                  <th>Started</th>
-                  <th>Next billing</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {subscriptionHistory.map((item, index) => (
-                  <tr key={item.id || `subscription-${index}`}>
-                    <td>
-                      <b>{item.planName || "—"}</b>
-                      <small>
-                        {formatMoney(item.amount)} / {item.interval || "—"}
-                      </small>
-                    </td>
-
-                    <td>{item.orderNumber || "—"}</td>
-
-                    <td>
-                      <StatusPill status={item.status} />
-                    </td>
-
-                    <td>
-                      {formatPlanDetailsDate(item.startDate || item.createdAt)}
-                    </td>
-
-                    <td>
-                      {["active", "authenticated"].includes(item.status)
-                        ? formatPlanDetailsDate(item.nextBillingDate)
-                        : "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="gr-history-empty">
-            No subscription history found.
-          </p>
-        )}
-      </section>
-
-      <section className="gr-panel gr-history-panel">
-        <div className="gr-panel-heading">
-          <div>
-            <h3>Payment history</h3>
-            <p>
-              Payments and billing events recorded for this product
-            </p>
-          </div>
-
-          <span className="gr-history-count">
-            {paymentHistory.length} records
-          </span>
-        </div>
-
-        {paymentHistory.length ? (
-          <div className="gr-table-scroll">
-            <table className="gr-history-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Payment</th>
-                  <th>Transaction</th>
-                  <th>Method</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {paymentHistory.map((item, index) => (
-                  <tr key={item.id || `payment-${index}`}>
-                    <td>
-                      {formatPlanDetailsDate(item.paidAt || item.createdAt)}
-                    </td>
-
-                    <td>
-                      <b>
-                        {formatMoney(item.amount, item.currency)}
-                      </b>
-                      <small>{item.orderNumber || "—"}</small>
-                    </td>
-
-                    <td>
-                      {item.transactionId || "Authorization"}
-                    </td>
-
-                    <td>{item.method || "Razorpay"}</td>
-
-                    <td>
-                      <StatusPill status={item.status} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="gr-history-empty">
-            No payments recorded yet.
-          </p>
-        )}
-      </section>
-
-      {showCancelDialog && (
-        <div
-          className="gr-dialog-backdrop"
-          onMouseDown={(event) => {
-            if (
-              event.target === event.currentTarget &&
-              !cancelLoading
-            ) {
-              setShowCancelDialog(false);
-            }
-          }}
+        <h1 className="mt-2.5 text-[16px] font-extrabold leading-tight tracking-tight">
+          {name}
+        </h1>
+        <p
+          className={`mt-0.5 text-[11px] font-medium ${
+            isDark ? "text-[#b6b4ad]" : "text-[#6f6a5f]"
+          }`}
         >
-          <section
-            className="gr-cancel-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="gr-cancel-title"
+          {subtitle}
+        </p>
+
+        {profile.location && (
+          <p
+            className={`mt-0.5 text-[10px] ${
+              isDark ? "text-[#9f9d95]" : "text-[#8a8375]"
+            }`}
           >
-            <span
-              className="gr-cancel-dialog__icon"
-              aria-hidden="true"
-            >
-              ↻
-            </span>
+            {profile.location}
+          </p>
+        )}
 
-            <h3 id="gr-cancel-title">
-              Cancel your subscription?
-            </h3>
+        {/* Primary CTA */}
+        <div
+          className="mt-3 w-full rounded-xl py-2 text-center text-[11.5px] font-bold shadow-xs"
+          style={{ backgroundColor: accent, color: btnFg }}
+        >
+          {categoryMeta?.cta || "Save Contact"}
+        </div>
 
-            <p>
-              We’ll turn off renewal at the end of your current
-              billing period. You can keep using your {productName}
-              dashboard until {renewalDate}.
-            </p>
+        {profile.bio && (
+          <p
+            className={`mt-3 line-clamp-3 text-[11px] leading-relaxed ${
+              isDark ? "text-[#cfcdc6]" : "text-[#4e4a41]"
+            }`}
+          >
+            {profile.bio}
+          </p>
+        )}
+      </div>
 
-            {cancelError && (
-              <p className="gr-alert gr-alert--error" role="alert">
-                {cancelError}
-              </p>
-            )}
-
-            <div className="gr-cancel-dialog__actions">
-              <button
-                type="button"
-                className="gr-cancel-dialog__keep"
-                disabled={cancelLoading}
-                onClick={() => setShowCancelDialog(false)}
+      {/* Quick Connect Links */}
+      {links.length > 0 && (
+        <div className="mt-3.5 px-4">
+          <p className="mb-1.5 text-[9px] font-bold tracking-[0.14em] text-[#8a8375] uppercase">
+            Connect
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {links.map((link, idx) => (
+              <span
+                key={link.url || idx}
+                className={`rounded-lg border px-2.5 py-1 text-[10px] font-semibold ${
+                  isDark
+                    ? "border-white/10 bg-white/5 text-white"
+                    : "border-[#e3dac6] bg-white text-[#1e1d1a]"
+                }`}
               >
-                Keep subscription
-              </button>
-
-              <button
-                type="button"
-                className="gr-cancel-dialog__confirm"
-                disabled={cancelLoading}
-                onClick={confirmCancellation}
-              >
-                {cancelLoading
-                  ? "Scheduling…"
-                  : "Confirm cancellation"}
-              </button>
-            </div>
-          </section>
+                {link.platform || "Link"} ↗
+              </span>
+            ))}
+          </div>
         </div>
       )}
+
+      {/* Experience Snapshot */}
+      {profile.experience?.length > 0 && (
+        <div className="mt-3.5 px-4">
+          <p className="mb-1.5 text-[9px] font-bold tracking-[0.14em] text-[#8a8375] uppercase">
+            Experience
+          </p>
+          <div className="flex flex-col gap-1.5">
+            {profile.experience.slice(0, 2).map((item, idx) => (
+              <div
+                key={idx}
+                className={`rounded-xl border px-3 py-2 text-left ${
+                  isDark
+                    ? "border-white/10 bg-white/5"
+                    : "border-[#e3dac6] bg-white"
+                }`}
+              >
+                <strong className="block truncate text-[11px] font-bold">
+                  {item.role || "Role"}
+                </strong>
+                <span className="block truncate text-[9.5px] opacity-70">
+                  {item.company}
+                  {item.from ? ` · ${item.from} – ${item.to || "Present"}` : ""}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Services / Skills Chips */}
+      {profile.skills?.length > 0 && (
+        <div className="mt-3.5 px-4">
+          <p className="mb-1.5 text-[9px] font-bold tracking-[0.14em] text-[#8a8375] uppercase">
+            Skills
+          </p>
+          <div className="flex flex-wrap gap-1">
+            {profile.skills.slice(0, 5).map((item, idx) => (
+              <span
+                key={idx}
+                className="rounded-full px-2 py-0.5 text-[9.5px] font-semibold"
+                style={{ backgroundColor: `${accent}18`, color: accent }}
+              >
+                {typeof item === "string" ? item : item?.name}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Gallery */}
+      {profile.gallery?.length > 0 && (
+        <div className="mt-3.5 px-4">
+          <p className="mb-1.5 text-[9px] font-bold tracking-[0.14em] text-[#8a8375] uppercase">
+            Gallery
+          </p>
+          <div className="grid grid-cols-3 gap-1">
+            {profile.gallery.slice(0, 3).map((item, idx) => (
+              <img
+                key={item._id || idx}
+                src={apiAssetUrl(item.image)}
+                alt={item.title || "Gallery"}
+                className="aspect-square w-full rounded-lg object-cover"
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Resume / Contact */}
+      {(profile.resumeUrl || profile.contactEmail) && (
+        <div className="mt-3.5 flex flex-col items-center gap-1 px-4 text-center text-[10px] opacity-75">
+          {profile.resumeUrl && (
+            <span className="inline-flex items-center gap-1 font-semibold">
+              <FileText size={10} /> Resume PDF attached
+            </span>
+          )}
+          {profile.contactEmail && (
+            <span className="truncate">{profile.contactEmail}</span>
+          )}
+        </div>
+      )}
+
+      <footer className="mt-auto pt-6 text-center text-[9.5px] opacity-55">
+        Blinq · Tap or scan to connect
+      </footer>
     </div>
   );
 }

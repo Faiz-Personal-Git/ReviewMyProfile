@@ -1,0 +1,453 @@
+.qto-root {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  pointer-events: none;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif !important;
+}
+
+.qto-root * {
+  box-sizing: border-box;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif !important;
+}
+
+.qto-shield {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+  background: transparent;
+}
+
+.qto-backdrop-full {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 18, 14, 0.56);
+  pointer-events: auto;
+}
+
+/* Smooth gliding spotlight cutout using massive box-shadow */
+.qto-spotlight {
+  position: fixed;
+  pointer-events: none;
+  background: transparent;
+  box-shadow:
+    0 0 0 9999px rgba(20, 18, 14, 0.56),
+    0 0 0 3px #eab308,
+    0 0 0 6px rgba(253, 224, 71, 0.28),
+    0 18px 46px rgba(0, 0, 0, 0.28);
+}
+
+.qto-spotlight.is-gliding {
+  transition:
+    top 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.35s ease;
+}
+
+/* Gliding Blinq Warm-Cream + Butter-Gold Card */
+.qto-card {
+  position: fixed;
+  z-index: 2;
+  width: min(326px, calc(100vw - 32px));
+  padding: 18px 18px 16px;
+  border-radius: 20px;
+  background: #fffdf8;
+  color: #1e1d1a;
+  border: 1.5px solid #e6decb;
+  box-shadow:
+    0 24px 56px -14px rgba(18, 16, 12, 0.38),
+    0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+  pointer-events: auto;
+}
+
+.qto-card.is-gliding {
+  transition:
+    top 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes qtoContentPop {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.qto-card-inner {
+  animation: qtoContentPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.qto-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.qto-step-count {
+  font-size: 12px;
+  font-weight: 800;
+  color: #926100;
+  background: #fef4d1;
+  border: 1px solid #f2d079;
+  padding: 2px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+
+.qto-skip {
+  border: 0;
+  background: transparent;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #6f6a5f;
+  cursor: pointer;
+  transition: 140ms ease;
+}
+
+.qto-skip:hover {
+  background: #f2ebda;
+  color: #1e1d1a;
+}
+
+.qto-title {
+  margin: 0 0 6px !important;
+  font-size: 16.5px !important;
+  font-weight: 800 !important;
+  color: #1e1d1a !important;
+  letter-spacing: -0.015em;
+}
+
+.qto-desc {
+  margin: 0 0 16px !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: #5b5549 !important;
+}
+
+.qto-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qto-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.qto-dots button {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #dfd6c1;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.qto-dots button.is-done {
+  background: #f2cf58;
+}
+
+.qto-dots button.is-active {
+  width: 16px;
+  background: #eab308;
+}
+
+.qto-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.qto-btn {
+  padding: 8px 15px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
+}
+
+.qto-btn:active {
+  transform: scale(0.97);
+}
+
+.qto-btn--back {
+  background: #ffffff;
+  border: 1px solid #ded5c0;
+  color: #46423a;
+}
+
+.qto-btn--back:hover {
+  background: #f5efe0;
+  color: #1e1d1a;
+}
+
+.qto-btn--next {
+  background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+  border: 1px solid #e5b821;
+  color: #1e1d1a;
+  box-shadow: 0 6px 16px -6px rgba(190, 130, 0, 0.45);
+}
+
+.qto-btn--next:hover {
+  filter: brightness(0.98);
+}
+
+/* ---------- Mini Animated Tooltip Illustrations ---------- */
+
+.qto-illus {
+  margin-bottom: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f8f3e6;
+  border: 1px solid #ece4d2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  overflow: hidden;
+}
+
+/* Styles illustration */
+.qto-mini-card {
+  width: 72px;
+  height: 58px;
+  border-radius: 9px;
+  background: #fffdf8;
+  border: 1px solid #e3dac6;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.18);
+}
+
+.qto-mini-head {
+  height: 26px;
+  background: linear-gradient(135deg, #fef0b8, #f8d87a);
+  position: relative;
+}
+
+.qto-mini-avatar {
+  position: absolute;
+  left: 8px;
+  bottom: -9px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #fffdf8;
+  border: 2px solid #926100;
+}
+
+.qto-mini-bar {
+  display: block;
+  width: 48px;
+  height: 7px;
+  border-radius: 999px;
+  background: #926100;
+  margin: 0 auto;
+}
+
+.qto-mini-swatches {
+  display: flex;
+  gap: 8px;
+}
+
+.qto-mini-swatches span {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  padding: 3px;
+  background: #ffffff;
+  border: 1.5px solid #e6decb;
+  position: relative;
+}
+
+.qto-mini-swatches span::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.qto-mini-swatches .is-g::after {
+  background: #1b5e3c;
+}
+
+.qto-mini-swatches .is-d::after {
+  background: #3b2fa8;
+}
+
+.qto-mini-swatches .is-a {
+  border-color: #eab308;
+  box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.25);
+}
+
+.qto-mini-swatches .is-a::after {
+  background: #b45309;
+}
+
+/* Tap illustration */
+@keyframes qtoTapPulse {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(3px) scale(0.92);
+  }
+}
+
+.qto-mini-row {
+  position: relative;
+  width: 100%;
+  max-width: 220px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e3dac6;
+}
+
+.qto-mini-sq {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #fef0b8;
+  border: 1px solid #f2d079;
+}
+
+.qto-mini-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.qto-mini-lines i {
+  display: block;
+  width: 65%;
+  height: 5px;
+  border-radius: 999px;
+  background: #d8cfb9;
+}
+
+.qto-mini-lines i.is-short {
+  width: 42%;
+  background: #ebe4d4;
+}
+
+.qto-tap-hand {
+  color: #b45309;
+  animation: qtoTapPulse 1.5s ease-in-out infinite;
+}
+
+/* Drag illustration */
+@keyframes qtoDragFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(-1.5deg);
+  }
+}
+
+.qto-mini-stack {
+  width: 100%;
+  max-width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qto-mini-drag-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e3dac6;
+  color: #a69d8b;
+}
+
+.qto-mini-drag-row i {
+  display: block;
+  height: 5px;
+  width: 58%;
+  border-radius: 999px;
+  background: #d8cfb9;
+}
+
+.qto-mini-drag-row i.is-short {
+  width: 40%;
+}
+
+.qto-mini-drag-row.is-lifted {
+  border-color: #eab308;
+  box-shadow: 0 8px 18px -6px rgba(180, 120, 0, 0.25);
+  animation: qtoDragFloat 2s ease-in-out infinite;
+}
+
+/* Add illustration */
+.qto-mini-add-stack {
+  width: 100%;
+  max-width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qto-mini-add-stack > i {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #e3dac6;
+}
+
+.qto-mini-add-dashed {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1.5px dashed #eab308;
+  background: #fef9e7;
+}
+
+.qto-mini-plus {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+  color: #1e1d1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qto-mini-add-dashed b {
+  display: block;
+  width: 48px;
+  height: 5px;
+  border-radius: 999px;
+  background: #d4a60a;
+}

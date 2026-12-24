@@ -1,56 +1,97 @@
 import { useNotificationMessage } from '../../../common/notifications.js';
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { apiAssetUrl, apiRequest } from "../../../api/client.js";
 import { toInternationalPhone } from "../../../common/phoneCountries.js";
+import { downloadRichVcard } from "../../../common/vcard.js";
 import Loader from "../../../components/common/Loader.jsx";
 import RouteErrorPage from "../../../components/routing/RouteErrorPage.jsx";
-import { getAccentTextColor, getReadableAccent, profileColors } from "./profileDesign.js";
 import LeadCapturePopup from "../LeadCapturePopup.jsx";
 import PublicProfileContactForm from "../PublicProfileContactForm.jsx";
 import "./ProfessionalPublicProfile.css";
+import { LocationExtrasDisplay } from "../../../components/common/LocationExtrasEditor.jsx";
+import { DynamicProfileView, normalizeBuilderConfig } from "../../../components/profile-builder/index.js";
+import { renderCategoryBlockContent } from "../../dashboards/professional/categoryBlockUtils.jsx";
 
 function getSessionId() { const key = "rmp-digital-session"; let id = sessionStorage.getItem(key); if (!id) { id = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`; sessionStorage.setItem(key, id); } return id; }
 function safeUrl(value) { try { const input = String(value || "").trim(); if (!input) return ""; const candidate = /^[a-z][a-z\d+.-]*:/i.test(input) ? input : `https://${input}`; const url = new URL(candidate); return ["http:", "https:", "mailto:", "tel:"].includes(url.protocol) ? url.href : ""; } catch { return ""; } }
 
 export default function PublicDigitalProfile({ initialPayload = null }) {
   const { slug, businessSlug } = useParams();
-  const [payload, setPayload] = useState(initialPayload); const [error, setError] = useNotificationMessage('error'); const [errorStatus, setErrorStatus] = useState(404); const [loading, setLoading] = useState(true); const [leadMessage, setLeadMessage] = useNotificationMessage('success');
+  const [payload, setPayload] = useState(initialPayload); const [error, setError] = useNotificationMessage('error'); const [errorStatus, setErrorStatus] = useState(404); const [loading, setLoading] = useState(true); const [, setLeadMessage] = useNotificationMessage('success');
   useEffect(() => { if (initialPayload) { setPayload(initialPayload); setLoading(false); return undefined; } let alive = true; const query = new URLSearchParams(location.search); const source = query.get("source") === "nfc" ? "nfc" : query.get("source") === "qr" ? "qr" : "link"; const route = businessSlug ? `/public/digital-profile/business/${encodeURIComponent(businessSlug)}/${encodeURIComponent(slug)}` : `/public/digital-profile/${encodeURIComponent(slug)}`; apiRequest(`${route}?source=${source}&sessionId=${encodeURIComponent(getSessionId())}`).then((result) => { if (alive) setPayload(result.data); }).catch((e) => { if (alive) { setError(e.message); setErrorStatus(e.status || 404); } }).finally(() => { if (alive) setLoading(false); }); return () => { alive = false; }; }, [slug, businessSlug, initialPayload]);
   const profile = payload?.profile; const data = profile?.data || {}; const company = payload?.company;
   async function track(eventType, eventKey = "") { try { await apiRequest(`/public/digital-profile/${encodeURIComponent(slug)}/event`, { method: "POST", body: { eventType, eventKey, sessionId: getSessionId() } }); } catch { /* Profile actions remain usable if analytics are temporarily unavailable. */ } }
   async function share() { const url = window.location.href; try { if (navigator.share) await navigator.share({ title: data.displayName || company?.companyName || "Profile", url }); else { await navigator.clipboard.writeText(url); setLeadMessage("Profile link copied."); } await track("save", "share"); } catch { /* User dismissed the native share sheet. */ } }
-  function downloadVcard() { const businessProfile = profile?.profileKind === "business"; const name = data.displayName || company?.companyName || "Profile"; const phone = toInternationalPhone(businessProfile ? company?.contact?.phone || data.contactPhone || "" : data.contactPhone || "", businessProfile ? company?.contact?.phoneCountryCode || data.contactPhoneCountryCode : data.contactPhoneCountryCode); const email = businessProfile ? company?.contact?.email || data.contactEmail || "" : data.contactEmail || ""; const website = businessProfile ? company?.contact?.website : data.website; const file = `BEGIN:VCARD\nVERSION:3.0\nFN:${name.replace(/[\r\n]/g, " ")}\n${businessProfile && company?.companyName ? `ORG:${company.companyName.replace(/[\r\n]/g, " ")}\n` : ""}${phone ? `TEL:${phone}\n` : ""}${email ? `EMAIL:${email}\n` : ""}${website && safeUrl(website) ? `URL:${website}\n` : ""}END:VCARD`; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([file], { type: "text/vcard" })); a.download = `${name.replace(/[^a-z0-9]+/gi, "-")}.vcf`; a.click(); URL.revokeObjectURL(a.href); track("vcard_download"); }
+  async function downloadVcard() { await downloadRichVcard({ data, company, profileUrl: window.location.href, fallbackName: data.displayName || company?.companyName || "Profile" }); track("vcard_download"); }
   if (loading) return <main className="public-digital-state"><Loader label="Loading profile..." /></main>;
   if (error) return <RouteErrorPage code={errorStatus === 403 ? "403" : errorStatus >= 500 ? "500" : "404"} />;
-  const theme = ["creator", "midnight", "studio", "professional", "business"].includes(profile?.theme) ? profile.theme : "clean";
-  const themeColor = profileColors.some((color) => color.value === data.themeColor) ? data.themeColor : "#788879";
   if (payload?.state === "subscription_ended") return <main className="public-digital-state"><span className="pdp-brand">Blinq</span><h1>This profile is temporarily unavailable</h1><p>The profile owner’s subscription has ended. Please contact them directly for updated details.</p></main>;
   const image = (src, alt, cls = "") => src && <img className={cls} src={apiAssetUrl(src)} alt={alt} loading="lazy" />;
   const list = (key, render) => Array.isArray(data[key]) && data[key].length > 0 && <section className="pdp-section"><h2>{key.replace(/([A-Z])/g, " $1").replace(/^./, (x) => x.toUpperCase())}</h2><div className="pdp-grid">{data[key].map((item, index) => <article className="pdp-item" key={index}>{render(item)}</article>)}</div></section>;
-  return <main className={`pdp pdp--${theme}`} style={{ "--pdp-accent": themeColor, "--pdp-accent-foreground": getAccentTextColor(themeColor), "--pdp-accent-readable": getReadableAccent(themeColor, theme) }}><article className="pdp-card"><div className="pdp-cover">{image(data.coverPhoto || company?.coverImages?.[0]?.image || company?.coverImages?.[0], "Profile cover")}</div><header className="pdp-identity">{image(data.profilePhoto || company?.logo, "", "pdp-avatar")}<div><p className="pdp-brand">{company?.companyName || "Blinq"}</p><h1>{data.displayName || company?.companyName || data.companyName || "Profile"}</h1><p className="pdp-headline">{data.headline || data.designation || data.niche || (profile?.profileKind === "business" ? company?.description || "" : "")}</p></div></header>{data.bio && <p className="pdp-bio">{data.bio}</p>}{data.about && <p className="pdp-bio">{data.about}</p>}<div className="pdp-actions"><button type="button" onClick={share}>Share profile</button>{data.vcardEnabled !== false && <button type="button" onClick={downloadVcard}>Save contact</button>}{data.bookingUrl && safeUrl(data.bookingUrl) && <a href={safeUrl(data.bookingUrl)} target="_blank" rel="noreferrer" onClick={() => track("cta_click", "booking")}>Book a meeting</a>}{data.reviewCollectionEnabled && data.reviewUrl && <a href={safeUrl(data.reviewUrl)} target="_blank" rel="noreferrer">Leave a review</a>}</div>
-    {Array.isArray(data.socialLinks) && <section className="pdp-section"><h2>Connect</h2><div className="pdp-link-list">{data.socialLinks.map((item, i) => safeUrl(item.url) && <a key={i} href={safeUrl(item.url)} target="_blank" rel="noreferrer" onClick={() => track("link_click", item.platform)}>{item.platform || "Visit link"} ↗</a>)}</div></section>}
-    {Array.isArray(data.customLinks) && data.customLinks.some((item) => safeUrl(item.url)) && <section className="pdp-section"><h2>Custom links</h2><div className="pdp-link-list">{data.customLinks.map((item, i) => safeUrl(item.url) && <a key={i} href={safeUrl(item.url)} target="_blank" rel="noreferrer" onClick={() => track("link_click", item.label)}>{item.label || "Open link"} ↗</a>)}</div></section>}
-    
-    {list("services", (item) => <><h3>{item.title}</h3><p>{item.description}</p>{item.bookingUrl && <a href={safeUrl(item.bookingUrl)}>Book service ↗</a>}</>)}
-    {list("products", (item) => <>{image(item.image, item.name, "pdp-item-image")}<h3>{item.name}</h3><p>{item.description}</p><b>{item.price}</b>{item.url && <a href={safeUrl(item.url)}>View product ↗</a>}</>)}
-    {list("experience", (item) => <div><h3>{item.role}</h3><p>{[item.company, [item.city, item.state, item.country].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}</p><p>{item.from} – {item.to || "Present"}</p>{item.description && <p>{item.description}</p>}{item.phone && <p><a href={`tel:${encodeURIComponent(toInternationalPhone(item.phone, item.phoneCountryCode))}`}>{item.phone}</a></p>}{item.website && safeUrl(item.website) && <a href={safeUrl(item.website)} target="_blank" rel="noreferrer">Website ↗</a>}</div>)}
-    {list("education", (item) => <div><h3>{item.qualification || item.degree}</h3><p>{item.school || item.institute}</p><p>{[item.from || item.startYear, item.to || item.endYear || item.year].filter(Boolean).join(" – ")}</p>{item.specialization && <p>{item.specialization}</p>}{item.marks && <p>Marks: {item.marks}</p>}{item.description && <p>{item.description}</p>}</div>)}
-    {list("skills", (item) => <span>{typeof item === "string" ? item : item?.name || ""}</span>)}
-    {list("certifications", (item) => <>{image(item.certificateFile, item.name || "Certificate", "pdp-item-image")}<h3>{item.name}</h3><p>{item.issuer}</p>{item.issuedDate && <p>Issued {item.issuedDate}{item.expirationDate ? ` · Expires ${item.expirationDate}` : ""}</p>}{item.certificateNumber && <p>Certificate number: {item.certificateNumber}</p>}{item.description && <p>{item.description}</p>}{item.url && safeUrl(item.url) && <a href={safeUrl(item.url)} target="_blank" rel="noreferrer">View certificate ↗</a>}{item.organizationUrl && safeUrl(item.organizationUrl) && <a href={safeUrl(item.organizationUrl)} target="_blank" rel="noreferrer">Issuing organization ↗</a>}</>)}
-    {list("testimonials", (item) => <>{image(item.image, item.name || "Testimonial author", "pdp-avatar")}<blockquote>“{item.quote}”</blockquote><b>{item.name}</b><p>{item.role}</p></>)}
-    {list("faqs", (item) => <><h3>{item.question}</h3><p>{item.answer}</p></>)}
-    {list("gallery", (item) => <>{image(item.image, item.title || "Profile gallery image", "pdp-item-image")}<h3>{item.title}</h3><p>{item.caption}</p></>)}
-    
-    {list("files", (item) => <><h3>{item.title}</h3><a href={safeUrl(item.url)} target="_blank" rel="noreferrer" onClick={() => track("link_click", item.title)}>Open file ↗</a></>)}
-    
-    
-    {list("portfolio", (item) => <>{image(item.image, item.title, "pdp-item-image")}<h3>{item.title}</h3><p>{item.description}</p>{item.url && <a href={safeUrl(item.url)}>View project ↗</a>}</>)}
-    {list("articles", (item) => <><h3>{item.title}</h3><p>{item.description || item.excerpt}</p>{item.url && <a href={safeUrl(item.url)}>Read article ↗</a>}</>)}
-    {list("socialPosts", (item) => <><h3>{item.platform} · {item.title}</h3>{item.thumbnail && image(item.thumbnail, item.title, "pdp-item-image")}<a href={safeUrl(item.url)} target="_blank" rel="noreferrer">View post ↗</a></>)}
-    
-    {Array.isArray(data.openingHours) && data.openingHours.length > 0 && <section className="pdp-section"><h2>Opening hours</h2>{data.openingHours.map((item, i) => <p key={i}>{item.day}: {item.open} – {item.close}</p>)}</section>}
-    {company && <section className="pdp-section pdp-company"><h2>{company.companyName}</h2>{company.logo && image(company.logo, `${company.companyName} logo`, "pdp-company-logo")}{company.about && <p>{company.about}</p>}{company.description && <p>{company.description}</p>}{["services", "products", "gallery", "videos", "articles", "testimonials", "faqs", "openingHours", "socialLinks", "customLinks", "ctas"].map((key) => Array.isArray(company[key]) && company[key].length > 0 && <div className="pdp-company-list" key={key}><h3>{key.replace(/([A-Z])/g, " $1").replace(/^./, (x) => x.toUpperCase())}</h3>{company[key].map((item, i) => <div className="pdp-company-item" key={i}>{item.image && image(item.image, item.title || "Company image", "pdp-item-image")}{item.title && <b>{item.title}</b>}{item.name && <b>{item.name}</b>}{item.question && <b>{item.question}</b>}{item.quote && <blockquote>“{item.quote}”</blockquote>}{item.answer && <p>{item.answer}</p>}{item.description && <p>{item.description}</p>}{item.caption && <p>{item.caption}</p>}{item.day && <p>{item.day}: {item.open} – {item.close}</p>}{(item.url || item.bookingUrl) && <a href={safeUrl(item.url || item.bookingUrl)} target="_blank" rel="noreferrer" onClick={() => track("link_click", item.title || item.label || key)}>{item.label || item.title || "Open link"} ↗</a>}</div>)}</div>)}</section>}
-    {(company?.contact?.email || data.contactEmail) && <p className="pdp-contact"><a href={`mailto:${encodeURIComponent(company?.contact?.email || data.contactEmail)}`}>Email {company?.contact?.email || data.contactEmail}</a></p>}{(company?.contact?.phone || data.contactPhone) && <p className="pdp-contact"><a href={`tel:${encodeURIComponent(toInternationalPhone(company?.contact?.phone || data.contactPhone, company?.contact?.phoneCountryCode || data.contactPhoneCountryCode))}`}>Call {company?.contact?.phone || data.contactPhone}</a></p>}{company?.contact?.website && safeUrl(company.contact.website) && <p className="pdp-contact"><a href={safeUrl(company.contact.website)} target="_blank" rel="noreferrer">Visit website ↗</a></p>}{(company?.location || data.location) && <p className="pdp-contact">{typeof (company?.location || data.location) === "string" ? (company?.location || data.location) : [ (company?.location || data.location).address, (company?.location || data.location).city, (company?.location || data.location).state, (company?.location || data.location).country].filter(Boolean).join(", ")}</p>}{data.resumeUrl && <p className="pdp-contact"><a href={apiAssetUrl(data.resumeUrl)} target="_blank" rel="noreferrer" download>Download resume / CV (PDF) ↗</a></p>}
-    <PublicProfileContactForm slug={slug} profileName={data.displayName || company?.companyName || "this profile"} /><footer className="pdp-footer">Profile powered by Blinq</footer></article><LeadCapturePopup slug={slug} profileName={data.displayName || company?.companyName || "this profile"} /></main>;
+  const builderProfile = {
+    ...data,
+    displayName: data.displayName || company?.companyName || data.companyName || "Professional Profile",
+    headline: data.headline || data.designation || "",
+    profilePhoto: data.profilePhoto || company?.logo || "",
+    coverPhoto: data.coverPhoto || company?.coverImages?.[0]?.image || company?.coverImages?.[0] || "",
+  };
+  const builderConfig = normalizeBuilderConfig(builderProfile);
+  const hasBuilderBlock = (type) =>
+    Array.isArray(builderConfig.blocks) &&
+    builderConfig.blocks.some((b) => b.type === type);
+  const extraSections = (
+    <>
+      {data.bookingUrl && safeUrl(data.bookingUrl) && <section className="pdp-section"><div className="pdp-actions" style={{ padding: 0 }}><a href={safeUrl(data.bookingUrl)} target="_blank" rel="noreferrer" onClick={() => track("cta_click", "booking")}>Book a meeting ↗</a>{data.reviewCollectionEnabled && data.reviewUrl && <a href={safeUrl(data.reviewUrl)} target="_blank" rel="noreferrer">Leave a review ↗</a>}</div></section>}
+      {!hasBuilderBlock("services") && list("services", (item) => <><h3>{item.title}</h3><p>{item.description}</p>{item.bookingUrl && <a href={safeUrl(item.bookingUrl)}>Book service ↗</a>}</>)}
+      {list("products", (item) => <>{image(item.image, item.name, "pdp-item-image")}<h3>{item.name}</h3><p>{item.description}</p><b>{item.price}</b>{item.url && <a href={safeUrl(item.url)}>View product ↗</a>}</>)}
+      {!hasBuilderBlock("experience") && list("experience", (item) => <div><h3>{item.role}</h3><p>{[item.company, [item.city, item.state, item.country].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}</p><p>{item.from} – {item.to || "Present"}</p>{item.description && <p>{item.description}</p>}{item.phone && <p><a href={`tel:${encodeURIComponent(toInternationalPhone(item.phone, item.phoneCountryCode))}`}>{item.phone}</a></p>}{item.website && safeUrl(item.website) && <a href={safeUrl(item.website)} target="_blank" rel="noreferrer">Website ↗</a>}</div>)}
+      {!hasBuilderBlock("education") && list("education", (item) => <div><h3>{item.qualification || item.degree}</h3><p>{item.school || item.institute}</p><p>{[item.from || item.startYear, item.to || item.endYear || item.year].filter(Boolean).join(" – ")}</p>{item.specialization && <p>{item.specialization}</p>}{item.marks && <p>Marks: {item.marks}</p>}{item.description && <p>{item.description}</p>}</div>)}
+      {!hasBuilderBlock("skills") && list("skills", (item) => <span>{typeof item === "string" ? item : item?.name || ""}</span>)}
+      {!hasBuilderBlock("certifications") && list("certifications", (item) => <>{image(item.certificateFile, item.name || "Certificate", "pdp-item-image")}<h3>{item.name}</h3><p>{item.issuer}</p>{item.issuedDate && <p>Issued {item.issuedDate}{item.expirationDate ? ` · Expires ${item.expirationDate}` : ""}</p>}{item.certificateNumber && <p>Certificate number: {item.certificateNumber}</p>}{item.description && <p>{item.description}</p>}{item.url && safeUrl(item.url) && <a href={safeUrl(item.url)} target="_blank" rel="noreferrer">View certificate ↗</a>}{item.organizationUrl && safeUrl(item.organizationUrl) && <a href={safeUrl(item.organizationUrl)} target="_blank" rel="noreferrer">Issuing organization ↗</a>}</>)}
+      {!hasBuilderBlock("files") && list("files", (item) => <><h3>{item.title}</h3><a href={safeUrl(item.url)} target="_blank" rel="noreferrer" onClick={() => track("link_click", item.title)}>Open file ↗</a></>)}
+      {!hasBuilderBlock("portfolio") && list("portfolio", (item) => <>{image(item.image, item.title, "pdp-item-image")}<h3>{item.title}</h3><p>{item.description}</p>{item.url && <a href={safeUrl(item.url)}>View project ↗</a>}</>)}
+      {list("articles", (item) => <><h3>{item.title}</h3><p>{item.description || item.excerpt}</p>{item.url && <a href={safeUrl(item.url)}>Read article ↗</a>}</>)}
+      {Array.isArray(data.openingHours) && data.openingHours.length > 0 && <section className="pdp-section"><h2>Opening hours</h2>{data.openingHours.map((item, i) => <p key={i}>{item.day}: {item.open} – {item.close}</p>)}</section>}
+      <LocationExtrasDisplay
+        serviceAreas={
+          hasBuilderBlock("serviceAreas")
+            ? []
+            : data.serviceAreas?.length
+              ? data.serviceAreas
+              : company?.serviceAreas
+        }
+        mapUrl={hasBuilderBlock("locationMap") ? "" : data.mapUrl || company?.mapUrl}
+        mapEmbed={hasBuilderBlock("locationMap") ? "" : data.mapEmbed || company?.mapEmbed}
+        directionsUrl={
+          hasBuilderBlock("locationMap") ? "" : data.directionsUrl || company?.directionsUrl
+        }
+        onTrack={track}
+      />
+      {company && <section className="pdp-section pdp-company"><h2>{company.companyName}</h2>{company.logo && image(company.logo, `${company.companyName} logo`, "pdp-company-logo")}{company.about && <p>{company.about}</p>}{company.description && <p>{company.description}</p>}{["services", "products", "gallery", "videos", "articles", "testimonials", "faqs", "openingHours", "socialLinks", "customLinks", "ctas"].map((key) => Array.isArray(company[key]) && company[key].length > 0 && <div className="pdp-company-list" key={key}><h3>{key.replace(/([A-Z])/g, " $1").replace(/^./, (x) => x.toUpperCase())}</h3>{company[key].map((item, i) => <div className="pdp-company-item" key={i}>{item.image && image(item.image, item.title || "Company image", "pdp-item-image")}{item.title && <b>{item.title}</b>}{item.name && <b>{item.name}</b>}{item.question && <b>{item.question}</b>}{item.quote && <blockquote>“{item.quote}”</blockquote>}{item.answer && <p>{item.answer}</p>}{item.description && <p>{item.description}</p>}{item.caption && <p>{item.caption}</p>}{item.day && <p>{item.day}: {item.open} – {item.close}</p>}{(item.url || item.bookingUrl) && <a href={safeUrl(item.url || item.bookingUrl)} target="_blank" rel="noreferrer" onClick={() => track("link_click", item.title || item.label || key)}>{item.label || item.title || "Open link"} ↗</a>}</div>)}</div>)}</section>}
+      {((company?.location || data.location) || data.resumeUrl) && (
+        <section className="pdp-section">
+          {(company?.location || data.location) && <p className="pdp-contact">{typeof (company?.location || data.location) === "string" ? (company?.location || data.location) : [(company?.location || data.location).address, (company?.location || data.location).city, (company?.location || data.location).state, (company?.location || data.location).country].filter(Boolean).join(", ")}</p>}
+          {data.resumeUrl && <p className="pdp-contact"><a href={apiAssetUrl(data.resumeUrl)} target="_blank" rel="noreferrer" download>Download resume / CV (PDF) ↗</a></p>}
+        </section>
+      )}
+      <PublicProfileContactForm slug={slug} profileName={data.displayName || company?.companyName || "this profile"} />
+    </>
+  );
+  return (
+    <>
+      <DynamicProfileView
+        profile={builderProfile}
+        builderConfig={builderConfig}
+        onSaveContact={downloadVcard}
+        onShare={share}
+        onTrack={track}
+        footerSlot={extraSections}
+        customBlockRenderer={(block, opts) =>
+          renderCategoryBlockContent(block, data, opts)
+        }
+      />
+      <LeadCapturePopup slug={slug} profileName={data.displayName || company?.companyName || "this profile"} />
+    </>
+  );
 }

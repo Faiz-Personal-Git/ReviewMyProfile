@@ -807,3 +807,106 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* =========================================
+   WEEKLY OPENING HOURS CARD
+   ========================================= */
+
+.pdp-hours-card {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--pdp-paper);
+  border: 1px solid var(--pdp-border);
+}
+
+.pdp-hours-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pdp-hours-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pdp-ink);
+}
+
+.pdp-hours-title h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pdp-ink);
+}
+
+.pdp-hours-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pdp-hours-badge i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pdp-hours-badge.is-open {
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+}
+
+.pdp-hours-badge.is-closed {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+
+.pdp-hours-note {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--pdp-muted);
+}
+
+.pdp-hours-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pdp-hours-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--pdp-surface);
+  font-size: 13.5px;
+}
+
+.pdp-hours-list li.is-closed {
+  opacity: 0.65;
+}
+
+.pdp-hours-day {
+  font-weight: 700;
+  color: var(--pdp-ink);
+}
+
+.pdp-hours-time {
+  font-weight: 500;
+  color: var(--pdp-muted);
+}

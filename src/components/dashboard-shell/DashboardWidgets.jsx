@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Box, ChevronLeft, ChevronRight, Sun, TrendingUp } from "lucide-react";
 import { apiAssetUrl } from "../../api/client.js";
 
@@ -11,6 +11,24 @@ export function BentoCard({ className = "", children }) {
   return <article className={`bq-bento p-5 ${className}`}>{children}</article>;
 }
 
+const GREETING_TONES = {
+  mint: {
+    bg: "bg-[#e6f8ef]",
+    text: "text-[#059669]",
+    dot: "bg-[#10b981]",
+  },
+  butter: {
+    bg: "bg-[#fef4d1]",
+    text: "text-[#c47a00]",
+    dot: "bg-[#d98a00]",
+  },
+  peach: {
+    bg: "bg-[#fdeae6]",
+    text: "text-[#d14334]",
+    dot: "bg-[#e05a47]",
+  },
+};
+
 /**
  * Veylix top greeting strip divided into two crisp halves.
  */
@@ -19,9 +37,15 @@ export function GreetingBar({
   greetingSubtitle,
   statusTitle,
   statusSubtitle,
+  statusTone = "mint",
+  statusIcon: StatusIcon = Box,
+  onStatusClick,
+  slideCount = 0,
+  activeSlide = 0,
 }) {
+  const tone = GREETING_TONES[statusTone] || GREETING_TONES.mint;
   return (
-    <div className="bq-bento flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:gap-6">
+    <div className="bq-bento relative z-10 flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:gap-6">
       <div className="flex min-w-0 flex-1 items-center gap-3.5">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#fef4d1] text-[#d98a00]">
           <Sun size={20} strokeWidth={2} />
@@ -38,11 +62,17 @@ export function GreetingBar({
 
       <span className="hidden h-9 w-px shrink-0 bg-[#e6dec9] sm:block" />
 
-      <div className="flex min-w-0 flex-1 items-center gap-3.5">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#e6f8ef] text-[#059669]">
-          <Box size={19} strokeWidth={2} />
+      <button
+        type="button"
+        onClick={onStatusClick}
+        className={`flex min-w-0 flex-1 items-center gap-3.5 rounded-2xl border-0 bg-transparent p-1 -m-1 text-left transition ${
+          onStatusClick ? "cursor-pointer hover:bg-white/45" : "cursor-default"
+        }`}
+      >
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${tone.bg} ${tone.text}`}>
+          <StatusIcon size={19} strokeWidth={2} />
         </span>
-        <div className="min-w-0 leading-snug">
+        <div className="min-w-0 flex-1 leading-snug">
           <p className="truncate text-[14.5px] font-bold text-[#1e1d1a]">
             {statusTitle}
           </p>
@@ -50,7 +80,19 @@ export function GreetingBar({
             {statusSubtitle}
           </p>
         </div>
-      </div>
+        {slideCount > 1 && (
+          <span className="hidden shrink-0 items-center gap-1 pr-1 sm:flex" aria-hidden="true">
+            {Array.from({ length: slideCount }, (_, idx) => (
+              <span
+                key={idx}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  idx === activeSlide ? `w-4 ${tone.dot}` : "w-1.5 bg-[#d7cebc]"
+                }`}
+              />
+            ))}
+          </span>
+        )}
+      </button>
     </div>
   );
 }
@@ -164,17 +206,55 @@ export function HeroStatCard({
 }
 
 /**
- * Smooth cubic-bezier SVG area chart matching Veylix "Revenue Trend".
+ * Smooth monotone cubic-spline SVG area chart matching Veylix "Revenue Trend"
+ * with 1:1 pixel-ratio rendering via ResizeObserver (zero stretched dots/strokes).
  */
-function buildSmoothPath(points) {
-  if (!points.length) return "";
-  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
-  let d = `M ${points[0].x} ${points[0].y}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i];
-    const p1 = points[i + 1];
-    const cx = (p0.x + p1.x) / 2;
-    d += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
+function buildMonotonePath(pts) {
+  if (!pts.length) return "";
+  if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+  const n = pts.length;
+  const dx = [];
+  const dy = [];
+  const slopes = [];
+  for (let i = 0; i < n - 1; i += 1) {
+    dx.push(pts[i + 1].x - pts[i].x || 1);
+    dy.push(pts[i + 1].y - pts[i].y);
+    slopes.push(dy[i] / dx[i]);
+  }
+  const tangents = [slopes[0]];
+  for (let i = 1; i < n - 1; i += 1) {
+    if (slopes[i - 1] * slopes[i] <= 0) {
+      tangents.push(0);
+    } else {
+      tangents.push((slopes[i - 1] + slopes[i]) / 2);
+    }
+  }
+  tangents.push(slopes[n - 2]);
+
+  for (let i = 0; i < n - 1; i += 1) {
+    if (Math.abs(slopes[i]) < 1e-6) {
+      tangents[i] = 0;
+      tangents[i + 1] = 0;
+    } else {
+      const a = tangents[i] / slopes[i];
+      const b = tangents[i + 1] / slopes[i];
+      const sumSq = a * a + b * b;
+      if (sumSq > 9) {
+        const t = 3 / Math.sqrt(sumSq);
+        tangents[i] = t * a * slopes[i];
+        tangents[i + 1] = t * b * slopes[i];
+      }
+    }
+  }
+
+  let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+  for (let i = 0; i < n - 1; i += 1) {
+    const seg = dx[i] / 3;
+    const c1x = pts[i].x + seg;
+    const c1y = pts[i].y + tangents[i] * seg;
+    const c2x = pts[i + 1].x - seg;
+    const c2y = pts[i + 1].y - tangents[i + 1] * seg;
+    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${pts[i + 1].x.toFixed(2)} ${pts[i + 1].y.toFixed(2)}`;
   }
   return d;
 }
@@ -189,61 +269,131 @@ export function TrendAreaCard({
   formatValue = (v) => String(v),
   onAction,
 }) {
-  const [hovered, setHovered] = useState(null);
-  const chartW = 360;
-  const chartH = 128;
+  const [hoveredIdx, setHoveredIdx] = useState(null);
+  const [chartW, setChartW] = useState(640);
+  const containerRef = useRef(null);
+  const rawId = useId();
+  const gradId = `bqArea_${rawId.replaceAll(":", "")}`;
+  const secGradId = `bqSecArea_${rawId.replaceAll(":", "")}`;
 
-  const { maxY, primaryPts, linePath, areaPath, secondaryPath } =
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return undefined;
+    const measure = () => {
+      const next = Math.max(220, Math.round(el.getBoundingClientRect().width));
+      setChartW(next);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const chartH = chartW > 560 ? 210 : 148;
+  const padTop = 14;
+  const padBottom = 10;
+  const plotH = chartH - padTop - padBottom;
+  const baselineY = chartH - padBottom;
+
+  const { maxY, midY, primaryPts, secondaryPts, linePath, areaPath, secLinePath, secAreaPath, primaryTotal, secondaryTotal } =
     useMemo(() => {
       const vals = data.flatMap((d) => [
         Number(d[primaryKey] || 0),
-        Number(d[secondaryKey] || 0),
+        secondaryLabel ? Number(d[secondaryKey] || 0) : 0,
       ]);
-      const peak = Math.max(1, ...vals);
+      const rawPeak = Math.max(1, ...vals);
+      // Clean rounded top tick so grid feels intentional
+      const step = rawPeak <= 10 ? 2 : rawPeak <= 50 ? 10 : rawPeak <= 200 ? 40 : Math.pow(10, Math.floor(Math.log10(rawPeak))) / 2;
+      const peak = Math.ceil(rawPeak / step) * step;
+
+      const padX = 6;
+      const innerW = Math.max(10, chartW - padX * 2);
       const makePts = (key) =>
         data.map((d, i) => ({
-          ...d,
+          label: d.label || "",
           val: Number(d[key] || 0),
-          x: data.length <= 1 ? chartW / 2 : (i / (data.length - 1)) * chartW,
-          y: chartH - 8 - (Number(d[key] || 0) / peak) * (chartH - 22),
+          x: data.length <= 1 ? chartW / 2 : padX + (i / (data.length - 1)) * innerW,
+          y: baselineY - (Math.max(0, Number(d[key] || 0)) / peak) * plotH,
         }));
+
       const pPts = makePts(primaryKey);
       const sPts = makePts(secondaryKey);
-      const lPath = buildSmoothPath(pPts);
-      const aPath = pPts.length
-        ? `${lPath} L ${pPts[pPts.length - 1].x} ${chartH} L ${pPts[0].x} ${chartH} Z`
+      const pLine = buildMonotonePath(pPts);
+      const pArea = pPts.length
+        ? `${pLine} L ${pPts[pPts.length - 1].x.toFixed(2)} ${baselineY} L ${pPts[0].x.toFixed(2)} ${baselineY} Z`
         : "";
+      const sLine = secondaryLabel ? buildMonotonePath(sPts) : "";
+      const sArea = secondaryLabel && sPts.length
+        ? `${sLine} L ${sPts[sPts.length - 1].x.toFixed(2)} ${baselineY} L ${sPts[0].x.toFixed(2)} ${baselineY} Z`
+        : "";
+
       return {
         maxY: peak,
+        midY: Math.round(peak / 2),
         primaryPts: pPts,
-        linePath: lPath,
-        areaPath: aPath,
-        secondaryPath: buildSmoothPath(sPts),
+        secondaryPts: sPts,
+        linePath: pLine,
+        areaPath: pArea,
+        secLinePath: sLine,
+        secAreaPath: sArea,
+        primaryTotal: pPts.reduce((sum, pt) => sum + pt.val, 0),
+        secondaryTotal: sPts.reduce((sum, pt) => sum + pt.val, 0),
       };
-    }, [data, primaryKey, secondaryKey]);
+    }, [data, primaryKey, secondaryKey, secondaryLabel, chartW, baselineY, plotH]);
 
-  const xLabels = data.filter(
-    (_, idx, arr) =>
-      idx === 0 ||
-      idx === Math.floor((arr.length - 1) / 3) ||
-      idx === Math.floor(((arr.length - 1) * 2) / 3) ||
-      idx === arr.length - 1
-  );
+  const xTicks = useMemo(() => {
+    if (data.length <= 1) return primaryPts;
+    const maxLabels = chartW > 640 ? 6 : 4;
+    if (data.length <= maxLabels) return primaryPts;
+    const indices = new Set();
+    for (let i = 0; i < maxLabels; i += 1) {
+      indices.add(Math.round((i / (maxLabels - 1)) * (data.length - 1)));
+    }
+    return [...indices].sort((a, b) => a - b).map((idx) => primaryPts[idx]);
+  }, [data.length, primaryPts, chartW]);
+
+  const hoveredPrimary = hoveredIdx !== null ? primaryPts[hoveredIdx] : null;
+  const hoveredSecondary = hoveredIdx !== null ? secondaryPts[hoveredIdx] : null;
+
+  function handlePointerMove(event) {
+    if (!primaryPts.length) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const relX = event.clientX - rect.left;
+    let best = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < primaryPts.length; i += 1) {
+      const dist = Math.abs(primaryPts[i].x - relX);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = i;
+      }
+    }
+    setHoveredIdx(best);
+  }
 
   return (
-    <article className="bq-bento flex flex-col gap-3 p-5">
-      <div className="flex items-start justify-between gap-2">
+    <article className="bq-bento flex flex-col gap-4 p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-[15.5px] font-bold text-[#1e1d1a]">{title}</h2>
-          <div className="mt-1.5 flex items-center gap-4 text-[11.5px] font-medium text-[#6f6a5f]">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#f59e0b]" />
-              {primaryLabel}
+          <h2 className="text-[16px] font-bold tracking-[-0.015em] text-[#1e1d1a]">
+            {title}
+          </h2>
+          <div className="mt-2 flex flex-wrap items-center gap-3 text-[12px] font-medium text-[#6f6a5f]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fef4d1]/85 px-2.5 py-0.5 text-[#7a5200]">
+              <span className="h-2 w-2 rounded-full bg-[#eab308]" />
+              <span>{primaryLabel}</span>
+              <strong className="ml-0.5 font-bold text-[#1e1d1a] tabular-nums">
+                {formatValue(primaryTotal)}
+              </strong>
             </span>
             {secondaryLabel && (
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#b8b09e]" />
-                {secondaryLabel}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf7f0]/85 px-2.5 py-0.5 text-[#047857]">
+                <span className="h-2 w-2 rounded-full bg-[#10b981]" />
+                <span>{secondaryLabel}</span>
+                <strong className="ml-0.5 font-bold text-[#1e1d1a] tabular-nums">
+                  {formatValue(secondaryTotal)}
+                </strong>
               </span>
             )}
           </div>
@@ -253,100 +403,183 @@ export function TrendAreaCard({
             type="button"
             onClick={onAction}
             aria-label={`Expand ${title}`}
-            className="flex h-8 w-8 items-center justify-center rounded-xl border-0 bg-transparent text-[#6f6a5f] transition hover:bg-[#f4eddb]"
+            className="flex h-8 w-8 items-center justify-center rounded-xl border-0 bg-transparent text-[#6f6a5f] transition hover:bg-[#f4eddb] hover:text-[#1e1d1a]"
           >
             <ArrowUpRight size={15} />
           </button>
         )}
       </div>
 
-      <div className="relative flex gap-2.5 pt-1">
-        <div className="flex flex-col justify-between pb-6 text-right text-[10.5px] font-medium text-[#8a8272] tabular-nums">
+      <div className="relative flex gap-3 pt-1">
+        {/* Y-Axis Labels */}
+        <div
+          className="flex shrink-0 flex-col justify-between text-right text-[11px] font-medium text-[#8a8272] tabular-nums"
+          style={{ height: chartH, paddingTop: padTop - 6, paddingBottom: padBottom - 4 }}
+        >
           <span>{formatValue(maxY)}</span>
-          <span>{formatValue(Math.round(maxY / 2))}</span>
+          <span>{formatValue(midY)}</span>
           <span>0</span>
         </div>
 
-        <div className="min-w-0 flex-1">
-          <div className="relative h-[132px] w-full">
+        {/* Crisp 1:1 Pixel-Ratio SVG Canvas */}
+        <div className="min-w-0 flex-1" ref={containerRef}>
+          <div className="relative w-full" style={{ height: chartH }}>
             <svg
+              width={chartW}
+              height={chartH}
               viewBox={`0 0 ${chartW} ${chartH}`}
-              preserveAspectRatio="none"
-              className="h-full w-full overflow-visible"
+              className="block h-full w-full cursor-crosshair overflow-visible"
               role="img"
               aria-label={title}
+              onMouseMove={handlePointerMove}
+              onMouseLeave={() => setHoveredIdx(null)}
             >
               <defs>
-                <linearGradient id="bqAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#f5b301" stopOpacity="0.34" />
-                  <stop offset="100%" stopColor="#f5b301" stopOpacity="0.02" />
+                <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#f5b301" stopOpacity="0.28" />
+                  <stop offset="75%" stopColor="#f5b301" stopOpacity="0.06" />
+                  <stop offset="100%" stopColor="#f5b301" stopOpacity="0" />
+                </linearGradient>
+                <linearGradient id={secGradId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#10b981" stopOpacity="0.16" />
+                  <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              {[0.15, 0.5, 0.85].map((r) => (
+
+              {/* Dashed horizontal grid lines */}
+              {[padTop, padTop + plotH / 2, baselineY].map((yPos, idx) => (
                 <line
-                  key={r}
+                  key={yPos}
                   x1="0"
-                  y1={chartH * r}
+                  y1={yPos}
                   x2={chartW}
-                  y2={chartH * r}
-                  stroke="#e8e0cc"
+                  y2={yPos}
+                  stroke={idx === 2 ? "#e2d9c5" : "#ece4d2"}
                   strokeWidth="1"
-                  strokeDasharray="3 4"
+                  strokeDasharray={idx === 2 ? undefined : "4 5"}
                 />
               ))}
-              {secondaryLabel && secondaryPath && (
+
+              {/* Secondary series (emerald) */}
+              {secAreaPath && <path d={secAreaPath} fill={`url(#${secGradId})`} />}
+              {secLinePath && (
                 <path
-                  d={secondaryPath}
+                  d={secLinePath}
                   fill="none"
-                  stroke="#bcb4a2"
-                  strokeWidth="1.6"
+                  stroke="#10b981"
+                  strokeWidth="1.9"
                   strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
               )}
-              {areaPath && <path d={areaPath} fill="url(#bqAreaGrad)" />}
+
+              {/* Primary series (warm amber gold) */}
+              {areaPath && <path d={areaPath} fill={`url(#${gradId})`} />}
               {linePath && (
                 <path
                   d={linePath}
                   fill="none"
-                  stroke="#eab308"
+                  stroke="#e8a400"
                   strokeWidth="2.4"
                   strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
               )}
-              {primaryPts.map((pt, i) => (
-                <circle
-                  key={pt.label || i}
-                  cx={pt.x}
-                  cy={pt.y}
-                  r={hovered?.index === i ? 5 : 3}
-                  fill="#fffdf8"
-                  stroke="#eab308"
-                  strokeWidth={hovered?.index === i ? 2.5 : 1.8}
-                  className="cursor-pointer transition-all"
-                  onMouseEnter={() => setHovered({ index: i, ...pt })}
-                  onMouseLeave={() => setHovered(null)}
-                />
-              ))}
+
+              {/* Hover crosshair + crisp circular dots */}
+              {hoveredPrimary && (
+                <>
+                  <line
+                    x1={hoveredPrimary.x}
+                    y1={padTop}
+                    x2={hoveredPrimary.x}
+                    y2={baselineY}
+                    stroke="#c9bfa8"
+                    strokeWidth="1"
+                    strokeDasharray="3 3"
+                  />
+                  {secondaryLabel && hoveredSecondary && (
+                    <circle
+                      cx={hoveredSecondary.x}
+                      cy={hoveredSecondary.y}
+                      r="4.5"
+                      fill="#fffdf8"
+                      stroke="#10b981"
+                      strokeWidth="2.2"
+                    />
+                  )}
+                  <circle
+                    cx={hoveredPrimary.x}
+                    cy={hoveredPrimary.y}
+                    r="5.2"
+                    fill="#fffdf8"
+                    stroke="#e8a400"
+                    strokeWidth="2.5"
+                  />
+                </>
+              )}
             </svg>
 
-            {hovered && (
+            {/* Pure-white floating hover tooltip matching theme */}
+            {hoveredPrimary && (
               <div
-                className="pointer-events-none absolute -top-2 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-xl bg-[#1e1d1a] px-3 py-1.5 text-[11px] text-[#fdfbf4] shadow-lg"
+                className="pointer-events-none absolute top-0 z-10 min-w-[146px] -translate-y-2 rounded-2xl border border-[#ece4d2] bg-[#fffdf8]/98 px-3.5 py-2.5 shadow-[0_14px_30px_-10px_rgba(42,34,18,0.22)]"
                 style={{
-                  left: `${Math.min(88, Math.max(12, (hovered.x / chartW) * 100))}%`,
+                  left:
+                    hoveredPrimary.x > chartW * 0.72
+                      ? undefined
+                      : `${Math.max(0, hoveredPrimary.x + 14)}px`,
+                  right:
+                    hoveredPrimary.x > chartW * 0.72
+                      ? `${Math.max(0, chartW - hoveredPrimary.x + 14)}px`
+                      : undefined,
                 }}
               >
-                <strong className="block font-bold">
-                  {formatValue(hovered.val)}
-                </strong>
-                <span className="text-[#c9c2b2]">{hovered.label}</span>
+                <span className="mb-1.5 block text-[11px] font-bold text-[#7a7364]">
+                  {hoveredPrimary.label}
+                </span>
+                <div className="flex items-center justify-between gap-4 text-[12px]">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-[#4f4b42]">
+                    <span className="h-2 w-2 rounded-full bg-[#e8a400]" />
+                    {primaryLabel}
+                  </span>
+                  <strong className="font-extrabold text-[#1e1d1a] tabular-nums">
+                    {formatValue(hoveredPrimary.val)}
+                  </strong>
+                </div>
+                {secondaryLabel && hoveredSecondary && (
+                  <div className="mt-1 flex items-center justify-between gap-4 text-[12px]">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[#4f4b42]">
+                      <span className="h-2 w-2 rounded-full bg-[#10b981]" />
+                      {secondaryLabel}
+                    </span>
+                    <strong className="font-extrabold text-[#1e1d1a] tabular-nums">
+                      {formatValue(hoveredSecondary.val)}
+                    </strong>
+                  </div>
+                )}
               </div>
             )}
           </div>
 
-          <div className="mt-1.5 flex items-center justify-between text-[10.5px] font-medium text-[#8a8272]">
-            {xLabels.map((item) => (
-              <span key={item.label}>{item.label}</span>
+          {/* X-Axis labels aligned beneath actual points */}
+          <div className="relative mt-2 h-4 text-[11px] font-medium text-[#8a8272]">
+            {xTicks.map((pt, i) => (
+              <span
+                key={`${pt.label}-${i}`}
+                style={{
+                  left: `${(pt.x / chartW) * 100}%`,
+                  transform:
+                    i === 0
+                      ? "translateX(0%)"
+                      : i === xTicks.length - 1
+                        ? "translateX(-100%)"
+                        : "translateX(-50%)",
+                }}
+                className="absolute top-0 whitespace-nowrap"
+              >
+                {pt.label}
+              </span>
             ))}
           </div>
         </div>

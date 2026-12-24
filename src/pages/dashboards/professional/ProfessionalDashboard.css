@@ -1810,7 +1810,7 @@
 .dp-lawyer-sections { display: grid; gap: 18px; }
 .dp-lawyer-section { display: grid; gap: 19px; padding: clamp(17px, 2.5vw, 25px); border: 1px solid var(--dp-line); background: var(--dp-surface); }
 .dp-lawyer-section > header { display: flex; align-items: flex-start; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--dp-line); }
-.dp-lawyer-section > header > span { flex: 0 0 auto; padding: 6px 8px; color: var(--dp-accent); background: rgba(174, 181, 165, .2); font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+
 .dp-lawyer-section h3 { margin: 0; color: var(--dp-ink); font: 500 20px/1.2 var(--dp-display); }
 .dp-lawyer-section > header p { margin: 5px 0 0; color: var(--dp-muted); font-size: 10px; line-height: 1.55; }
 .dp-multi-select { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -1856,4 +1856,32 @@
 @media (max-width: 600px) {
   .dp-pandit-gallery > header { align-items: flex-start; flex-direction: column; }
   .dp-pandit-gallery__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Single-section slot rendered inside DynamicBuilderPanel accordions */
+.dp-cat-single-view {
+  width: 100%;
+}
+.dp-cat-single-view .dp-lawyer-sections {
+  display: block !important;
+  gap: 0 !important;
+}
+.dp-cat-single-view .dp-lawyer-sections > .dp-lawyer-section {
+  display: none !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 4px 0 0 !important;
+}
+.dp-cat-single-view .dp-lawyer-sections > .dp-lawyer-section > header {
+  display: none !important;
+}
+.dp-cat-single-view[data-cat-idx="0"] .dp-lawyer-sections > .dp-lawyer-section:nth-child(1),
+.dp-cat-single-view[data-cat-idx="1"] .dp-lawyer-sections > .dp-lawyer-section:nth-child(2),
+.dp-cat-single-view[data-cat-idx="2"] .dp-lawyer-sections > .dp-lawyer-section:nth-child(3),
+.dp-cat-single-view[data-cat-idx="3"] .dp-lawyer-sections > .dp-lawyer-section:nth-child(4),
+.dp-cat-single-view[data-cat-idx="4"] .dp-lawyer-sections > .dp-lawyer-section:nth-child(5),
+.dp-cat-single-view[data-cat-idx="5"] .dp-lawyer-sections > .dp-lawyer-section:nth-child(6) {
+  display: grid !important;
+  gap: 14px !important;
 }

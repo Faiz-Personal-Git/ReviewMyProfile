@@ -29,21 +29,61 @@ export function normalizeCatalogProduct(product) {
   };
 }
 
+// Module-level cache + request deduplication so switching tabs or dashboards
+// renders the Home catalog instantaneously instead of re-fetching and showing a spinner.
+const CACHE_TTL_MS = 2 * 60 * 1000;
+let cachedProducts = null;
+let cachedAt = 0;
+let inFlightPromise = null;
+
+function fetchCatalogProducts() {
+  if (inFlightPromise) return inFlightPromise;
+  inFlightPromise = apiRequest("/catalog")
+    .then(({ data = [] }) => {
+      const normalized = data
+        .filter((item) => item.entryType === "product")
+        .map(normalizeCatalogProduct);
+      cachedProducts = normalized;
+      cachedAt = Date.now();
+      return normalized;
+    })
+    .finally(() => {
+      inFlightPromise = null;
+    });
+  return inFlightPromise;
+}
+
 export function useCatalogProducts() {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState(() => cachedProducts || []);
+  const [loading, setLoading] = useState(() => !cachedProducts);
   const [failed, setFailed] = useState(false);
   const [errorStatus, setErrorStatus] = useState(0);
 
   useEffect(() => {
+    if (Array.isArray(cachedProducts) && Date.now() - cachedAt < CACHE_TTL_MS) {
+      return undefined;
+    }
     let active = true;
-    apiRequest("/catalog")
-      .then(({ data = [] }) => {
-        if (active) setProducts(data.filter((item) => item.entryType === "product").map(normalizeCatalogProduct));
+    fetchCatalogProducts()
+      .then((normalized) => {
+        if (active) {
+          setProducts(normalized);
+          setFailed(false);
+          setErrorStatus(0);
+        }
       })
-      .catch((error) => { if (active) { setFailed(true); setErrorStatus(error.status || 500); } })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+      .catch((error) => {
+        if (active && !cachedProducts) {
+          setFailed(true);
+          setErrorStatus(error.status || 500);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return { products, loading, failed, errorStatus };

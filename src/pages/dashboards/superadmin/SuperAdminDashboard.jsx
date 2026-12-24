@@ -12,7 +12,6 @@ import {
   QrCode,
   UserRound,
   ShoppingBag,
-  Copy,
   LayoutDashboard,
   LockKeyhole,
   Package,
@@ -29,18 +28,9 @@ import {
   TicketPercent,
 } from "lucide-react";
 
-import {
-  useNotificationMessage,
-  notifyError,
-  notifySuccess,
-} from "../../../common/notifications.js";
-
 import { apiAssetUrl, apiRequest } from "../../../api/client.js";
 
-import MediaPicker from "../../../components/MediaPicker.jsx";
-
 import Loader from "../../../components/common/Loader.jsx";
-import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
 
 import { useAuth } from "../../../auth/AuthContext.jsx";
 import {
@@ -65,6 +55,8 @@ import CouponsManagement from "./CouponsManagement.jsx";
 import ProductsPanel from "./ProductsPanel.jsx";
 import OrdersPanel from "./OrdersPanel.jsx";
 import QRGeneratorPanel from "./QRGeneratorPanel.jsx";
+import ContactDataToolPanel from "./ContactDataToolPanel.jsx";
+import ProfilePanel from "./ProfilePanel.jsx";
 
 import "./SuperAdminDashboard.css";
 
@@ -168,8 +160,8 @@ export default function SuperAdminDashboard() {
   ];
 
   const handleSignOut = () => {
-    signOut();
-    navigate("/signin", { replace: true });
+    void signOut({ redirectToHome: true });
+    navigate("/", { replace: true });
   };
 
   return (
@@ -204,13 +196,13 @@ export default function SuperAdminDashboard() {
         />
       )}
 
-      {activeTab === "profile" && <SuperAdminProfile onProfileChange={setAccountProfile} />}
+      {activeTab === "profile" && <ProfilePanel onProfileChange={setAccountProfile} />}
 
       {activeTab === "orders" && <OrdersPanel />}
 
       {activeTab === "qr" && <QRGeneratorPanel />}
 
-      {activeTab === "encryption" && <ContactDataTool />}
+      {activeTab === "encryption" && <ContactDataToolPanel />}
 
       {activeTab === "products" && <ProductsPanel />}
 
@@ -229,6 +221,16 @@ function AdminOverview({ token, userName, rangeDays, onSummaryLoaded, onNavigate
   const [dashboard, setDashboard] = useState(null);
   const [products, setProducts] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [studioSlide, setStudioSlide] = useState(0);
+  const [studioPaused, setStudioPaused] = useState(false);
+
+  useEffect(() => {
+    if (studioPaused) return undefined;
+    const timer = window.setInterval(() => {
+      setStudioSlide((curr) => (curr + 1) % 3);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [studioPaused]);
 
   const loadDashboard = useCallback(async () => {
     setRefreshing(true);
@@ -335,40 +337,144 @@ function AdminOverview({ token, userName, rangeDays, onSummaryLoaded, onNavigate
           />
         </div>
 
-        <div className="flex flex-col gap-4 xl:col-span-7">
-          <div className="relative">
-            <GreetingBar
-              greetingTitle={`${greetingPrefix}, ${firstName}`}
-              greetingSubtitle={`Your Blinq studio, in motion · ${periodViews.toLocaleString("en-IN")} visits in last ${rangeDays} days.`}
-              statusTitle={`${Number(summary.activeSubscriptions || 0).toLocaleString("en-IN")} active subscriptions`}
-              statusSubtitle={`${Number(summary.businesses || 0).toLocaleString("en-IN")} business profiles live across Blinq.`}
-            />
-          </div>
+        <div
+          className="flex flex-col xl:col-span-7"
+          onMouseEnter={() => setStudioPaused(true)}
+          onMouseLeave={() => setStudioPaused(false)}
+        >
+          {(() => {
+            const slides = [
+              {
+                key: "nfc",
+                tone: "mint",
+                stroke: "#10b981",
+                dashed: false,
+                icon: CreditCard,
+                title: `${Number(summary.activeSubscriptions || 0).toLocaleString("en-IN")} active subscriptions`,
+                subtitle: `${Number(summary.businesses || 0).toLocaleString("en-IN")} business profiles powered by Blinq NFC cards.`,
+                // Path in 0..1000 x 0..730 coordinate space matching cropped 1038x758 diorama
+                path: "M 500 0 L 500 44 Q 500 62 482 62 L 333 62 Q 315 62 315 80 L 315 212",
+                dotX: 31.5,
+                dotY: 29.0,
+                label: "NFC Cards",
+              },
+              {
+                key: "tags",
+                tone: "peach",
+                stroke: "#e05a47",
+                dashed: true,
+                icon: Package,
+                title: `${Number(products.length || 0)} smart products in catalog`,
+                subtitle: "Luggage tags, child & pet keychains, and vehicle QR stickers.",
+                path: "M 500 0 L 500 44 Q 500 62 518 62 L 774 62 Q 792 62 792 80 L 792 276",
+                dotX: 79.2,
+                dotY: 37.8,
+                label: "Tags & Stickers",
+              },
+              {
+                key: "reviews",
+                tone: "butter",
+                stroke: "#d98a00",
+                dashed: false,
+                icon: Sparkles,
+                title: `${Number(summary.cardsSold || 0).toLocaleString("en-IN")} smart cards & standees sold`,
+                subtitle: `${periodSales.toLocaleString("en-IN")} paid orders recorded in last ${rangeDays} days.`,
+                path: "M 500 0 L 500 44 Q 500 62 482 62 L 456 62 Q 438 62 438 80 L 438 416",
+                dotX: 43.8,
+                dotY: 57.0,
+                label: "Review Standees",
+              },
+            ];
+            const active = slides[studioSlide] || slides[0];
 
-          {/* 3D Isometric Studio Centerpiece with subtle mint connector */}
-          <div className="relative flex min-h-[290px] flex-1 items-center justify-center overflow-hidden rounded-[24px]">
-            <img
-              src={isometricStudioImg}
-              alt="Blinq smart NFC card atelier studio"
-              className="bq-isometric-blend h-full max-h-[380px] w-full object-contain select-none"
-              loading="eager"
-            />
-            {/* Floating subtle refresh control matching Veylix pill */}
-            <button
-              type="button"
-              onClick={loadDashboard}
-              disabled={refreshing}
-              className="bq-glass-pill absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-semibold text-[#3c382f] transition hover:bg-white disabled:opacity-60"
-            >
-              <RefreshCw size={13} className={refreshing ? "bq-spin" : ""} />
-              {refreshing ? "Syncing…" : "Refresh live data"}
-            </button>
-            {/* Delicate mint connector node overlay */}
-            <div className="pointer-events-none hidden md:block">
-              <div className="absolute left-[46%] top-0 h-10 w-[1.5px] bg-[#10b981]/45" />
-              <span className="bq-pulse-dot absolute left-[calc(46%-4px)] top-[36px] h-2.5 w-2.5 rounded-full bg-[#10b981] ring-2 ring-white" />
-            </div>
-          </div>
+            return (
+              <>
+                <GreetingBar
+                  greetingTitle={`${greetingPrefix}, ${firstName}`}
+                  greetingSubtitle={`Your Blinq studio, in motion · ${periodViews.toLocaleString("en-IN")} visits in last ${rangeDays} days.`}
+                  statusTitle={active.title}
+                  statusSubtitle={active.subtitle}
+                  statusTone={active.tone}
+                  statusIcon={active.icon}
+                  slideCount={slides.length}
+                  activeSlide={studioSlide}
+                  onStatusClick={() => setStudioSlide((curr) => (curr + 1) % slides.length)}
+                />
+
+                {/* Seamless Larger 3D Multi-Product Blinq Diorama with Exact Elbow Connector */}
+                <div className="relative -mt-1 flex flex-1 items-start justify-center pt-1">
+                  <div className="relative w-full max-w-[780px]" style={{ aspectRatio: "1038 / 758" }}>
+                    <img
+                      src={isometricStudioImg}
+                      alt="Blinq NFC cards, Google review standees, travel luggage tags, safety keychains and vehicle QR stickers studio"
+                      className="bq-isometric-blend h-full w-full object-contain select-none"
+                      loading="eager"
+                    />
+
+                    {/* Crisp L-shaped animated SVG connector anchored directly to GreetingBar */}
+                    <svg
+                      viewBox="0 0 1000 730"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
+                    >
+                      <path
+                        d={active.path}
+                        fill="none"
+                        stroke={active.stroke}
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeOpacity="0.88"
+                        strokeDasharray={active.dashed ? "10 8" : undefined}
+                        className={active.dashed ? "bq-connector-dash" : undefined}
+                      />
+                    </svg>
+
+                    {/* Pulsing target node directly on the featured Blinq product */}
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        left: `${active.dotX}%`,
+                        top: `${active.dotY}%`,
+                        backgroundColor: active.stroke,
+                        color: active.stroke,
+                      }}
+                      className="bq-pulse-dot pointer-events-none absolute hidden h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-[3px] ring-white/95 transition-all duration-500 md:block"
+                    />
+
+                    {/* Subtle floating label pill + refresh control */}
+                    <div className="absolute bottom-2 left-2 hidden items-center gap-1.5 sm:flex">
+                      {slides.map((slide, idx) => (
+                        <button
+                          key={slide.key}
+                          type="button"
+                          onClick={() => setStudioSlide(idx)}
+                          className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                            idx === studioSlide
+                              ? "border-white bg-[#fffdf8]/95 text-[#1e1d1a] shadow-sm"
+                              : "border-transparent bg-[#fffdf8]/55 text-[#6f6a5f] hover:bg-[#fffdf8]/85"
+                          }`}
+                        >
+                          {slide.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={loadDashboard}
+                      disabled={refreshing}
+                      className="bq-glass-pill absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-semibold text-[#3c382f] transition hover:bg-white disabled:opacity-60"
+                    >
+                      <RefreshCw size={13} className={refreshing ? "bq-spin" : ""} />
+                      {refreshing ? "Syncing…" : "Refresh live data"}
+                    </button>
+                  </div>
+                </div>
+              </>
+            );
+          })()}
         </div>
       </div>
 
@@ -581,508 +687,4 @@ function AdminOverview({ token, userName, rangeDays, onSummaryLoaded, onNavigate
 
 function PersonAvatar({ name, image, className = "" }) {
   return <span className={className}><span className="sa-overview__avatar-initial" aria-hidden="true">{(name || "U").trim().slice(0, 1).toUpperCase()}</span>{image && <img src={apiAssetUrl(image)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} />}</span>;
-}
-
-function ContactDataTool() {
-  const { session } = useAuth();
-  const [plainValue, setPlainValue] = useState("");
-  const [encryptedValue, setEncryptedValue] = useState("");
-  const [decryptedInput, setDecryptedInput] = useState("");
-  const [decryptedValue, setDecryptedValue] = useState("");
-  const [working, setWorking] = useState("");
-
-  const runAction = async (action, value) => {
-    setWorking(action);
-    try {
-      const response = await apiRequest(`/admin/contact-data/${action}`, {
-        method: "POST",
-        token: session.accessToken,
-        body: { value },
-      });
-      if (action === "encrypt") setEncryptedValue(response.data.value);
-      else setDecryptedValue(response.data.value);
-      notifySuccess(action === "encrypt" ? "Value encrypted successfully." : "Value decrypted successfully.");
-    } catch (error) {
-      if (!error.notificationShown) notifyError(error.message || `Could not ${action} this value.`);
-    } finally {
-      setWorking("");
-    }
-  };
-
-  const copyValue = async (value) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      notifySuccess("Copied to clipboard.");
-    } catch {
-      notifyError("Could not copy this value. Select and copy it manually.");
-    }
-  };
-
-  return (
-    <div className="blinq-crypto-page">
-      <header className="blinq-qr-heading">
-        <div>
-          <p className="blinq-qr-eyebrow">SUPER ADMIN / SECURITY</p>
-          <h2>Encrypt or decrypt a value</h2>
-          <p>Use Blinq’s server-side contact data encryption format.</p>
-        </div>
-        <span className="blinq-qr-heading-icon"><LockKeyhole size={23} /></span>
-      </header>
-
-      <div className="blinq-crypto-grid">
-        <section className="blinq-qr-form-card">
-          <div className="blinq-qr-card-heading"><span className="blinq-qr-step">01</span><div><h3>Encrypt a value</h3><p>Enter plain text to create an encrypted value.</p></div></div>
-          <label className="blinq-crypto-field"><span>Plain text</span><textarea rows={4} maxLength={10000} value={plainValue} onChange={(event) => { setPlainValue(event.target.value); setEncryptedValue(""); }} placeholder="Email, phone, or other text" /></label>
-          <button className="blinq-crypto-action" type="button" disabled={!plainValue.trim() || Boolean(working)} onClick={() => runAction("encrypt", plainValue)}>{working === "encrypt" ? "Encrypting…" : "Encrypt"}</button>
-          {encryptedValue && <div className="blinq-crypto-result"><label className="blinq-crypto-field"><span>Encrypted value</span><textarea rows={4} readOnly value={encryptedValue} /></label><button className="blinq-crypto-copy" type="button" onClick={() => copyValue(encryptedValue)}><Copy size={15} /> Copy</button></div>}
-        </section>
-
-        <section className="blinq-qr-preview-card blinq-crypto-card">
-          <div className="blinq-qr-card-heading"><span className="blinq-qr-step">02</span><div><h3>Decrypt a value</h3><p>Paste a Blinq encrypted value to reveal its text.</p></div></div>
-          <label className="blinq-crypto-field"><span>Encrypted text</span><textarea rows={4} maxLength={10000} value={decryptedInput} onChange={(event) => { setDecryptedInput(event.target.value); setDecryptedValue(""); }} placeholder="enc:v1:…" /></label>
-          <button className="blinq-crypto-action" type="button" disabled={!decryptedInput.trim() || Boolean(working)} onClick={() => runAction("decrypt", decryptedInput)}>{working === "decrypt" ? "Decrypting…" : "Decrypt"}</button>
-          {decryptedValue && <div className="blinq-crypto-result"><label className="blinq-crypto-field"><span>Decrypted value</span><textarea rows={4} readOnly value={decryptedValue} /></label><button className="blinq-crypto-copy" type="button" onClick={() => copyValue(decryptedValue)}><Copy size={15} /> Copy</button></div>}
-        </section>
-      </div>
-    </div>
-  );
-}
-
-const initialProfile = {
-  name: "",
-  email: "",
-  phone: "",
-  phoneCountryCode: "+91",
-  profilePhoto: "",
-};
-
-function PasswordField({
-  label,
-  value,
-  onChange,
-  autoComplete,
-}) {
-  const [visible, setVisible] = useState(false);
-
-  return (
-    <label className="gr-profile-field">
-      <span>{label}</span>
-
-      <div className="gr-profile-password">
-        <input
-          type={visible ? "text" : "password"}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          autoComplete={autoComplete}
-          required
-          minLength={label === "New password" ? 8 : undefined}
-        />
-
-        <button
-          type="button"
-          onClick={() => setVisible((v) => !v)}
-        >
-          {visible ? "Hide" : "Show"}
-        </button>
-      </div>
-    </label>
-  );
-}
-
-function SuperAdminProfile({ onProfileChange }) {
-  const { session, setSession } = useAuth();
-
-  const [profile, setProfile] = useState(initialProfile);
-
-  const [loading, setLoading] = useState(true);
-
-  const [savingProfile, setSavingProfile] = useState(false);
-
-  const [uploadingPhoto, setUploadingPhoto] = useState(false);
-
-  const [changingPassword, setChangingPassword] = useState(false);
-
-  const [profileMessage, setProfileMessage] =
-    useNotificationMessage("success");
-
-  const [profileError, setProfileError] =
-    useNotificationMessage("error");
-
-  const [photoMessage, setPhotoMessage] =
-    useNotificationMessage("success");
-
-  const [photoError, setPhotoError] =
-    useNotificationMessage("error");
-
-  const [passwordMessage, setPasswordMessage] =
-    useNotificationMessage("success");
-
-  const [passwordError, setPasswordError] =
-    useNotificationMessage("error");
-
-  const [passwords, setPasswords] = useState({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
-  });
-
-  const previewUrl = apiAssetUrl(profile.profilePhoto);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    (async () => {
-      try {
-        const res = await apiRequest("/users/profile", {
-          token: session?.accessToken,
-        });
-
-        if (!cancelled) {
-          setProfile({
-            ...initialProfile,
-            ...res.data,
-          });
-        }
-      } catch (e) {
-        if (!cancelled) {
-          setProfileError(e.message || "Could not load profile.");
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [session?.accessToken]);
-
-  function syncSession(next) {
-    onProfileChange?.(next);
-    setProfile({
-      ...initialProfile,
-      ...next,
-    });
-
-    setSession({
-      ...session,
-      user: {
-        ...session?.user,
-        ...next,
-      },
-    });
-  }
-
-  async function saveProfile(e) {
-    e.preventDefault();
-
-    setSavingProfile(true);
-    setProfileError("");
-    setProfileMessage("");
-
-    try {
-      const res = await apiRequest("/users/profile", {
-        method: "PATCH",
-        token: session?.accessToken,
-        body: {
-          name: profile.name,
-          email: profile.email,
-          phone: profile.phone,
-          phoneCountryCode: profile.phoneCountryCode,
-        },
-      });
-
-      syncSession(res.data);
-      setProfileMessage("Profile details saved.");
-    } catch (e) {
-      setProfileError(e.message || "Could not save profile.");
-    } finally {
-      setSavingProfile(false);
-    }
-  }
-
-  async function applyPhoto(selection) {
-    setUploadingPhoto(true);
-    setPhotoError("");
-    setPhotoMessage("");
-
-    try {
-      if (selection.file) {
-        const fd = new FormData();
-
-        fd.append("photo", selection.file);
-
-        const res = await apiRequest("/users/profile/photo", {
-          method: "POST",
-          token: session?.accessToken,
-          body: fd,
-        });
-
-        syncSession(res.data);
-      } else {
-        const res = await apiRequest("/users/profile", {
-          method: "PATCH",
-          token: session?.accessToken,
-          body: {
-            profilePhoto: selection.url,
-          },
-        });
-
-        syncSession(res.data);
-      }
-
-      setPhotoMessage("Profile photo updated.");
-    } catch (e) {
-      setPhotoError(e.message || "Could not update photo.");
-    } finally {
-      setUploadingPhoto(false);
-    }
-  }
-
-  async function changePassword(e) {
-    e.preventDefault();
-
-    setPasswordError("");
-    setPasswordMessage("");
-
-    if (passwords.newPassword !== passwords.confirmPassword) {
-      return setPasswordError("New passwords do not match.");
-    }
-
-    if (passwords.newPassword.length < 8) {
-      return setPasswordError(
-        "Password must be at least 8 characters."
-      );
-    }
-
-    setChangingPassword(true);
-
-    try {
-      const res = await apiRequest("/users/profile/password", {
-        method: "PATCH",
-        token: session?.accessToken,
-        body: {
-          currentPassword: passwords.currentPassword,
-          newPassword: passwords.newPassword,
-        },
-      });
-
-      setPasswords({
-        currentPassword: "",
-        newPassword: "",
-        confirmPassword: "",
-      });
-
-      setPasswordMessage(
-        res.message || "Password changed successfully."
-      );
-    } catch (e) {
-      setPasswordError(e.message || "Could not change password.");
-    } finally {
-      setChangingPassword(false);
-    }
-  }
-
-  if (loading) {
-    return (
-      <Loader
-        variant="inline"
-        label="Loading your profile..."
-      />
-    );
-  }
-
-  return (
-    <div className="gr-profile-page">
-      {/* PROFILE PHOTO */}
-      <section className="gr-panel gr-profile-panel">
-        <div className="gr-profile-section-heading">
-          <div>
-            <h3>Profile photo</h3>
-            <p>Your account profile image.</p>
-          </div>
-        </div>
-
-        <div className="gr-profile-photo-form">
-          <div className="gr-profile-photo-preview">
-            {previewUrl ? (
-              <img src={previewUrl} alt="Profile preview" />
-            ) : (
-              <span>
-                {profile.name?.slice(0, 1)?.toUpperCase() || "U"}
-              </span>
-            )}
-          </div>
-
-          <div className="gr-profile-photo-controls">
-            <MediaPicker
-              value={profile.profilePhoto}
-              category="profile"
-              label={uploadingPhoto ? "Saving photo…" : "Choose photo"}
-              disabled={uploadingPhoto}
-              onApply={applyPhoto}
-              supportingText="Upload a photo, paste a link, or choose an avatar."
-            />
-
-            <small>JPG, PNG or WebP. Max 5 MB.</small>
-          </div>
-        </div>
-
-        {photoMessage && (
-          <p className="gr-profile-message">{photoMessage}</p>
-        )}
-
-        {photoError && (
-          <p className="gr-profile-error">{photoError}</p>
-        )}
-      </section>
-
-      {/* PERSONAL DETAILS */}
-      <section className="gr-panel gr-profile-panel">
-        <div className="gr-profile-section-heading">
-          <div>
-            <h3>Personal details</h3>
-            <p>Update your account contact information.</p>
-          </div>
-        </div>
-
-        <form className="gr-profile-form" onSubmit={saveProfile}>
-          <label className="gr-profile-field">
-            <span>Full name</span>
-
-            <input
-              value={profile.name || ""}
-              onChange={(e) =>
-                setProfile({
-                  ...profile,
-                  name: e.target.value,
-                })
-              }
-              autoComplete="name"
-              required
-            />
-          </label>
-
-          <label className="gr-profile-field">
-            <span>Email address</span>
-
-            <input
-              type="email"
-              value={profile.email || ""}
-              onChange={(e) =>
-                setProfile({
-                  ...profile,
-                  email: e.target.value,
-                })
-              }
-              autoComplete="email"
-              required
-            />
-          </label>
-
-          <label className="gr-profile-field">
-            <span>Phone number</span>
-
-            <PhoneNumberInput value={profile.phone} countryCode={profile.phoneCountryCode} onValueChange={(phone) => setProfile((current) => ({ ...current, phone }))} onCountryCodeChange={(phoneCountryCode) => setProfile((current) => ({ ...current, phoneCountryCode }))} autoComplete="tel-national" placeholder="Add a phone number" />
-          </label>
-
-          <div className="gr-profile-form-actions">
-            {profileMessage && (
-              <p className="gr-profile-message">
-                {profileMessage}
-              </p>
-            )}
-
-            {profileError && (
-              <p className="gr-profile-error">
-                {profileError}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              className="gr-profile-primary"
-              disabled={savingProfile}
-            >
-              {savingProfile ? "Saving…" : "Save profile"}
-            </button>
-          </div>
-        </form>
-      </section>
-
-      {/* CHANGE PASSWORD */}
-      <section className="gr-panel gr-profile-panel">
-        <div className="gr-profile-section-heading">
-          <div>
-            <h3>Change password</h3>
-            <p>Use a password of at least 8 characters.</p>
-          </div>
-        </div>
-
-        <form className="gr-profile-form" onSubmit={changePassword}>
-          <PasswordField
-            label="Current password"
-            value={passwords.currentPassword}
-            onChange={(v) =>
-              setPasswords({
-                ...passwords,
-                currentPassword: v,
-              })
-            }
-            autoComplete="current-password"
-          />
-
-          <PasswordField
-            label="New password"
-            value={passwords.newPassword}
-            onChange={(v) =>
-              setPasswords({
-                ...passwords,
-                newPassword: v,
-              })
-            }
-            autoComplete="new-password"
-          />
-
-          <PasswordField
-            label="Confirm new password"
-            value={passwords.confirmPassword}
-            onChange={(v) =>
-              setPasswords({
-                ...passwords,
-                confirmPassword: v,
-              })
-            }
-            autoComplete="new-password"
-          />
-
-          <div className="gr-profile-form-actions">
-            {passwordMessage && (
-              <p className="gr-profile-message">
-                {passwordMessage}
-              </p>
-            )}
-
-            {passwordError && (
-              <p className="gr-profile-error">
-                {passwordError}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              className="gr-profile-primary"
-              disabled={changingPassword}
-            >
-              {changingPassword
-                ? "Changing…"
-                : "Change password"}
-            </button>
-          </div>
-        </form>
-      </section>
-    </div>
-  );
 }

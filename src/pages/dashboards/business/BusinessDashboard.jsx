@@ -1,143 +1,1783 @@
-import { confirmAction, useNotificationMessage } from '../../../common/notifications.js';
+import { useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import {
+  Award,
+  BarChart3,
+  Bookmark,
+  Briefcase,
+  Building2,
+  Check,
+  Download,
+  ExternalLink,
+  Eye,
+  FileText,
+  Globe,
+  GraduationCap,
+  HelpCircle,
+  Home,
+  Image as ImageIcon,
+  Inbox,
+  Mail,
+  MessageSquareQuote,
+  MousePointerClick,
+  Newspaper,
+  Plus,
+  QrCode,
+  Receipt,
+  RefreshCw,
+  Share2,
+  Sparkles,
+  Trash2,
+  Upload,
+  User,
+  UserPlus,
+  Users,
+  Video,
+} from "lucide-react";
 
-import { getAccentTextColor, getReadableAccent } from "./profileDesign.js";
-import { apiAssetUrl } from "../../../api/client.js";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { apiRequest } from "../../../api/client.js";
+import { apiAssetUrl, apiRequest } from "../../../api/client.js";
 import { useAuth } from "../../../auth/AuthContext.jsx";
+import {
+  confirmAction,
+  notifyError,
+  notifySuccess,
+} from "../../../common/notifications.js";
 import MediaPicker from "../../../components/MediaPicker.jsx";
-import PackageCardMarketplace from "../../../components/PackageCardMarketplace.jsx";
-import { profileColors, templateOptions } from "./profileDesign.js";
+import OpeningHoursEditor from "../../../components/common/OpeningHoursEditor.jsx";
+import {
+  DynamicBuilderPanel,
+  DynamicProfileView,
+  QuickTourOverlay,
+  normalizeBuilderConfig,
+  syncBuilderIntoProfile,
+} from "../../../components/profile-builder/index.js";
+import {
+  CompanyServicesEditor,
+  MapsAndDirectionsEditor,
+  ServiceAreasEditor,
+} from "../../../components/common/LocationExtrasEditor.jsx";
 import Loader from "../../../components/common/Loader.jsx";
-import DigitalProfileLeads from "../DigitalProfileLeads.jsx";
+import SEO from "../../../components/common/SEO.jsx";
 import PhoneNumberInput from "../../../components/common/PhoneNumberInput.jsx";
-import "./BusinessDashboard.css";
+import {
+  DashboardShell,
+  MobilePreviewFrame,
+  PageHeader,
+  PlanDetailsPanel,
+  PrimaryButton,
+  ProgressListCard,
+  SecondaryButton,
+  StatusPill,
+  SummaryStatCard,
+  TrendAreaCard,
+} from "../../../components/dashboard-shell/index.js";
+import {
+  getAccentTextColor,
+  getReadableAccent,
+  profileColors,
+  templateOptions,
+} from "./profileDesign.js";
+import DigitalProfileLeads from "../DigitalProfileLeads.jsx";
 import DashboardHome from "../DashboardHome.jsx";
 
-const configs = {
-  business: { title: "Business Profile", icon: "▰", subtitle: "Manage your company profile and individual team member pages.", fields: [["Your display name", "displayName"], ["Your designation", "designation"], ["Professional bio", "bio", "textarea"], ["Work email", "contactEmail", "email"], ["Phone", "contactPhone", "tel"], ["Skills and expertise", "skillsText", "textarea"], ["Relevant links", "linksText", "textarea"]], sections: ["experience", "education", "services", "socialLinks", "customLinks", "ctas", "gallery", "videos", "embeds", "files", "faqs", "testimonials", "customFields", "languages"] }
-};
-const companySocialPlatforms = ["Instagram", "YouTube", "TikTok", "X", "Threads", "Snapchat", "Twitch", "Facebook", "LinkedIn", "Pinterest", "Discord", "Spotify", "SoundCloud", "GitHub", "Apple Music"];
-const companyDocumentTypes = ["Company Profile / Brochure", "Pitch Deck / Investor Deck", "Product Catalog", "Portfolio", "Resume / CV (PDF)", "Client Testimonials", "Service Menu / Rate Card", "Awards & Recognition", "Work Samples / Case Studies", "Training Certificates", "Recommendation Letters", "GST Certificate", "ISO / Compliance Certificates", "User Manuals", "Others"];
+const productSlug = "business-profile";
+const kind = "business";
+const packageTemplates = templateOptions[kind];
+
+const companySocialPlatforms = [
+  "Instagram",
+  "YouTube",
+  "TikTok",
+  "X",
+  "Threads",
+  "Snapchat",
+  "Twitch",
+  "Facebook",
+  "LinkedIn",
+  "Pinterest",
+  "Discord",
+  "Spotify",
+  "SoundCloud",
+  "GitHub",
+  "Apple Music",
+];
+
+const companyDocumentTypes = [
+  "Company Profile / Brochure",
+  "Pitch Deck / Investor Deck",
+  "Product Catalog",
+  "Portfolio",
+  "Resume / CV (PDF)",
+  "Client Testimonials",
+  "Service Menu / Rate Card",
+  "Awards & Recognition",
+  "Work Samples / Case Studies",
+  "Training Certificates",
+  "Recommendation Letters",
+  "GST Certificate",
+  "ISO / Compliance Certificates",
+  "User Manuals",
+  "Others",
+];
 
 const collectionConfig = {
-  socialLinks: ["platform", "url"], customLinks: ["label", "url"], ctas: ["label", "url", "description"], gallery: ["title", "image", "caption"], videos: ["title", "url"], embeds: ["title", "url", "type"], files: ["title", "url", "type"], services: ["title", "description", "bookingUrl"], faqs: ["question", "answer"], testimonials: ["name", "role", "quote"], customFields: ["label", "value"], products: ["name", "description", "price", "url", "image"], openingHours: ["day", "open", "close"], socialPosts: ["platform", "title", "url", "thumbnail"], experience: ["role", "company", "from", "to", "city", "state", "country", "zip", "phone", "website", "description"], education: ["qualification", "school", "from", "to", "specialization", "marks", "description"], skills: ["name"], certifications: ["name", "issuer", "issuedDate", "expirationDate", "certificateNumber", "certificateUrl", "organizationUrl", "description", "certificateImage"], portfolio: ["title", "url", "image", "description"], tagActions: ["label", "url"], languages: ["language"]
+  experience: [
+    "role",
+    "company",
+    "from",
+    "to",
+    "city",
+    "state",
+    "country",
+    "zip",
+    "phone",
+    "website",
+    "description",
+  ],
+  education: [
+    "qualification",
+    "school",
+    "from",
+    "to",
+    "specialization",
+    "marks",
+    "description",
+  ],
+  certifications: [
+    "name",
+    "issuer",
+    "issuedDate",
+    "expirationDate",
+    "certificateNumber",
+    "certificateUrl",
+    "organizationUrl",
+    "description",
+    "certificateImage",
+  ],
 };
-const sectionTitles = { socialLinks: "Social media links", customLinks: "Custom links", ctas: "Custom CTA buttons", gallery: "Photo gallery", videos: "Video embeds", embeds: "Maps, forms & widgets", files: "Drive and file links", services: "Services list", faqs: "Frequently asked questions", testimonials: "Testimonials", customFields: "Custom fields", products: "Products catalogue", openingHours: "Weekly opening hours", socialPosts: "Social posts feed", experience: "Work experience", education: "Education and qualifications", skills: "Skills and expertise", certifications: "Certifications and documents", portfolio: "Portfolio and projects", tagActions: "Tag actions", languages: "Profile languages" };
-function ListSection({ name, items = [], onChange, readOnly, applyMedia }) {
+
+const sectionMeta = {
+  experience: {
+    title: "Work experience",
+    subtitle: "Roles and career milestones shown on your public profile.",
+    icon: Briefcase,
+    iconBg: "bg-[#fef0b8] text-[#92400e]",
+  },
+  education: {
+    title: "Education & qualifications",
+    subtitle: "Degrees, diplomas, and academic credentials.",
+    icon: GraduationCap,
+    iconBg: "bg-[#dbeafe] text-[#1d4ed8]",
+  },
+  certifications: {
+    title: "Certifications & documents",
+    subtitle: "Verified certificates, licenses, and supporting images.",
+    icon: Award,
+    iconBg: "bg-[#dff5e8] text-[#059669]",
+  },
+};
+
+const inputClass =
+  "w-full rounded-[14px] border border-[#e3dac6] bg-[#fffdf8] px-3.5 py-2.5 text-[13.5px] font-medium text-[#1e1d1a] placeholder-[#9c9485] outline-none transition focus:border-[#eab308] focus:bg-white focus:ring-2 focus:ring-[#fde68a]/40";
+
+const labelClass =
+  "flex flex-col gap-1.5 text-[12.5px] font-semibold text-[#3c382f]";
+
+function ListSectionCard({ name, items = [], onChange, applyMedia, uploading }) {
   const fields = collectionConfig[name] || ["title", "url"];
+  const meta = sectionMeta[name];
+  const Icon = meta.icon;
   const currentYear = new Date().getFullYear();
-  const yearOptions = Array.from({ length: currentYear - 1949 }, (_, index) => currentYear - index);
-  const add = () => onChange(name, [...items, Object.fromEntries(fields.map((field) => [field, ""]))]);
-  const update = (index, field, value) => onChange(name, items.map((item, itemIndex) => itemIndex === index ? { ...item, [field]: value } : item));
-  return <section className="dp-collection"><div className="dp-collection__heading"><div><h3>{sectionTitles[name] || name}</h3><p>Shown on your public profile when provided.</p></div>{!readOnly && <button type="button" className="dp-small-button" onClick={add}>＋ Add item</button>}</div>
-    {items.length ? <div className="dp-collection__list">{items.map((item, index) => <article className="dp-collection__item" key={item._id || index}><header><b>{item[fields[0]] || `${sectionTitles[name] || name} ${index + 1}`}</b>{!readOnly && <button type="button" className="dp-row-remove" aria-label={`Remove ${sectionTitles[name]} item ${index + 1}`} onClick={async () => { if (await confirmAction({ title: `Remove ${sectionTitles[name] || "this item"}?`, message: "This item will be removed from your profile draft.", confirmLabel: "Remove item", tone: "danger" })) onChange(name, items.filter((_, itemIndex) => itemIndex !== index)); }}>Remove</button>}</header><div className="dp-collection__fields">{fields.map((field) => {
-      const label = field.replace(/([A-Z])/g, " $1").replace(/^./, (letter) => letter.toUpperCase());
-      const wide = ["description", "quote", "answer", "caption", "certificateImage"].includes(field);
-      const dateValue = item[field] ? String(item[field]).slice(0, 10) : "";
-      let control;
-      if (name === "certifications" && field === "certificateImage") {
-        control = <MediaPicker value={item[field]} category="profile" disabled={readOnly} onApply={(selection) => applyMedia(`certificate:${index}`, selection)} supportingText="Upload the certificate image or choose an image." />;
-      } else if (name === "certifications" && ["issuedDate", "expirationDate"].includes(field)) {
-        control = <input type="date" value={dateValue} disabled={readOnly} onChange={(event) => update(index, field, event.target.value)} />;
-      } else if (["experience", "education"].includes(name) && ["from", "to"].includes(field)) {
-        control = <select value={item[field] || ""} disabled={readOnly} onChange={(event) => update(index, field, event.target.value)}><option value="">Select year</option>{field === "to" && <option value="Present">Present</option>}{yearOptions.map((year) => <option key={year} value={year}>{year}</option>)}</select>;
-      } else if (["description", "quote", "answer", "caption"].includes(field)) {
-        control = <textarea rows={2} value={item[field] || ""} disabled={readOnly} onChange={(event) => update(index, field, event.target.value)} />;
-      } else if (field === "phone") {
-        control = <PhoneNumberInput value={item.phone} countryCode={item.phoneCountryCode} onValueChange={(value) => update(index, "phone", value)} onCountryCodeChange={(value) => update(index, "phoneCountryCode", value)} disabled={readOnly} />;
-      } else {
-        control = <input type={field.toLowerCase().includes("url") || field === "image" || field === "thumbnail" ? "url" : "text"} value={item[field] || ""} disabled={readOnly} onChange={(event) => update(index, field, event.target.value)} />;
-      }
-      return <label className={`dp-field ${wide ? "dp-field--wide" : ""}`} key={field}><span>{label}</span>{control}</label>;
-    })}</div></article>)}</div> : <p className="dp-empty">No items yet. Add one to show it on your profile.</p>}
-  </section>;
+  const yearOptions = Array.from(
+    { length: currentYear - 1949 },
+    (_, index) => currentYear - index
+  );
+
+  const add = () =>
+    onChange(name, [
+      ...items,
+      Object.fromEntries(fields.map((field) => [field, ""])),
+    ]);
+
+  const update = (index, field, value) =>
+    onChange(
+      name,
+      items.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, [field]: value } : item
+      )
+    );
+
+  return (
+    <article className="bq-bento flex flex-col gap-4 p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${meta.iconBg}`}
+          >
+            <Icon size={18} />
+          </span>
+          <div>
+            <h2 className="text-[16.5px] font-bold text-[#1e1d1a]">
+              {meta.title}
+            </h2>
+            <p className="text-[12.5px] text-[#6f6a5f]">{meta.subtitle}</p>
+          </div>
+        </div>
+        <SecondaryButton onClick={add}>
+          <Plus size={15} /> Add item
+        </SecondaryButton>
+      </div>
+
+      {items.length ? (
+        <div className="flex flex-col gap-3">
+          {items.map((item, index) => (
+            <div
+              key={item._id || index}
+              className="flex flex-col gap-3 rounded-2xl border border-[#ece4d2] bg-[#f8f3e6]/75 p-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <strong className="truncate text-[13.5px] font-bold text-[#1e1d1a]">
+                  {item[fields[0]] || `${meta.title} ${index + 1}`}
+                </strong>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const ok = await confirmAction({
+                      title: `Remove ${meta.title}?`,
+                      message:
+                        "This item will be removed from your profile draft.",
+                      confirmLabel: "Remove item",
+                      tone: "danger",
+                    });
+                    if (ok) {
+                      onChange(
+                        name,
+                        items.filter((_, itemIndex) => itemIndex !== index)
+                      );
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#f3c5c5] bg-[#fdf0f0] px-2.5 py-1 text-[11.5px] font-semibold text-[#b91c1c] transition hover:bg-[#fbe1e1]"
+                >
+                  <Trash2 size={12} /> Remove
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {fields.map((field) => {
+                  const label = field
+                    .replace(/([A-Z])/g, " $1")
+                    .replace(/^./, (l) => l.toUpperCase());
+                  const wide = [
+                    "description",
+                    "quote",
+                    "answer",
+                    "caption",
+                    "certificateImage",
+                  ].includes(field);
+                  const dateValue = item[field]
+                    ? String(item[field]).slice(0, 10)
+                    : "";
+
+                  if (name === "certifications" && field === "certificateImage") {
+                    return (
+                      <div
+                        key={field}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e3dac6] bg-[#fffdf8] p-3 md:col-span-2"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#f4ede0] text-[#6f6a5f]">
+                            {item[field] ? (
+                              <img
+                                src={apiAssetUrl(item[field])}
+                                alt={item.name || "Certificate"}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <Award size={18} />
+                            )}
+                          </span>
+                          <span className="text-[12.5px] font-semibold text-[#595449]">
+                            Certificate image
+                          </span>
+                        </div>
+                        <MediaPicker
+                          value={item[field]}
+                          category="profile"
+                          compact
+                          disabled={uploading}
+                          label={uploading ? "Uploading…" : "Choose image"}
+                          onApply={(selection) =>
+                            applyMedia(`certificate:${index}`, selection)
+                          }
+                          supportingText=""
+                        />
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <label
+                      key={field}
+                      className={`${labelClass} ${wide ? "md:col-span-2" : ""}`}
+                    >
+                      <span>{label}</span>
+                      {name === "certifications" &&
+                      ["issuedDate", "expirationDate"].includes(field) ? (
+                        <input
+                          type="date"
+                          value={dateValue}
+                          onChange={(event) =>
+                            update(index, field, event.target.value)
+                          }
+                          className={inputClass}
+                        />
+                      ) : ["experience", "education"].includes(name) &&
+                        ["from", "to"].includes(field) ? (
+                        <select
+                          value={item[field] || ""}
+                          onChange={(event) =>
+                            update(index, field, event.target.value)
+                          }
+                          className={inputClass}
+                        >
+                          <option value="">Select year</option>
+                          {field === "to" && (
+                            <option value="Present">Present</option>
+                          )}
+                          {yearOptions.map((year) => (
+                            <option key={year} value={year}>
+                              {year}
+                            </option>
+                          ))}
+                        </select>
+                      ) : ["description", "quote", "answer", "caption"].includes(
+                          field
+                        ) ? (
+                        <textarea
+                          rows={2}
+                          value={item[field] || ""}
+                          onChange={(event) =>
+                            update(index, field, event.target.value)
+                          }
+                          className={`${inputClass} resize-y`}
+                        />
+                      ) : field === "phone" ? (
+                        <PhoneNumberInput
+                          value={item.phone}
+                          countryCode={item.phoneCountryCode}
+                          onValueChange={(value) =>
+                            update(index, "phone", value)
+                          }
+                          onCountryCodeChange={(value) =>
+                            update(index, "phoneCountryCode", value)
+                          }
+                        />
+                      ) : (
+                        <input
+                          type={
+                            field.toLowerCase().includes("url") ||
+                            field === "image" ||
+                            field === "thumbnail"
+                              ? "url"
+                              : "text"
+                          }
+                          value={item[field] || ""}
+                          onChange={(event) =>
+                            update(index, field, event.target.value)
+                          }
+                          className={inputClass}
+                        />
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-dashed border-[#dfd6c1] bg-[#f8f3e6]/60 px-4 py-6 text-center text-[13px] text-[#6f6a5f]">
+          No items yet. Click &ldquo;Add item&rdquo; to show it on your profile.
+        </div>
+      )}
+    </article>
+  );
 }
 
-function ScalarFields({ fields, data, onChange, readOnly = false }) {
-  return <div className="dp-fields">{fields.map(([label, key, type = "text"]) => <label className={`dp-field ${type === "textarea" ? "dp-field--wide" : ""}`} key={key}><span>{label}</span>{type === "textarea" ? <textarea rows={4} value={data[key] || ""} disabled={readOnly} onChange={(event) => onChange(key, event.target.value)} /> : type === "tel" ? <PhoneNumberInput value={data[key]} countryCode={data[`${key}CountryCode`]} onValueChange={(value) => onChange(key, value)} onCountryCodeChange={(value) => onChange(`${key}CountryCode`, value)} disabled={readOnly} /> : <input type={type} value={data[key] || ""} disabled={readOnly} onChange={(event) => onChange(key, event.target.value)} />}</label>)}</div>;
-}
-
-function CompanyDetailsForm({ company, updateCompany, members, applyMedia, uploadDocument, uploading, slugState }) {
-  const [documentDraft, setDocumentDraft] = useState({ documentType: "", label: "", file: null });
+function CompanyDetailsSection({
+  company,
+  updateCompany,
+  members,
+  applyMedia,
+  uploadDocument,
+  uploading,
+  slugState,
+}) {
+  const [documentDraft, setDocumentDraft] = useState({
+    documentType: "",
+    label: "",
+    file: null,
+  });
   const [documentBusy, setDocumentBusy] = useState(false);
-  const addItem = (key, seed) => updateCompany(key, [...(company[key] || []), seed]);
-  const updateItem = (key, index, field, value) => updateCompany(key, (company[key] || []).map((row, i) => i === index ? { ...row, [field]: value } : row));
+
+  const addItem = (key, seed) =>
+    updateCompany(key, [...(company[key] || []), seed]);
+  const updateItem = (key, index, field, value) =>
+    updateCompany(
+      key,
+      (company[key] || []).map((row, i) =>
+        i === index ? { ...row, [field]: value } : row
+      )
+    );
   const removeItem = async (key, index) => {
-    if (!(await confirmAction({ title: "Remove this company item?", message: "This content will be removed from the company profile draft.", confirmLabel: "Remove item", tone: "danger" }))) return;
-    updateCompany(key, (company[key] || []).filter((_, i) => i !== index));
+    const ok = await confirmAction({
+      title: "Remove this company item?",
+      message: "This content will be removed from the company profile draft.",
+      confirmLabel: "Remove item",
+      tone: "danger",
+    });
+    if (ok) {
+      updateCompany(
+        key,
+        (company[key] || []).filter((_, i) => i !== index)
+      );
+    }
   };
-  const field = (label, value, onChange, opts = {}) => <label className={`dp-field ${opts.wide ? "dp-field--wide" : ""}`} key={label}><span>{label}</span>{opts.textarea ? <textarea rows={opts.rows || 3} value={value || ""} onChange={(event) => onChange(event.target.value)} /> : opts.type === "tel" ? <PhoneNumberInput value={value} countryCode={opts.countryCode} onValueChange={onChange} onCountryCodeChange={opts.onCountryCodeChange} /> : <input type={opts.type || "text"} value={value || ""} onChange={(event) => onChange(event.target.value)} />}</label>;
-  const simpleList = (key, title, fields) => <section className="dp-card dp-section" key={key}><div className="dp-section-heading"><div><p className="dp-eyebrow">BUSINESS DETAILS</p><h2>{title}</h2></div><button type="button" className="dp-small-button" onClick={() => addItem(key, Object.fromEntries(fields.map((f) => [f, ""]))) }>＋ Add item</button></div>{(company[key] || []).map((item, index) => <div className="dp-company-item-editor" key={item._id || index}><div className="dp-fields">{fields.map((name) => field(name[0].toUpperCase() + name.slice(1), item[name], (value) => updateItem(key, index, name, value), { wide: ["description", "quote"].includes(name), textarea: ["description", "quote"].includes(name), type: name.toLowerCase().includes("url") ? "url" : "text" }))}</div><button type="button" className="dp-row-remove" onClick={() => removeItem(key, index)}>Remove</button></div>)}</section>;
-  const imageList = (key, title, category) => <section className="dp-card dp-section" key={key}><div className="dp-section-heading"><div><p className="dp-eyebrow">BUSINESS DETAILS</p><h2>{title}</h2><p>Upload images to show across company profiles.</p></div><MediaPicker category={category} compact label={uploading ? "Uploading…" : "＋ Upload image"} onApply={(selection) => applyMedia(key, selection)} disabled={uploading} supportingText="Upload or choose an image." /></div><div className="dp-company-media-grid">{(company[key] || []).map((row, index) => { const src = typeof row === "string" ? row : row.image || row.url; return <figure key={row._id || src || index}>{src && <img src={apiAssetUrl(src)} alt={row.title || title} />}<button type="button" className="dp-row-remove" onClick={() => removeItem(key, index)}>Remove</button></figure>; })}</div></section>;
-  return <div className="dp-company-details">
-    <section className="dp-card dp-section"><div className="dp-section-heading"><div><p className="dp-eyebrow">COMPANY PROFILE</p><h2>Business details</h2><p>Shared company information appears on every member’s public profile.</p></div></div><div className="dp-fields">
-      {field("Company name *", company.companyName, (v) => updateCompany("companyName", v))}
-      {field("Company URL slug *", company.slug, (v) => updateCompany("slug", v.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/--+/g, "-").replace(/^-|-$/g, "")))}
-      <div className="dp-field"><span>Public company URL</span><strong>{window.location.host}/{company.slug || "company-slug"}/{"member-slug"}</strong><small>{slugState === "checking" ? "Checking availability…" : slugState === "available" ? "Slug is available." : slugState === "taken" ? "Slug is already in use." : "Use 3–40 lowercase letters, numbers, and hyphens."}</small></div>
-      {field("Company email", company.contact?.email, (v) => updateCompany("contact", { ...(company.contact || {}), email: v }), { type: "email" })}
-      {field("Company phone", company.contact?.phone, (v) => updateCompany("contact", { ...(company.contact || {}), phone: v }), { type: "tel", countryCode: company.contact?.phoneCountryCode, onCountryCodeChange: (v) => updateCompany("contact", { ...(company.contact || {}), phoneCountryCode: v }) })}
-      {field("Website", company.contact?.website, (v) => updateCompany("contact", { ...(company.contact || {}), website: v }), { type: "url" })}
-      {field("Address", company.location?.address, (v) => updateCompany("location", { ...(company.location || {}), address: v }), { wide: true })}
-      {field("City", company.location?.city, (v) => updateCompany("location", { ...(company.location || {}), city: v }))}
-      {field("State", company.location?.state, (v) => updateCompany("location", { ...(company.location || {}), state: v }))}
-      {field("Country", company.location?.country, (v) => updateCompany("location", { ...(company.location || {}), country: v }))}
-      {field("Postal code", company.location?.postalCode, (v) => updateCompany("location", { ...(company.location || {}), postalCode: v }))}
-    </div></section>
-    <section className="dp-card dp-section"><div className="dp-section-heading"><div><p className="dp-eyebrow">BRAND</p><h2>Cover image & tagline</h2></div></div><div className="dp-fields">{field("Tagline", company.tagline, (v) => updateCompany("tagline", v), { wide: true })}<div className="dp-field"><span>Cover image</span><MediaPicker value={company.coverImages?.[0]} category="cover" onApply={(selection) => applyMedia("companyCover", selection)} disabled={uploading} supportingText="Upload or choose a wide cover image." /></div></div></section>
-    <section className="dp-card dp-section"><div className="dp-section-heading"><div><p className="dp-eyebrow">BUSINESS DETAILS</p><h2>Social networks</h2></div><button type="button" className="dp-small-button" onClick={() => addItem("socialLinks", { platform: "Instagram", url: "" })}>＋ Add item</button></div>{(company.socialLinks || []).map((item, index) => <div className="dp-company-item-editor" key={item._id || index}><div className="dp-fields"><label className="dp-field"><span>Platform</span><select value={item.platform || "Instagram"} onChange={(event) => updateItem("socialLinks", index, "platform", event.target.value)}>{companySocialPlatforms.map((platform) => <option key={platform}>{platform}</option>)}</select></label><label className="dp-field"><span>Profile URL</span><input type="url" value={item.url || ""} placeholder="https://" onChange={(event) => updateItem("socialLinks", index, "url", event.target.value)} /></label></div><button type="button" className="dp-row-remove" onClick={() => removeItem("socialLinks", index)}>Remove</button></div>)}</section>
-    <section className="dp-card dp-section"><div className="dp-section-heading"><div><p className="dp-eyebrow">ABOUT</p><h2>About us</h2></div></div><div className="dp-fields">{field("Company description", company.about || company.description, (v) => { updateCompany("about", v); updateCompany("description", v); }, { wide: true, textarea: true, rows: 6 })}</div></section>
-    {imageList("gallery", "Image gallery", "gallery")}
-    <section className="dp-card dp-section"><div className="dp-section-heading"><div><p className="dp-eyebrow">BRAND ASSET</p><h2>Company logo</h2></div></div><MediaPicker value={company.logo} category="business" onApply={(selection) => applyMedia("companyLogo", selection)} disabled={uploading} supportingText="Upload or choose the company logo." /></section>
-    <section className="dp-card dp-section dp-document-vault"><div className="dp-section-heading"><div><p className="dp-eyebrow">BUSINESS DETAILS</p><h2>Document Vault</h2><p>Add company documents that visitors can open from your public profile.</p></div></div><div className="dp-fields"><label className="dp-field dp-field--wide"><span>Document Type</span><select value={documentDraft.documentType} onChange={(event) => setDocumentDraft((current) => ({ ...current, documentType: event.target.value }))}><option value="">Select Document Type</option>{companyDocumentTypes.map((type) => <option key={type}>{type}</option>)}</select></label><label className="dp-field dp-field--wide"><span>Document Label *</span><input required value={documentDraft.label} onChange={(event) => setDocumentDraft((current) => ({ ...current, label: event.target.value }))} placeholder="Enter a document label" /></label><label className="dp-field dp-field--wide"><span>Document File *</span><input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png" onChange={(event) => setDocumentDraft((current) => ({ ...current, file: event.target.files?.[0] || null }))} /><small>PDF, Word, PowerPoint, Excel, JPG, or PNG. Maximum 15 MB.</small></label><button className="dp-primary dp-field--wide" type="button" disabled={documentBusy || uploading || !documentDraft.documentType || !documentDraft.label.trim() || !documentDraft.file} onClick={async () => { setDocumentBusy(true); try { if (await uploadDocument(documentDraft)) setDocumentDraft({ documentType: "", label: "", file: null }); } finally { setDocumentBusy(false); } }}>{documentBusy ? "Uploading…" : "Upload Document"}</button></div>{(company.documents || []).length > 0 && <div className="dp-document-list">{company.documents.map((doc, index) => <article key={doc.url || index}><div><b>{doc.label || doc.title || doc.fileName || "Company document"}</b><span>{doc.documentType || doc.type || "Document"}{doc.fileName ? ` · ${doc.fileName}` : ""}</span></div><a href={apiAssetUrl(doc.url)} target="_blank" rel="noreferrer">Open ↗</a><button type="button" className="dp-row-remove" onClick={async () => { if (await confirmAction({ title: "Remove this document?", message: "The document will be removed from your company profile draft.", confirmLabel: "Remove document", tone: "danger" })) updateCompany("documents", company.documents.filter((_, itemIndex) => itemIndex !== index)); }}>Remove</button></article>)}</div>}</section>
-    {simpleList("videos", "YouTube video gallery", ["title", "url"])}
-    <section className="dp-card dp-section"><div className="dp-section-heading"><div><p className="dp-eyebrow">MY TEAM</p><h2>Company members</h2><p>Manage employee accounts and profile access from the Team tab.</p></div></div><div className="dp-team-list">{members.map((member) => <article className="dp-team-member" key={member._id}><div><b>{member.employeeUserId?.name || "Employee"}</b><span>{member.employeeUserId?.email || member.designation || "Team member"}</span><small>{member.designation || "Team member"}</small></div></article>)}</div></section>
-    {simpleList("articles", "My blogs", ["title", "url", "excerpt", "description"])}
-    <section className="dp-card dp-section"><div className="dp-section-heading"><div><p className="dp-eyebrow">BUSINESS DETAILS</p><h2>Client testimonials</h2></div><button type="button" className="dp-small-button" onClick={() => addItem("testimonials", { name: "", role: "", quote: "", image: "" })}>＋ Add item</button></div>{(company.testimonials || []).map((item, index) => <div className="dp-company-item-editor" key={item._id || index}><div className="dp-fields">{field("Name", item.name, (value) => updateItem("testimonials", index, "name", value))}{field("Role", item.role, (value) => updateItem("testimonials", index, "role", value))}{field("Testimonial", item.quote, (value) => updateItem("testimonials", index, "quote", value), { wide: true, textarea: true })}<div className="dp-field dp-field--wide"><span>Testimonial image</span><MediaPicker value={item.image} category="profile" onApply={(selection) => applyMedia(`companyTestimonial:${index}`, selection)} disabled={uploading} supportingText="Upload the person’s photo or choose an image." /></div></div><button type="button" className="dp-row-remove" onClick={() => removeItem("testimonials", index)}>Remove</button></div>)}</section>
-  </div>;
+
+  const renderSimpleList = (key, title, subtitle, Icon, iconBg, fields) => (
+    <article className="bq-bento flex flex-col gap-4 p-6" key={key}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${iconBg}`}
+          >
+            <Icon size={18} />
+          </span>
+          <div>
+            <h2 className="text-[16.5px] font-bold text-[#1e1d1a]">{title}</h2>
+            <p className="text-[12.5px] text-[#6f6a5f]">{subtitle}</p>
+          </div>
+        </div>
+        <SecondaryButton
+          onClick={() =>
+            addItem(
+              key,
+              Object.fromEntries(fields.map((f) => [f, ""]))
+            )
+          }
+        >
+          <Plus size={15} /> Add item
+        </SecondaryButton>
+      </div>
+
+      {(company[key] || []).length ? (
+        <div className="flex flex-col gap-3">
+          {(company[key] || []).map((item, index) => (
+            <div
+              key={item._id || index}
+              className="flex flex-col gap-3 rounded-2xl border border-[#ece4d2] bg-[#f8f3e6]/75 p-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <strong className="truncate text-[13.5px] font-bold text-[#1e1d1a]">
+                  {item[fields[0]] || `${title} ${index + 1}`}
+                </strong>
+                <button
+                  type="button"
+                  onClick={() => removeItem(key, index)}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#f3c5c5] bg-[#fdf0f0] px-2.5 py-1 text-[11.5px] font-semibold text-[#b91c1c]"
+                >
+                  <Trash2 size={12} /> Remove
+                </button>
+              </div>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {fields.map((name) => {
+                  const isWide = ["description", "quote"].includes(name);
+                  return (
+                    <label
+                      key={name}
+                      className={`${labelClass} ${isWide ? "md:col-span-2" : ""}`}
+                    >
+                      <span>{name[0].toUpperCase() + name.slice(1)}</span>
+                      {isWide ? (
+                        <textarea
+                          rows={2}
+                          value={item[name] || ""}
+                          onChange={(e) =>
+                            updateItem(key, index, name, e.target.value)
+                          }
+                          className={`${inputClass} resize-y`}
+                        />
+                      ) : (
+                        <input
+                          type={
+                            name.toLowerCase().includes("url") ? "url" : "text"
+                          }
+                          value={item[name] || ""}
+                          onChange={(e) =>
+                            updateItem(key, index, name, e.target.value)
+                          }
+                          className={inputClass}
+                        />
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-dashed border-[#dfd6c1] bg-[#f8f3e6]/60 px-4 py-6 text-center text-[13px] text-[#6f6a5f]">
+          No items yet.
+        </div>
+      )}
+    </article>
+  );
+
+  return (
+    <div className="flex flex-col gap-5">
+      {/* Core Company Profile (z-20 for PhoneNumberInput country dropdown) */}
+      <article className="bq-bento relative z-20 flex flex-col gap-5 overflow-visible p-6">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#fef0b8] text-[#92400e]">
+            <Building2 size={18} />
+          </span>
+          <div>
+            <h2 className="text-[17px] font-bold text-[#1e1d1a]">
+              Company details
+            </h2>
+            <p className="text-[12.5px] text-[#6f6a5f]">
+              Shared company information appears on every member&apos;s public profile.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <label className={labelClass}>
+            <span>
+              Company name <span className="text-[#b45309]">*</span>
+            </span>
+            <input
+              value={company.companyName || ""}
+              onChange={(e) => updateCompany("companyName", e.target.value)}
+              className={inputClass}
+            />
+          </label>
+
+          <label className={labelClass}>
+            <span>
+              Company URL slug <span className="text-[#b45309]">*</span>
+            </span>
+            <input
+              value={company.slug || ""}
+              onChange={(e) =>
+                updateCompany(
+                  "slug",
+                  e.target.value
+                    .toLowerCase()
+                    .replace(/[^a-z0-9-]+/g, "-")
+                    .replace(/--+/g, "-")
+                    .replace(/^-|-$/g, "")
+                )
+              }
+              className={inputClass}
+            />
+            <span
+              className={`text-[11.5px] ${
+                slugState === "available"
+                  ? "font-semibold text-[#047857]"
+                  : slugState === "taken" || slugState === "invalid"
+                    ? "font-semibold text-[#b91c1c]"
+                    : "text-[#7a7364]"
+              }`}
+            >
+              {window.location.host}/{company.slug || "company-slug"}/member ·{" "}
+              {slugState === "checking"
+                ? "Checking…"
+                : slugState === "available"
+                  ? "Available"
+                  : slugState === "taken"
+                    ? "Already in use"
+                    : "3–40 lowercase letters, numbers & hyphens"}
+            </span>
+          </label>
+
+          <label className={labelClass}>
+            <span>Company email</span>
+            <input
+              type="email"
+              value={company.contact?.email || ""}
+              onChange={(e) =>
+                updateCompany("contact", {
+                  ...(company.contact || {}),
+                  email: e.target.value,
+                })
+              }
+              className={inputClass}
+            />
+          </label>
+
+          <label className={labelClass}>
+            <span>Company phone</span>
+            <PhoneNumberInput
+              value={company.contact?.phone}
+              countryCode={company.contact?.phoneCountryCode}
+              onValueChange={(v) =>
+                updateCompany("contact", {
+                  ...(company.contact || {}),
+                  phone: v,
+                })
+              }
+              onCountryCodeChange={(v) =>
+                updateCompany("contact", {
+                  ...(company.contact || {}),
+                  phoneCountryCode: v,
+                })
+              }
+            />
+          </label>
+
+          <label className={`${labelClass} md:col-span-2`}>
+            <span>Website</span>
+            <input
+              type="url"
+              value={company.contact?.website || ""}
+              onChange={(e) =>
+                updateCompany("contact", {
+                  ...(company.contact || {}),
+                  website: e.target.value,
+                })
+              }
+              className={inputClass}
+            />
+          </label>
+
+          <label className={`${labelClass} md:col-span-2`}>
+            <span>Address</span>
+            <input
+              value={company.location?.address || ""}
+              onChange={(e) =>
+                updateCompany("location", {
+                  ...(company.location || {}),
+                  address: e.target.value,
+                })
+              }
+              className={inputClass}
+            />
+          </label>
+
+          <label className={labelClass}>
+            <span>City</span>
+            <input
+              value={company.location?.city || ""}
+              onChange={(e) =>
+                updateCompany("location", {
+                  ...(company.location || {}),
+                  city: e.target.value,
+                })
+              }
+              className={inputClass}
+            />
+          </label>
+
+          <label className={labelClass}>
+            <span>State</span>
+            <input
+              value={company.location?.state || ""}
+              onChange={(e) =>
+                updateCompany("location", {
+                  ...(company.location || {}),
+                  state: e.target.value,
+                })
+              }
+              className={inputClass}
+            />
+          </label>
+
+          <label className={labelClass}>
+            <span>Country</span>
+            <input
+              value={company.location?.country || ""}
+              onChange={(e) =>
+                updateCompany("location", {
+                  ...(company.location || {}),
+                  country: e.target.value,
+                })
+              }
+              className={inputClass}
+            />
+          </label>
+
+          <label className={labelClass}>
+            <span>Postal code</span>
+            <input
+              value={company.location?.postalCode || ""}
+              onChange={(e) =>
+                updateCompany("location", {
+                  ...(company.location || {}),
+                  postalCode: e.target.value,
+                })
+              }
+              className={inputClass}
+            />
+          </label>
+        </div>
+      </article>
+
+      {/* Brand Assets & About */}
+      <article className="bq-bento relative z-10 flex flex-col gap-5 p-6">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#dff5e8] text-[#059669]">
+            <ImageIcon size={18} />
+          </span>
+          <div>
+            <h2 className="text-[16.5px] font-bold text-[#1e1d1a]">
+              Brand assets & about
+            </h2>
+            <p className="text-[12.5px] text-[#6f6a5f]">
+              Logo, cover image, tagline, and company overview.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#ece4d2] bg-[#f8f3e6]/75 p-3.5">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bq-avatar-gold text-[18px] font-bold text-[#1e1d1a]">
+                {company.logo ? (
+                  <img
+                    src={apiAssetUrl(company.logo)}
+                    alt="Logo"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Building2 size={20} />
+                )}
+              </span>
+              <span className="truncate text-[13.5px] font-bold text-[#1e1d1a]">
+                Company logo
+              </span>
+            </div>
+            <MediaPicker
+              value={company.logo}
+              category="business"
+              compact
+              label={uploading ? "Uploading…" : "Change"}
+              onApply={(s) => applyMedia("companyLogo", s)}
+              disabled={uploading}
+              supportingText=""
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#ece4d2] bg-[#f8f3e6]/75 p-3.5">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#e9e0cc] text-[#6f6a5f]">
+                {company.coverImages?.[0] ? (
+                  <img
+                    src={apiAssetUrl(
+                      company.coverImages[0]?.image || company.coverImages[0]
+                    )}
+                    alt="Cover"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <ImageIcon size={20} />
+                )}
+              </span>
+              <span className="truncate text-[13.5px] font-bold text-[#1e1d1a]">
+                Cover image
+              </span>
+            </div>
+            <MediaPicker
+              value={company.coverImages?.[0]?.image || company.coverImages?.[0]}
+              category="cover"
+              compact
+              label={uploading ? "Uploading…" : "Change"}
+              onApply={(s) => applyMedia("companyCover", s)}
+              disabled={uploading}
+              supportingText=""
+            />
+          </div>
+        </div>
+
+        <label className={labelClass}>
+          <span>Tagline</span>
+          <input
+            value={company.tagline || ""}
+            onChange={(e) => updateCompany("tagline", e.target.value)}
+            className={inputClass}
+          />
+        </label>
+
+        <label className={labelClass}>
+          <span>About us</span>
+          <textarea
+            rows={4}
+            value={company.about || company.description || ""}
+            onChange={(e) => {
+              updateCompany("about", e.target.value);
+              updateCompany("description", e.target.value);
+            }}
+            className={`${inputClass} resize-y`}
+          />
+        </label>
+      </article>
+
+      {/* Social Networks */}
+      <article className="bq-bento flex flex-col gap-4 p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#dbeafe] text-[#1d4ed8]">
+              <Share2 size={18} />
+            </span>
+            <div>
+              <h2 className="text-[16.5px] font-bold text-[#1e1d1a]">
+                Social networks
+              </h2>
+              <p className="text-[12.5px] text-[#6f6a5f]">
+                Official company channels shown across member profiles.
+              </p>
+            </div>
+          </div>
+          <SecondaryButton
+            onClick={() =>
+              addItem("socialLinks", { platform: "Instagram", url: "" })
+            }
+          >
+            <Plus size={15} /> Add link
+          </SecondaryButton>
+        </div>
+
+        {(company.socialLinks || []).length ? (
+          <div className="flex flex-col gap-3">
+            {(company.socialLinks || []).map((item, index) => (
+              <div
+                key={item._id || index}
+                className="flex flex-wrap items-end gap-3 rounded-2xl border border-[#ece4d2] bg-[#f8f3e6]/75 p-4"
+              >
+                <label className={`${labelClass} min-w-[160px] flex-1`}>
+                  <span>Platform</span>
+                  <select
+                    value={item.platform || "Instagram"}
+                    onChange={(e) =>
+                      updateItem("socialLinks", index, "platform", e.target.value)
+                    }
+                    className={inputClass}
+                  >
+                    {companySocialPlatforms.map((platform) => (
+                      <option key={platform}>{platform}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className={`${labelClass} min-w-[200px] flex-[2]`}>
+                  <span>Profile URL</span>
+                  <input
+                    type="url"
+                    value={item.url || ""}
+                    placeholder="https://"
+                    onChange={(e) =>
+                      updateItem("socialLinks", index, "url", e.target.value)
+                    }
+                    className={inputClass}
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => removeItem("socialLinks", index)}
+                  className="inline-flex h-[42px] items-center gap-1 rounded-xl border border-[#f3c5c5] bg-[#fdf0f0] px-3 text-[12px] font-semibold text-[#b91c1c]"
+                >
+                  <Trash2 size={13} /> Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-[#dfd6c1] bg-[#f8f3e6]/60 px-4 py-6 text-center text-[13px] text-[#6f6a5f]">
+            No social networks added yet.
+          </div>
+        )}
+      </article>
+
+      {/* Image Gallery */}
+      <article className="bq-bento flex flex-col gap-4 p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#fef0b8] text-[#92400e]">
+              <ImageIcon size={18} />
+            </span>
+            <div>
+              <h2 className="text-[16.5px] font-bold text-[#1e1d1a]">
+                Image gallery
+              </h2>
+              <p className="text-[12.5px] text-[#6f6a5f]">
+                Upload images to show across company profiles.
+              </p>
+            </div>
+          </div>
+          <MediaPicker
+            category="gallery"
+            compact
+            label={uploading ? "Uploading…" : "＋ Upload image"}
+            onApply={(selection) => applyMedia("gallery", selection)}
+            disabled={uploading}
+            supportingText=""
+          />
+        </div>
+        {(company.gallery || []).length ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+            {(company.gallery || []).map((row, index) => {
+              const src = typeof row === "string" ? row : row.image || row.url;
+              return (
+                <div
+                  key={row._id || src || index}
+                  className="relative overflow-hidden rounded-2xl border border-[#ece4d2] bg-white"
+                >
+                  {src && (
+                    <img
+                      src={apiAssetUrl(src)}
+                      alt={row.title || "Gallery"}
+                      className="aspect-square w-full object-cover"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => removeItem("gallery", index)}
+                    className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/80 bg-[#fdf0f0]/95 text-[#b91c1c] shadow-sm"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-[#dfd6c1] bg-[#f8f3e6]/60 px-4 py-6 text-center text-[13px] text-[#6f6a5f]">
+            No gallery images uploaded yet.
+          </div>
+        )}
+      </article>
+
+      {/* Document Vault */}
+      <article className="bq-bento flex flex-col gap-4 p-6">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#f2edfe] text-[#7c3aed]">
+            <FileText size={18} />
+          </span>
+          <div>
+            <h2 className="text-[16.5px] font-bold text-[#1e1d1a]">
+              Document Vault
+            </h2>
+            <p className="text-[12.5px] text-[#6f6a5f]">
+              Add brochures, catalogs, decks, or certificates visitors can open.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#ece4d2] bg-[#f8f3e6]/75 p-4 md:grid-cols-2">
+          <label className={labelClass}>
+            <span>Document type</span>
+            <select
+              value={documentDraft.documentType}
+              onChange={(e) =>
+                setDocumentDraft((c) => ({ ...c, documentType: e.target.value }))
+              }
+              className={inputClass}
+            >
+              <option value="">Select document type</option>
+              {companyDocumentTypes.map((type) => (
+                <option key={type}>{type}</option>
+              ))}
+            </select>
+          </label>
+          <label className={labelClass}>
+            <span>
+              Document label <span className="text-[#b45309]">*</span>
+            </span>
+            <input
+              value={documentDraft.label}
+              onChange={(e) =>
+                setDocumentDraft((c) => ({ ...c, label: e.target.value }))
+              }
+              placeholder="e.g. Company Brochure 2026"
+              className={inputClass}
+            />
+          </label>
+          <label className={`${labelClass} md:col-span-2`}>
+            <span>
+              Document file <span className="text-[#b45309]">*</span>
+            </span>
+            <input
+              type="file"
+              accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png"
+              onChange={(e) =>
+                setDocumentDraft((c) => ({
+                  ...c,
+                  file: e.target.files?.[0] || null,
+                }))
+              }
+              className="rounded-[14px] border border-[#e3dac6] bg-[#fffdf8] px-3 py-2 text-[13px]"
+            />
+            <span className="text-[11.5px] text-[#7a7364]">
+              PDF, Word, PowerPoint, Excel, JPG, or PNG. Max 15 MB.
+            </span>
+          </label>
+          <div className="md:col-span-2">
+            <PrimaryButton
+              disabled={
+                documentBusy ||
+                uploading ||
+                !documentDraft.documentType ||
+                !documentDraft.label.trim() ||
+                !documentDraft.file
+              }
+              onClick={async () => {
+                setDocumentBusy(true);
+                try {
+                  if (await uploadDocument(documentDraft)) {
+                    setDocumentDraft({
+                      documentType: "",
+                      label: "",
+                      file: null,
+                    });
+                  }
+                } finally {
+                  setDocumentBusy(false);
+                }
+              }}
+            >
+              <Upload size={15} />
+              {documentBusy ? "Uploading…" : "Upload Document"}
+            </PrimaryButton>
+          </div>
+        </div>
+
+        {(company.documents || []).length > 0 && (
+          <div className="flex flex-col gap-2.5">
+            {company.documents.map((doc, index) => (
+              <div
+                key={doc.url || index}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ece4d2] bg-white/80 px-4 py-3"
+              >
+                <div className="min-w-0 leading-tight">
+                  <strong className="block truncate text-[13.5px] font-bold text-[#1e1d1a]">
+                    {doc.label || doc.title || doc.fileName || "Company document"}
+                  </strong>
+                  <span className="text-[11.5px] text-[#7a7364]">
+                    {doc.documentType || doc.type || "Document"}
+                    {doc.fileName ? ` · ${doc.fileName}` : ""}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={apiAssetUrl(doc.url)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#e3dac6] bg-[#fffdf8] px-3 py-1.5 text-[12px] font-semibold text-[#1e1d1a] no-underline"
+                  >
+                    Open <ExternalLink size={12} />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const ok = await confirmAction({
+                        title: "Remove this document?",
+                        message:
+                          "The document will be removed from your company profile draft.",
+                        confirmLabel: "Remove document",
+                        tone: "danger",
+                      });
+                      if (ok) {
+                        updateCompany(
+                          "documents",
+                          company.documents.filter((_, i) => i !== index)
+                        );
+                      }
+                    }}
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#f3c5c5] bg-[#fdf0f0] px-2.5 py-1.5 text-[12px] font-semibold text-[#b91c1c]"
+                  >
+                    <Trash2 size={12} /> Remove
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </article>
+
+      {renderSimpleList(
+        "videos",
+        "YouTube video gallery",
+        "Showcase demos, intros, or brand films.",
+        Video,
+        "bg-[#fcebe6] text-[#dc2626]",
+        ["title", "url"]
+      )}
+
+      {/* Company Members Snapshot */}
+      <article className="bq-bento flex flex-col gap-4 p-6">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#dff5e8] text-[#059669]">
+            <Users size={18} />
+          </span>
+          <div>
+            <h2 className="text-[16.5px] font-bold text-[#1e1d1a]">
+              Company members
+            </h2>
+            <p className="text-[12.5px] text-[#6f6a5f]">
+              Manage employee accounts and subscriptions from the Team tab.
+            </p>
+          </div>
+        </div>
+        {members.length ? (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {members.map((member) => (
+              <div
+                key={member._id}
+                className="flex items-center gap-3 rounded-2xl border border-[#ece4d2] bg-[#f8f3e6]/75 p-3.5"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bq-avatar-gold text-[14px] font-extrabold text-[#1e1d1a]">
+                  {(member.employeeUserId?.name || "E").charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0 leading-tight">
+                  <strong className="block truncate text-[13.5px] font-bold text-[#1e1d1a]">
+                    {member.employeeUserId?.name || "Employee"}
+                  </strong>
+                  <span className="block truncate text-[11.5px] text-[#6f6a5f]">
+                    {member.designation || "Team member"}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-[13px] text-[#6f6a5f]">No team members added yet.</p>
+        )}
+      </article>
+
+      {renderSimpleList(
+        "articles",
+        "My blogs",
+        "Feature company articles, press releases, or guides.",
+        Newspaper,
+        "bg-[#dbeafe] text-[#1d4ed8]",
+        ["title", "url", "excerpt", "description"]
+      )}
+
+      {/* Client Testimonials */}
+      <article className="bq-bento flex flex-col gap-4 p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#fef0b8] text-[#92400e]">
+              <MessageSquareQuote size={18} />
+            </span>
+            <div>
+              <h2 className="text-[16.5px] font-bold text-[#1e1d1a]">
+                Client testimonials
+              </h2>
+              <p className="text-[12.5px] text-[#6f6a5f]">
+                Social proof displayed across your business profiles.
+              </p>
+            </div>
+          </div>
+          <SecondaryButton
+            onClick={() =>
+              addItem("testimonials", {
+                name: "",
+                role: "",
+                quote: "",
+                image: "",
+              })
+            }
+          >
+            <Plus size={15} /> Add item
+          </SecondaryButton>
+        </div>
+
+        {(company.testimonials || []).length ? (
+          <div className="flex flex-col gap-3">
+            {(company.testimonials || []).map((item, index) => (
+              <div
+                key={item._id || index}
+                className="flex flex-col gap-3 rounded-2xl border border-[#ece4d2] bg-[#f8f3e6]/75 p-4"
+              >
+                <div className="flex items-center justify-between">
+                  <strong className="text-[13.5px] font-bold text-[#1e1d1a]">
+                    {item.name || `Testimonial ${index + 1}`}
+                  </strong>
+                  <button
+                    type="button"
+                    onClick={() => removeItem("testimonials", index)}
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#f3c5c5] bg-[#fdf0f0] px-2.5 py-1 text-[11.5px] font-semibold text-[#b91c1c]"
+                  >
+                    <Trash2 size={12} /> Remove
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <label className={labelClass}>
+                    <span>Name</span>
+                    <input
+                      value={item.name || ""}
+                      onChange={(e) =>
+                        updateItem("testimonials", index, "name", e.target.value)
+                      }
+                      className={inputClass}
+                    />
+                  </label>
+                  <label className={labelClass}>
+                    <span>Role</span>
+                    <input
+                      value={item.role || ""}
+                      onChange={(e) =>
+                        updateItem("testimonials", index, "role", e.target.value)
+                      }
+                      className={inputClass}
+                    />
+                  </label>
+                  <label className={`${labelClass} md:col-span-2`}>
+                    <span>Testimonial</span>
+                    <textarea
+                      rows={2}
+                      value={item.quote || ""}
+                      onChange={(e) =>
+                        updateItem("testimonials", index, "quote", e.target.value)
+                      }
+                      className={`${inputClass} resize-y`}
+                    />
+                  </label>
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[#e3dac6] bg-[#fffdf8] p-3 md:col-span-2">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#f4ede0]">
+                        {item.image ? (
+                          <img
+                            src={apiAssetUrl(item.image)}
+                            alt={item.name || "Author"}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <User size={16} />
+                        )}
+                      </span>
+                      <span className="text-[12.5px] font-semibold text-[#595449]">
+                        Testimonial image
+                      </span>
+                    </div>
+                    <MediaPicker
+                      value={item.image}
+                      category="profile"
+                      compact
+                      disabled={uploading}
+                      label={uploading ? "Uploading…" : "Choose image"}
+                      onApply={(selection) =>
+                        applyMedia(`companyTestimonial:${index}`, selection)
+                      }
+                      supportingText=""
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-[#dfd6c1] bg-[#f8f3e6]/60 px-4 py-6 text-center text-[13px] text-[#6f6a5f]">
+            No testimonials added yet.
+          </div>
+        )}
+      </article>
+
+      {/* Services (multiple + quick-add suggestions) */}
+      <CompanyServicesEditor
+        items={company.services || []}
+        onChange={(nextServices) => updateCompany("services", nextServices)}
+      />
+
+      {/* Service Areas (multi-tag + Quick Add) */}
+      <ServiceAreasEditor
+        value={company.serviceAreas || []}
+        onChange={(nextAreas) => updateCompany("serviceAreas", nextAreas)}
+      />
+
+      {/* Embedded Map, Map Link & Get Directions */}
+      <MapsAndDirectionsEditor
+        mapUrl={company.mapUrl || ""}
+        mapEmbed={company.mapEmbed || ""}
+        directionsUrl={company.directionsUrl || ""}
+        onChange={(patch) =>
+          Object.entries(patch).forEach(([key, val]) => updateCompany(key, val))
+        }
+      />
+
+      {/* Weekly Opening Hours Card */}
+      <OpeningHoursEditor
+        value={company.openingHours || []}
+        onChange={(nextHours) => updateCompany("openingHours", nextHours)}
+      />
+    </div>
+  );
+}
+
+function BusinessMobilePreview({
+  profile = {},
+  company = {},
+  theme = "clean",
+  color = "#788879",
+}) {
+  const cover =
+    profile.coverPhoto ||
+    company.coverImages?.[0]?.image ||
+    company.coverImages?.[0];
+  const photo = profile.profilePhoto || company.logo;
+  const name = profile.displayName || company.companyName || "Your name";
+  const subtitle = profile.designation || company.tagline || "Business profile";
+  const links = [...(profile.socialLinks || []), ...(company.socialLinks || [])]
+    .filter((link) => link?.url)
+    .slice(0, 4);
+  const isDark =
+    theme === "midnight" || theme === "obsidian" || theme === "dark";
+  const accent = getReadableAccent(color, theme) || color || "#788879";
+  const accentFg = getAccentTextColor(color) || "#ffffff";
+
+  return (
+    <div
+      className="flex min-h-[760px] w-full flex-col pb-8"
+      style={{
+        background: isDark ? "#17171a" : "#f7f4ee",
+        color: isDark ? "#f4f3ef" : "#1e1d1a",
+      }}
+    >
+      <div className="relative h-[155px] w-full overflow-hidden bg-[#2b2924]">
+        {cover ? (
+          <img
+            src={apiAssetUrl(cover)}
+            alt=""
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div
+            className="h-full w-full"
+            style={{
+              background: `linear-gradient(135deg, ${color} 0%, #1e1d1a 100%)`,
+            }}
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15" />
+      </div>
+
+      <div className="relative -mt-12 flex flex-col items-center px-5 text-center">
+        <div className="flex h-[88px] w-[88px] items-center justify-center overflow-hidden rounded-full border-4 border-[#f7f4ee] bg-[#fef0b8] shadow-lg">
+          {photo ? (
+            <img
+              src={apiAssetUrl(photo)}
+              alt={name}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <span className="text-[32px] font-extrabold text-[#1e1d1a]">
+              {name.slice(0, 1).toUpperCase()}
+            </span>
+          )}
+        </div>
+        <span
+          className="mt-2.5 text-[10px] font-bold tracking-[0.16em] uppercase"
+          style={{ color: accent }}
+        >
+          {company.companyName || "Blinq Business"}
+        </span>
+        <h1 className="mt-1 text-[23px] font-bold tracking-tight">{name}</h1>
+        <p
+          className={`text-[13px] font-medium ${
+            isDark ? "text-[#b6b4ad]" : "text-[#6f6a5f]"
+          }`}
+        >
+          {subtitle}
+        </p>
+        {(profile.bio || company.about) && (
+          <p
+            className={`mt-3 text-[12.5px] leading-relaxed ${
+              isDark ? "text-[#cfcdc6]" : "text-[#4e4a41]"
+            }`}
+          >
+            {profile.bio || company.about}
+          </p>
+        )}
+      </div>
+
+      {/* Quick Connect */}
+      {links.length > 0 && (
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2 px-5">
+          {links.map((link, idx) => (
+            <span
+              key={link.url || idx}
+              className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11.5px] font-bold"
+              style={{ backgroundColor: color, color: accentFg }}
+            >
+              {link.platform || "Link"} ↗
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Key Sections */}
+      {[
+        ["Experience", profile.experience],
+        ["Education", profile.education],
+        ["Certifications", profile.certifications],
+        ["Documents", company.documents],
+        ["Videos", company.videos],
+        ["Articles", company.articles],
+      ].map(
+        ([label, list]) =>
+          Array.isArray(list) &&
+          list.length > 0 && (
+            <div key={label} className="mt-5 px-5">
+              <p
+                className={`mb-2 text-[10px] font-bold tracking-[0.14em] uppercase ${
+                  isDark ? "text-[#a19e96]" : "text-[#7a7364]"
+                }`}
+              >
+                {label}
+              </p>
+              <div className="flex flex-col gap-2">
+                {list.slice(0, 2).map((item, idx) => (
+                  <div
+                    key={item._id || idx}
+                    className={`rounded-2xl border px-3.5 py-2.5 text-left ${
+                      isDark
+                        ? "border-white/10 bg-white/5"
+                        : "border-[#e5dcc9] bg-white"
+                    }`}
+                  >
+                    <strong className="block truncate text-[12.5px] font-bold">
+                      {item.role ||
+                        item.qualification ||
+                        item.name ||
+                        item.label ||
+                        item.title ||
+                        label}
+                    </strong>
+                    <span className="block truncate text-[11px] opacity-70">
+                      {item.company ||
+                        item.school ||
+                        item.issuer ||
+                        item.documentType ||
+                        item.excerpt ||
+                        item.url ||
+                        ""}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )
+      )}
+
+      {(profile.contactEmail || company.contact?.email || company.contact?.phone) && (
+        <div
+          className={`mt-5 space-y-0.5 px-5 text-center text-[11.5px] ${
+            isDark ? "text-[#b6b4ad]" : "text-[#6f6a5f]"
+          }`}
+        >
+          {(profile.contactEmail || company.contact?.email) && (
+            <p>{profile.contactEmail || company.contact?.email}</p>
+          )}
+          {company.contact?.phone && <p>{company.contact.phone}</p>}
+        </div>
+      )}
+
+      <footer
+        className={`mt-auto pt-8 text-center text-[10.5px] ${
+          isDark ? "text-[#8e8c85]" : "text-[#938c7e]"
+        }`}
+      >
+        Blinq · Tap or scan to connect
+      </footer>
+    </div>
+  );
+}
+
+function BusinessInsights() {
+  const { session } = useAuth();
+  const [period, setPeriod] = useState("month");
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    apiRequest(`/profile-cards/${productSlug}/insights?period=${period}`, {
+      token: session?.accessToken,
+    })
+      .then((result) => {
+        if (!cancelled) setData(result.data);
+      })
+      .catch((requestError) => {
+        if (!cancelled && !requestError.notificationShown) {
+          notifyError(
+            requestError.message || "Could not load profile analytics."
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [period, session?.accessToken]);
+
+  const chart = Array.isArray(data?.chart) ? data.chart : [];
+  const countries = Array.isArray(data?.countries) ? data.countries : [];
+  const totals = data?.totals || {};
+  const maxCountry = Math.max(
+    1,
+    ...countries.map((item) => Number(item.count) || 0)
+  );
+  const periodLabel =
+    period === "week"
+      ? "Last 7 days"
+      : period === "month"
+        ? "Last 30 days"
+        : "Last 12 months";
+
+  const periodTabs = (
+    <div
+      role="tablist"
+      aria-label="Analytics time range"
+      className="inline-flex items-center gap-1 rounded-2xl border border-[#e6decb] bg-[#fffdf8]/90 p-1"
+    >
+      {[
+        ["week", "7 days"],
+        ["month", "30 days"],
+        ["year", "12 months"],
+      ].map(([key, label]) => {
+        const active = period === key;
+        return (
+          <button
+            type="button"
+            role="tab"
+            key={key}
+            aria-selected={active}
+            onClick={() => setPeriod(key)}
+            className={`rounded-xl border-0 px-3.5 py-1.5 text-[12.5px] font-semibold transition ${
+              active
+                ? "bg-[#fef0b8] text-[#1e1d1a] shadow-xs"
+                : "bg-transparent text-[#6f6a5f] hover:text-[#1e1d1a]"
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  if (loading && !data) {
+    return (
+      <section className="flex flex-col gap-5">
+        <PageHeader
+          breadcrumbs={["Workspace", "Analytics"]}
+          title="Analytics"
+          actions={periodTabs}
+        />
+        <div className="bq-bento py-10">
+          <Loader variant="compact" label="Loading analytics" />
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="flex flex-col gap-5" aria-busy={loading}>
+      <PageHeader
+        breadcrumbs={["Workspace", "Analytics"]}
+        title="Analytics"
+        actions={periodTabs}
+      />
+      {loading && (
+        <div className="bq-bento py-3">
+          <Loader variant="compact" label="Refreshing analytics" />
+        </div>
+      )}
+      {data && (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <SummaryStatCard
+              icon={Eye}
+              label="Profile views"
+              value={Number(totals.views || 0).toLocaleString("en-IN")}
+              meta={periodLabel}
+              tone="mint"
+            />
+            <SummaryStatCard
+              icon={Users}
+              label="Unique visitors"
+              value={Number(totals.uniqueVisitors || 0).toLocaleString("en-IN")}
+              meta="Distinct sessions"
+              tone="sky"
+            />
+            <SummaryStatCard
+              icon={MousePointerClick}
+              label="Link & CTA clicks"
+              value={(
+                (Number(totals.linkClicks) || 0) +
+                (Number(totals.ctaClicks) || 0)
+              ).toLocaleString("en-IN")}
+              meta="Outgoing engagement"
+              tone="butter"
+            />
+            <SummaryStatCard
+              icon={Mail}
+              label="Leads"
+              value={Number(totals.leads || 0).toLocaleString("en-IN")}
+              meta="Inquiries received"
+              tone="violet"
+            />
+            <SummaryStatCard
+              icon={Bookmark}
+              label="Saves"
+              value={Number(totals.saves || 0).toLocaleString("en-IN")}
+              meta="Contact saves"
+              tone="emerald"
+            />
+            <SummaryStatCard
+              icon={Download}
+              label="vCard downloads"
+              value={Number(totals.vcardDownloads || 0).toLocaleString("en-IN")}
+              meta="Saved to address book"
+              tone="peach"
+            />
+          </div>
+
+          <TrendAreaCard
+            title={`Views & QR/NFC activity (${periodLabel})`}
+            primaryLabel="Profile views"
+            secondaryLabel="QR + NFC scans"
+            data={chart.map((row) => ({
+              label: row.label || "",
+              views: Number(row.views) || 0,
+              scans: (Number(row.qr) || 0) + (Number(row.nfc) || 0),
+            }))}
+            primaryKey="views"
+            secondaryKey="scans"
+            formatValue={(v) => Number(v || 0).toLocaleString("en-IN")}
+          />
+
+          <ProgressListCard
+            title="Top visitor countries"
+            items={countries.map((country, idx) => {
+              const count = Number(country.count) || 0;
+              const tones = ["mint", "sky", "butter", "violet", "peach"];
+              return {
+                key: `${country.name}-${idx}`,
+                icon: Globe,
+                label: country.name || "Unknown",
+                value: count.toLocaleString("en-IN"),
+                percent: Math.min(100, (count / maxCountry) * 100),
+                tone: tones[idx % tones.length],
+              };
+            })}
+            emptyText="Country breakdown appears when requests include location headers."
+          />
+        </>
+      )}
+    </section>
+  );
 }
 
 export default function BusinessDashboard() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { session } = useAuth();
-  const kind = "business";
-  const productSlug = "business-profile";
-  const config = configs[kind];
-  const packageTemplates = templateOptions[kind];
+  const { session, signOut } = useAuth();
+  const token = session?.accessToken;
+
   const [dashboard, setDashboard] = useState(null);
   const [profile, setProfile] = useState({});
   const [company, setCompany] = useState({});
+  const [builderConfig, setBuilderConfig] = useState(() =>
+    normalizeBuilderConfig({})
+  );
+  const [savedBuilderJson, setSavedBuilderJson] = useState("");
+  const [savedProfileJson, setSavedProfileJson] = useState("");
   const [members, setMembers] = useState([]);
   const [activeTab, setActiveTab] = useState("home");
+  const [builderTab, setBuilderTab] = useState("content");
+  const [tourOpen, setTourOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useNotificationMessage('error');
-  const [notice, setNotice] = useNotificationMessage('success');
-  const [memberForm, setMemberForm] = useState({ name: "", email: "", password: "", designation: "" });
+  const [memberForm, setMemberForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    designation: "",
+  });
   const [addingMember, setAddingMember] = useState(false);
   const [cancellingMemberId, setCancellingMemberId] = useState("");
   const [uploading, setUploading] = useState(false);
   const [profileSlugState, setProfileSlugState] = useState("idle");
   const [companySlugState, setCompanySlugState] = useState("idle");
-  const token = session?.accessToken;
-  const isBusinessOwner = kind === "business" && dashboard?.canManageCompany;
+
+  const isBusinessOwner = dashboard?.canManageCompany;
   const currentTheme = profile.theme || dashboard?.profile?.theme;
-  const selectedTheme = packageTemplates.some((template) => template.id === currentTheme) ? currentTheme : packageTemplates[0].id;
-  const selectedColor = profileColors.some((color) => color.value === profile.themeColor) ? profile.themeColor : "#788879";
+  const selectedTheme = packageTemplates.some((t) => t.id === currentTheme)
+    ? currentTheme
+    : packageTemplates[0].id;
+  const selectedColor = profileColors.some(
+    (c) => c.value === profile.themeColor
+  )
+    ? profile.themeColor
+    : "#788879";
 
   useEffect(() => {
-    if (activeTab !== "profile" || !token || !profile.slug) { setProfileSlugState("idle"); return; }
+    if (activeTab !== "profile" || !token || !profile.slug) {
+      setProfileSlugState("idle");
+      return;
+    }
     setProfileSlugState("checking");
-    const timer = window.setTimeout(() => apiRequest(`/profile-cards/${productSlug}/slug-availability?slug=${encodeURIComponent(profile.slug)}`, { token }).then((result) => setProfileSlugState(result.data.available ? "available" : result.data.reason === "format" ? "invalid" : "taken")).catch(() => setProfileSlugState("idle")), 300);
+    const timer = window.setTimeout(
+      () =>
+        apiRequest(
+          `/profile-cards/${productSlug}/slug-availability?slug=${encodeURIComponent(profile.slug)}`,
+          { token }
+        )
+          .then((result) =>
+            setProfileSlugState(
+              result.data.available
+                ? "available"
+                : result.data.reason === "format"
+                  ? "invalid"
+                  : "taken"
+            )
+          )
+          .catch(() => setProfileSlugState("idle")),
+      300
+    );
     return () => window.clearTimeout(timer);
-  }, [activeTab, profile.slug, productSlug, token]);
+  }, [activeTab, profile.slug, token]);
 
   useEffect(() => {
-    if (activeTab !== "business" || !isBusinessOwner || !token || !company.slug) { setCompanySlugState("idle"); return; }
+    if (activeTab !== "business" || !isBusinessOwner || !token || !company.slug) {
+      setCompanySlugState("idle");
+      return;
+    }
     setCompanySlugState("checking");
-    const timer = window.setTimeout(() => apiRequest(`/profile-cards/business-profile/company-slug-availability?slug=${encodeURIComponent(company.slug)}`, { token }).then((result) => setCompanySlugState(result.data.available ? "available" : result.data.reason === "format" ? "invalid" : "taken")).catch(() => setCompanySlugState("idle")), 300);
+    const timer = window.setTimeout(
+      () =>
+        apiRequest(
+          `/profile-cards/business-profile/company-slug-availability?slug=${encodeURIComponent(company.slug)}`,
+          { token }
+        )
+          .then((result) =>
+            setCompanySlugState(
+              result.data.available
+                ? "available"
+                : result.data.reason === "format"
+                  ? "invalid"
+                  : "taken"
+            )
+          )
+          .catch(() => setCompanySlugState("idle")),
+      300
+    );
     return () => window.clearTimeout(timer);
   }, [activeTab, company.slug, isBusinessOwner, token]);
 
@@ -146,628 +1786,1001 @@ export default function BusinessDashboard() {
   }, [activeTab, isBusinessOwner]);
 
   const refresh = useCallback(async () => {
-    const result = await apiRequest(`/profile-cards/${productSlug}/dashboard`, { token });
-        setDashboard(result.data); setProfile({ ...(result.data.profile?.data || {}), ...(result.data.user?.businessProfile || {}), slug: result.data.profile?.slug || result.data.profile?.data?.slug || "" }); setCompany(result.data.company || {});
-    if (kind === "business" && result.data.canManageCompany) {
-      const teamResult = await apiRequest("/profile-cards/business/team", { token });
-      setMembers(teamResult.data.members || []); setCompany(teamResult.data.company || result.data.company || {});
+    const result = await apiRequest(`/profile-cards/${productSlug}/dashboard`, {
+      token,
+    });
+    setDashboard(result.data);
+    const nextProfile = {
+      ...(result.data.profile?.data || {}),
+      ...(result.data.user?.businessProfile || {}),
+      slug: result.data.profile?.slug || result.data.profile?.data?.slug || "",
+    };
+    const nextCompany = result.data.company || {};
+    setProfile(nextProfile);
+    setCompany(nextCompany);
+    const nextBuilder = normalizeBuilderConfig({
+      ...nextProfile,
+      bio: nextProfile.bio || nextCompany.about || "",
+    });
+    setBuilderConfig(nextBuilder);
+    setSavedBuilderJson(JSON.stringify(nextBuilder));
+    setSavedProfileJson(JSON.stringify(nextProfile));
+    if (result.data.canManageCompany) {
+      const teamResult = await apiRequest("/profile-cards/business/team", {
+        token,
+      });
+      setMembers(teamResult.data.members || []);
+      setCompany(teamResult.data.company || result.data.company || {});
     }
     return result.data;
-  }, [productSlug, token, kind]);
+  }, [token]);
 
   useEffect(() => {
-    if (!token) { navigate("/signin", { replace: true, state: { from: { pathname: location.pathname } } }); return; }
+    if (!token) {
+      navigate("/signin", {
+        replace: true,
+        state: { from: { pathname: location.pathname } },
+      });
+      return undefined;
+    }
     let cancelled = false;
-    refresh().catch((requestError) => {
-      if (cancelled) return;
-      if (requestError.message.includes("active subscription")) navigate("/dashboard", { replace: true });
-      else setError(requestError.message || "Could not load this profile workspace.");
-    }).finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+    refresh()
+      .catch((requestError) => {
+        if (cancelled) return;
+        if (requestError.message?.includes("active subscription")) {
+          navigate("/dashboard", { replace: true });
+        } else if (!requestError.notificationShown) {
+          notifyError(
+            requestError.message || "Could not load this profile workspace."
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [token, navigate, location.pathname, refresh]);
 
-  const updateProfile = (key, value) => setProfile((current) => ({ ...current, [key]: value }));
-  const updateCompany = (key, value) => setCompany((current) => ({ ...current, [key]: value }));
+  const updateProfile = (key, value) =>
+    setProfile((current) => ({ ...current, [key]: value }));
+  const updateCompany = (key, value) =>
+    setCompany((current) => ({ ...current, [key]: value }));
 
-  async function applyMedia(target, selection) {
-    setUploading(true); setError("");
+  async function applyMedia(target, selection, blockId = null) {
+    setUploading(true);
     try {
       let imageUrl = selection.url;
       if (selection.file) {
-        const form = new FormData(); form.append("photo", selection.file);
-        const result = await apiRequest(`/profile-cards/${productSlug}/media`, { method: "POST", token, body: form }); imageUrl = result.data.url;
+        const form = new FormData();
+        form.append("photo", selection.file);
+        const result = await apiRequest(`/profile-cards/${productSlug}/media`, {
+          method: "POST",
+          token,
+          body: form,
+        });
+        imageUrl = result.data.url;
       }
-      if (target === "companyLogo") updateCompany("logo", imageUrl);
-      else if (target === "companyCover") updateCompany("coverImages", [imageUrl, ...(company.coverImages || []).filter((item) => (item?.image || item) !== imageUrl)]);
-      else if (target === "gallery") updateCompany("gallery", [...(company.gallery || []), { title: selection.file?.name?.replace(/\.[^.]+$/, "") || "Gallery image", image: imageUrl, caption: "" }]);
-      else if (target.startsWith("companyTestimonial:")) { const index = Number(target.split(":")[1]); updateCompany("testimonials", (company.testimonials || []).map((item, itemIndex) => itemIndex === index ? { ...item, image: imageUrl } : item)); }
-      else if (target.startsWith("certificate:")) { const index = Number(target.split(":")[1]); updateProfile("certifications", (profile.certifications || []).map((item, itemIndex) => itemIndex === index ? { ...item, certificateImage: imageUrl } : item)); }
-      else updateProfile(target, imageUrl);
-      setNotice("Image selected. Save changes to publish it.");
-    } catch (requestError) { setError(requestError.message || "Could not upload this image."); }
-    finally { setUploading(false); }
+      if (target === "gallery-block" && blockId) {
+        setBuilderConfig((current) => ({
+          ...current,
+          blocks: current.blocks.map((block) =>
+            block.id === blockId
+              ? {
+                  ...block,
+                  data: {
+                    ...(block.data || {}),
+                    items: [
+                      ...(Array.isArray(block.data?.items) ? block.data.items : []),
+                      {
+                        title:
+                          selection.file?.name?.replace(/\.[^.]+$/, "") ||
+                          "Gallery image",
+                        image: imageUrl,
+                        caption: "",
+                      },
+                    ],
+                  },
+                }
+              : block
+          ),
+        }));
+      } else if (target === "companyLogo") updateCompany("logo", imageUrl);
+      else if (target === "companyCover") {
+        updateCompany("coverImages", [
+          imageUrl,
+          ...(company.coverImages || []).filter(
+            (item) => (item?.image || item) !== imageUrl
+          ),
+        ]);
+      } else if (target === "gallery") {
+        updateCompany("gallery", [
+          ...(company.gallery || []),
+          {
+            title:
+              selection.file?.name?.replace(/\.[^.]+$/, "") || "Gallery image",
+            image: imageUrl,
+            caption: "",
+          },
+        ]);
+      } else if (target.startsWith("companyTestimonial:")) {
+        const index = Number(target.split(":")[1]);
+        updateCompany(
+          "testimonials",
+          (company.testimonials || []).map((item, i) =>
+            i === index ? { ...item, image: imageUrl } : item
+          )
+        );
+      } else if (target.startsWith("certificate:")) {
+        const index = Number(target.split(":")[1]);
+        updateProfile(
+          "certifications",
+          (profile.certifications || []).map((item, i) =>
+            i === index ? { ...item, certificateImage: imageUrl } : item
+          )
+        );
+      } else {
+        updateProfile(target, imageUrl);
+      }
+      notifySuccess("Image selected. Save changes to publish it.");
+    } catch (requestError) {
+      if (!requestError.notificationShown) {
+        notifyError(requestError.message || "Could not upload this image.");
+      }
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function uploadDocument(documentDraft) {
-    setUploading(true); setError("");
+    setUploading(true);
     try {
       const form = new FormData();
       form.append("document", documentDraft.file);
       form.append("documentType", documentDraft.documentType);
       form.append("label", documentDraft.label.trim());
-      const result = await apiRequest(`/profile-cards/${productSlug}/documents`, { method: "POST", token, body: form });
-      updateCompany("documents", [...(company.documents || []), result.data.document]);
-      setNotice("Document uploaded and saved to your company profile.");
+      const result = await apiRequest(
+        `/profile-cards/${productSlug}/documents`,
+        { method: "POST", token, body: form }
+      );
+      updateCompany("documents", [
+        ...(company.documents || []),
+        result.data.document,
+      ]);
+      notifySuccess("Document uploaded and saved to your company profile.");
       return true;
-    } catch (requestError) { setError(requestError.message || "Could not upload this document."); return false; }
-    finally { setUploading(false); }
+    } catch (requestError) {
+      if (!requestError.notificationShown) {
+        notifyError(requestError.message || "Could not upload this document.");
+      }
+      return false;
+    } finally {
+      setUploading(false);
+    }
   }
 
-  async function saveProfile() {
-    setSaving(true); setError(""); setNotice("");
+  const handleManualRefresh = async () => {
+    setRefreshing(true);
     try {
-      const result = await apiRequest(`/profile-cards/${productSlug}/profile`, { method: "PUT", token, body: { profile: { ...profile, theme: selectedTheme, themeColor: selectedColor }, ...(isBusinessOwner ? { company } : {}) } });
-      await refresh(); setNotice(result.message || "Profile saved.");
-    } catch (requestError) { setError(requestError.message || "Could not save profile changes."); }
-    finally { setSaving(false); }
+      await refresh();
+      notifySuccess("Business profile refreshed.");
+    } catch (requestError) {
+      if (!requestError.notificationShown) {
+        notifyError(requestError.message || "Could not refresh profile.");
+      }
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  async function saveProfile() {
+    setSaving(true);
+    try {
+      const synced = syncBuilderIntoProfile(profile, builderConfig);
+      const result = await apiRequest(`/profile-cards/${productSlug}/profile`, {
+        method: "PUT",
+        token,
+        body: {
+          profile: {
+            ...synced,
+            theme: selectedTheme,
+            themeColor: synced.themeColor || selectedColor,
+          },
+          ...(isBusinessOwner ? { company } : {}),
+        },
+      });
+      await refresh();
+      notifySuccess(result.message || "Profile saved.");
+    } catch (requestError) {
+      if (!requestError.notificationShown) {
+        notifyError(requestError.message || "Could not save profile changes.");
+      }
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function addMember(event) {
-    event.preventDefault(); setError(""); setNotice(""); setAddingMember(true);
+    event.preventDefault();
+    setAddingMember(true);
     try {
-      const result = await apiRequest("/profile-cards/business/team", { method: "POST", token, body: memberForm });
+      const result = await apiRequest("/profile-cards/business/team", {
+        method: "POST",
+        token,
+        body: memberForm,
+      });
       setMemberForm({ name: "", email: "", password: "", designation: "" });
-      await refresh(); setNotice(result.message);
-    } catch (requestError) { setError(requestError.message || "Could not create the employee account."); }
-    finally { setAddingMember(false); }
+      await refresh();
+      notifySuccess(result.message || "Employee account created.");
+    } catch (requestError) {
+      if (!requestError.notificationShown) {
+        notifyError(
+          requestError.message || "Could not create the employee account."
+        );
+      }
+    } finally {
+      setAddingMember(false);
+    }
   }
 
-  async function purchaseEmployee(member) {
-    navigate(`/payment?product=business-profile&beneficiaryUserId=${encodeURIComponent(member.employeeUserId._id)}`);
+  function purchaseEmployee(member) {
+    navigate(
+      `/payment?product=business-profile&beneficiaryUserId=${encodeURIComponent(
+        member.employeeUserId._id
+      )}`
+    );
   }
 
   async function cancelEmployee(member) {
-    if (!member.employeeUserId?._id || !(await confirmAction({ title: "Cancel this subscription?", message: `${member.employeeUserId.name}'s ₹99/month subscription will be cancelled. Their dashboard remains available until the current billing period ends.`, confirmLabel: "Cancel subscription", tone: "danger" }))) return;
-    setError(""); setNotice(""); setCancellingMemberId(member._id);
+    if (!member.employeeUserId?._id) return;
+    const ok = await confirmAction({
+      title: "Cancel this subscription?",
+      message: `${member.employeeUserId.name}'s ₹99/month subscription will be cancelled. Their dashboard remains available until the current billing period ends.`,
+      confirmLabel: "Cancel subscription",
+      tone: "danger",
+    });
+    if (!ok) return;
+    setCancellingMemberId(member._id);
     try {
-      await apiRequest("/payments/razorpay/subscriptions/business-profile/cancel", { method: "POST", token, body: { beneficiaryUserId: member.employeeUserId._id } });
-      await refresh(); setNotice("Employee subscription cancellation was scheduled.");
-    } catch (requestError) { setError(requestError.message || "Could not cancel this employee subscription."); }
-    finally { setCancellingMemberId(""); }
+      await apiRequest(
+        "/payments/razorpay/subscriptions/business-profile/cancel",
+        {
+          method: "POST",
+          token,
+          body: { beneficiaryUserId: member.employeeUserId._id },
+        }
+      );
+      await refresh();
+      notifySuccess("Employee subscription cancellation was scheduled.");
+    } catch (requestError) {
+      if (!requestError.notificationShown) {
+        notifyError(
+          requestError.message || "Could not cancel this employee subscription."
+        );
+      }
+    } finally {
+      setCancellingMemberId("");
+    }
   }
 
   async function toggleMember(member) {
     const nextStatus = member.status === "suspended" ? "active" : "suspended";
-    if (!(await confirmAction({ title: `${nextStatus === "suspended" ? "Suspend" : "Restore"} dashboard access?`, message: `${member.employeeUserId?.name || "This team member"} will ${nextStatus === "suspended" ? "lose access to" : "regain access to"} the dashboard.`, confirmLabel: nextStatus === "suspended" ? "Suspend access" : "Restore access", tone: nextStatus === "suspended" ? "danger" : "info" }))) return;
-    try { await apiRequest(`/profile-cards/business/team/${member._id}/status`, { method: "PATCH", token, body: { status: nextStatus } }); await refresh(); }
-    catch (requestError) { setError(requestError.message || "Could not update this team member."); }
-  }
-
-  const tabs = [["home", "⌂", "Home"], ["profile", "◉", "My Business Profile"], ...(isBusinessOwner ? [["business", "▰", "Business Details"]] : []), ["leads", "✉", "Leads"], ["analytics", "⌁", "Analytics"], ...(dashboard?.canManageSubscription ? [["plan", "₹", "Plan details"]] : []), ...(isBusinessOwner ? [["team", "♧", "Team"]] : [])];
-
-  if (loading) return <main className="dp-dashboard"><Loader label={`Loading your ${config.title}...`} /></main>;
-
-  return <main className="dp-dashboard"><div className="dp-shell">
-    <header className="dp-topbar"><nav aria-label="Breadcrumb"><Link to="/dashboard">Master Dashboard</Link><span>/</span><span>{dashboard?.product?.name || config.title}</span></nav><span>{dashboard?.member ? `Team profile · ${dashboard.member.designation || "Employee"}` : "Profile workspace"}</span></header>
-    <div className="dp-content"><header className="dp-heading"><div><p className="dp-eyebrow">DIGITAL PROFILE</p><h1>{dashboard?.product?.name || config.title}</h1><p>{config.subtitle}</p></div><span className="dp-status"><i /> {dashboard?.subscription?.cancelAtPeriodEnd ? "Cancels at period end" : "Subscription active"}</span></header>
-      {error && <p className="dp-alert dp-alert--error" role="alert">{error}</p>}{notice && <p className="dp-alert dp-alert--success" role="status">{notice}</p>}
-      <nav className="dp-tabs" aria-label="Profile dashboard sections">{tabs.map(([id, icon, label]) => <button type="button" key={id} className={activeTab === id ? "is-active" : ""} onClick={() => setActiveTab(id)}><span>{icon}</span>{label}</button>)}</nav>
-      <div className={`dp-workspace ${["profile", "business"].includes(activeTab) ? "" : "dp-workspace--single"}`}><div className="dp-workspace__main">
-      {activeTab === "home" && <DashboardHome />}
-      {activeTab === "overview" && <section className="dp-card dp-overview-main"><p className="dp-eyebrow">YOUR PROFILE</p><h2>{isBusinessOwner ? company.companyName || "Your business" : profile.displayName || "Your profile"}</h2><p>{isBusinessOwner ? company.description || "Add your business details and shared company content." : profile.headline || profile.niche || profile.designation || config.subtitle}</p><div className="dp-kpis"><article><b>{dashboard?.plan?.price ? `₹${dashboard.plan.price}` : "₹99"}</b><span>/ month · profile plan</span></article><article><b>{members.length || 0}</b><span>team members</span></article><article><b>{dashboard?.profile?.status || "draft"}</b><span>profile status</span></article></div><button type="button" className="dp-primary" onClick={() => setActiveTab("profile")}>Edit profile details →</button></section>}
-
-      {activeTab === "profile" && <section className="dp-card dp-section"><div className="dp-section-heading"><div><p className="dp-eyebrow">MY BUSINESS PROFILE</p><h2>Your public profile</h2><p>Your personal information is stored separately from company details.</p></div></div><div className="dp-fields">
-        <label className="dp-field"><span>Display name *</span><input required value={profile.displayName || ""} onChange={(event) => updateProfile("displayName", event.target.value)} /></label>
-        <label className="dp-field"><span>Designation</span><input value={profile.designation || ""} onChange={(event) => updateProfile("designation", event.target.value)} /></label>
-        <label className="dp-field"><span>Date of birth</span><input type="date" value={profile.dateOfBirth ? String(profile.dateOfBirth).slice(0, 10) : ""} onChange={(event) => updateProfile("dateOfBirth", event.target.value)} /></label>
-        <label className="dp-field"><span>Gender</span><select value={profile.gender || ""} onChange={(event) => updateProfile("gender", event.target.value)}><option value="">Select</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option></select></label>
-        <label className="dp-field"><span>Public contact email</span><input type="email" value={profile.contactEmail || ""} onChange={(event) => updateProfile("contactEmail", event.target.value)} /></label>
-        <label className="dp-field"><span>Public contact phone</span><PhoneNumberInput value={profile.contactPhone} countryCode={profile.contactPhoneCountryCode} onValueChange={(value) => updateProfile("contactPhone", value)} onCountryCodeChange={(value) => updateProfile("contactPhoneCountryCode", value)} /></label>
-        <label className="dp-field dp-field--wide"><span>Bio</span><textarea rows={4} value={profile.bio || ""} onChange={(event) => updateProfile("bio", event.target.value)} /></label>
-        <label className="dp-field"><span>Profile URL slug *</span><input required value={profile.slug || ""} onChange={(event) => updateProfile("slug", event.target.value.toLowerCase().replace(/[^a-z0-9.-]+/g, "").replace(/\.{2,}/g, ".").replace(/-{2,}/g, "-"))} /><small>{window.location.host}/{company.slug || "company-slug"}/{profile.slug || "your-slug"} · {profileSlugState === "checking" ? "Checking…" : profileSlugState === "available" ? "Available" : profileSlugState === "taken" ? "Already in use" : profileSlugState === "invalid" ? "Use 3–40 lowercase letters, numbers, dots, or hyphens" : ""}</small></label>
-        <div className="dp-field"><span>Profile photo</span><MediaPicker value={profile.profilePhoto} category="profile" onApply={(selection) => applyMedia("profilePhoto", selection)} disabled={uploading} supportingText="Upload or choose a profile photo." /></div>
-        <label className="dp-field dp-field--wide"><span>Medical information (public)</span><textarea rows={3} value={profile.medicalInfo || ""} onChange={(event) => updateProfile("medicalInfo", event.target.value)} /><small>This information is visible to anyone who opens your public profile.</small></label>
-      </div><div className="dp-content-stack">{["experience", "education", "certifications"].map((key) => <ListSection key={key} name={key} items={profile[key] || []} onChange={updateProfile} applyMedia={applyMedia} />)}</div>{dashboard?.member && <p className="dp-info">Company details are maintained by your business owner and appear on your public profile.</p>}</section>}
-      {activeTab === "business" && isBusinessOwner && <CompanyDetailsForm company={company} updateCompany={updateCompany} members={members} applyMedia={applyMedia} uploadDocument={uploadDocument} uploading={uploading} slugState={companySlugState} />}      {activeTab === "analytics" && <DigitalProfileInsights productSlug={productSlug} />}
-      {activeTab === "leads" && <DigitalProfileLeads productSlug={productSlug} />}
-      {activeTab === "plan" && dashboard?.canManageSubscription && <GoogleReviewPlanDetails productSlug={productSlug} fallbackProductName={config.title} />}
-      {activeTab === "team" && dashboard?.canManageCompany && <div className="dp-team"><section className="dp-card dp-section"><div className="dp-section-heading"><div><p className="dp-eyebrow">TEAM MANAGEMENT</p><h2>Employee profiles</h2><p>Each employee has a separate login and their own ₹99/month profile subscription.</p></div></div><form className="dp-team-form" onSubmit={addMember}><label className="dp-field"><span>Employee name</span><input required value={memberForm.name} onChange={(event) => setMemberForm({ ...memberForm, name: event.target.value })} /></label><label className="dp-field"><span>Employee email</span><input type="email" required value={memberForm.email} onChange={(event) => setMemberForm({ ...memberForm, email: event.target.value })} /></label><label className="dp-field"><span>Designation</span><input value={memberForm.designation} onChange={(event) => setMemberForm({ ...memberForm, designation: event.target.value })} /></label><label className="dp-field"><span>Initial password (10+ characters)</span><input type="password" minLength={10} required value={memberForm.password} onChange={(event) => setMemberForm({ ...memberForm, password: event.target.value })} /></label><p className="dp-info dp-field--wide">Share the login details directly with the employee. They can change their password in My Profile. Email invitations are not configured yet.</p><button className="dp-primary" type="submit" disabled={addingMember}>{addingMember ? "Creating account…" : "Create employee account"}</button></form>
-          <div className="dp-team-list">{members.map((member) => <article className="dp-team-member" key={member._id}><div><b>{member.employeeUserId?.name || "Employee"}</b><span>{member.employeeUserId?.email || "Email unavailable"} · {member.designation || "Team member"}</span><small>Profile: {member.profileId?.slug || "Set up after subscription"} · {member.subscription?.status || "No active subscription"}{member.subscription?.cancelAtPeriodEnd ? " · Cancels at period end" : ""}</small></div><div className="dp-team-actions">{member.status === "pending_payment" && <button type="button" className="dp-small-button" onClick={() => purchaseEmployee(member)}>Purchase profile · ₹99/mo</button>}{member.subscription && ["active", "authenticated"].includes(member.subscription.status) && !member.subscription.cancelAtPeriodEnd && <button type="button" className="dp-danger-button" disabled={cancellingMemberId === member._id} onClick={() => cancelEmployee(member)}>{cancellingMemberId === member._id ? "Cancelling…" : "Cancel subscription"}</button>}<button type="button" className="dp-text-button" onClick={() => toggleMember(member)}>{member.status === "suspended" ? "Restore access" : "Suspend access"}</button></div></article>)}</div>
-        </section></div>}
-      {["profile", "business"].includes(activeTab) && <div className="dp-save-row"><span>Changes remain drafts until saved.</span><button type="button" className="dp-primary" disabled={saving || uploading || profileSlugState === "checking" || profileSlugState === "taken" || profileSlugState === "invalid" || companySlugState === "checking" || companySlugState === "taken" || companySlugState === "invalid"} onClick={saveProfile}>{saving ? "Saving…" : "Save changes"}</button></div>}
-      </div>{["profile", "business"].includes(activeTab) && <aside className="dp-workspace__preview"><div className="dp-preview-link"><a href={dashboard?.publicUrl?.replace("?source=qr", "") || "#profile-preview"} target="_blank" rel="noreferrer">Live Preview ↗</a></div><MobileProfilePreview kind={kind} profile={profile} company={company} profileKind={dashboard?.profile?.profileKind} theme={selectedTheme} color={selectedColor} />{activeTab === "profile" && <PackageCardMarketplace productSlugs={["custom-nfc-business-card", "metal-nfc-business-card", "wooden-nfc-business-card"]} title="Cards for your business profile" />}</aside>}</div>
-    </div>
-  </div></main>;
-}
-
-
-const windows = [["week", "7 days"], ["month", "30 days"], ["year", "12 months"]];
-function pathFor(rows, field, max) { return rows.map((item, index) => { const x = rows.length === 1 ? 50 : 12 + index / (rows.length - 1) * 976; const y = 150 - (item[field] / max) * 126; return `${index ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`; }).join(" "); }
-
-function DigitalProfileInsights({ productSlug }) {
-  const { session } = useAuth();
-  const [period, setPeriod] = useState("month");
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useNotificationMessage('error');
-  useEffect(() => {
-    let cancelled = false; setLoading(true); setError("");
-    apiRequest(`/profile-cards/${productSlug}/insights?period=${period}`, { token: session?.accessToken }).then((result) => { if (!cancelled) setData(result.data); }).catch((requestError) => { if (!cancelled) setError(requestError.message || "Could not load profile analytics."); }).finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [productSlug, period, session?.accessToken]);
-  const chart = data?.chart || [];
-  const max = Math.max(1, ...chart.map((row) => row.views));
-  const viewLine = useMemo(() => pathFor(chart, "views", max), [chart, max]);
-  const qrLine = useMemo(() => pathFor(chart, "qr", max), [chart, max]);
-  const nfcLine = useMemo(() => pathFor(chart, "nfc", max), [chart, max]);
-  const totals = data?.totals || {};
-  if (loading && !data) return <Loader variant="inline" label="Loading analytics..." />;
-  return <div className={`dpi ${loading ? "is-refreshing" : ""}`}>
-    {loading && <Loader variant="compact" label="Refreshing analytics..." />}
-    <header className="dpi-heading"><div><p className="dp-eyebrow">PROFILE PERFORMANCE</p><h2>Analytics</h2><p>Views, engagement, saves, downloads, and visitor sources.</p></div><div className="gr-period-tabs" role="tablist" aria-label="Analytics time range">{windows.map(([key, label]) => <button type="button" role="tab" aria-selected={period === key} className={period === key ? "is-active" : ""} key={key} onClick={() => setPeriod(key)}>{label}</button>)}</div></header>
-    {error && <p className="dp-alert dp-alert--error" role="alert">{error}</p>}
-    <div className="dpi-kpis">{[["PROFILE VIEWS", totals.views, "◉"], ["UNIQUE VISITORS", totals.uniqueVisitors, "◎"], ["LINK & CTA CLICKS", (totals.linkClicks || 0) + (totals.ctaClicks || 0), "↗"], ["LEADS", totals.leads, "✉"], ["SAVES", totals.saves, "☆"], ["VCARD DOWNLOADS", totals.vcardDownloads, "▤"]].map(([label, value, icon]) => <article key={label}><span>{icon}</span><small>{label}</small><b>{value ?? "—"}</b></article>)}</div>
-    <section className="dp-card dpi-chart"><header><div><h3>Views and QR / NFC split</h3><p>Activity over the selected period</p></div><div className="dpi-legend"><span><i /> Views</span><span><i className="is-qr" /> QR</span><span><i className="is-nfc" /> NFC</span></div></header><div className="dpi-chart__plot"><svg viewBox="0 0 1000 175" preserveAspectRatio="none" role="img" aria-label="Profile views and QR and NFC scan activity chart"><path className="dpi-grid" d="M12 24H988 M12 66H988 M12 108H988 M12 150H988" />{viewLine && <path className="dpi-line" d={viewLine} />}{qrLine && <path className="dpi-line dpi-line--qr" d={qrLine} />}{nfcLine && <path className="dpi-line dpi-line--nfc" d={nfcLine} />}{chart.map((row, index) => { const x = chart.length === 1 ? 500 : 12 + index / (chart.length - 1) * 976; const y = 150 - row.views / max * 126; return <circle key={row.key} cx={x} cy={y} r="3.5" className="dpi-dot"><title>{row.label}: {row.views} views</title></circle>; })}</svg>{!loading && !totals.views && <span className="dpi-empty">Your profile views will appear here</span>}</div><div className="dpi-labels">{chart.filter((_, i) => i === 0 || i === chart.length - 1 || (chart.length > 8 && i % (chart.length > 20 ? 5 : 4) === 0) || (chart.length <= 8 && i % 2 === 0)).map((row) => <span key={row.key}>{row.label}</span>)}</div></section>
-    <section className="dp-card dpi-countries"><header><div><h3>Top visitor countries</h3><p>Based on country information made available by the hosting provider.</p></div></header>{data?.countries?.length ? data.countries.map((country) => <div className="dpi-country" key={country.name}><span>{country.name}</span><i><b style={{ width: `${(country.count / Math.max(1, ...data.countries.map((item) => item.count))) * 100}%` }} /></i><strong>{country.count}</strong></div>) : <p className="dpi-empty-text">Country breakdown will appear when requests include location headers.</p>}</section>
-  </div>;
-}
-
-
-function MobileProfilePreview({ kind, profile = {}, company = {}, profileKind, theme = "clean", color = "#788879" }) {
-  const business = profileKind === "business" || profileKind === "employee";
-  const cover = profile.coverPhoto || company.coverImages?.[0]?.image || company.coverImages?.[0];
-  const photo = profile.profilePhoto || (business ? company.logo : "");
-  const name = profile.displayName || company.companyName || "Your name";
-  const subtitle = profile.headline || profile.designation || profile.niche || (business ? company.description : "") || ({ creator: "Creator profile", professional: "Professional profile", business: "Business profile" }[kind]);
-  const links = [...(profile.socialLinks || []), ...(business ? company.socialLinks || [] : [])].filter((link) => link?.url).slice(0, 3);
-  const style = { "--pdp-accent": color, "--pdp-accent-foreground": getAccentTextColor(color), "--pdp-accent-readable": getReadableAccent(color, theme) };
-
-  return <section className="dp-live-preview" aria-label="Live mobile profile preview">
-    <div className="dp-live-preview__heading"><div><p className="dp-eyebrow">LIVE PREVIEW</p><h2>Your mobile profile</h2></div><span>Updates as you edit</span></div>
-    <div className="dp-phone-frame"><div className="dp-phone-screen">
-      <article className={`pdp pdp--${theme}`} style={style}>
-        <div className="pdp-card">
-          <div className="pdp-cover">{cover && <img src={apiAssetUrl(cover)} alt="" />}</div>
-          <header className="pdp-identity">
-            {photo ? <img className="pdp-avatar" src={apiAssetUrl(photo)} alt="" /> : <span className="pdp-avatar dp-phone-avatar-fallback">{name.slice(0, 1).toUpperCase()}</span>}
-            <div><p className="pdp-brand">{company.companyName || "Blinq"}</p><h1>{name}</h1><p className="pdp-headline">{subtitle}</p>{company.tagline && <p className="pdp-headline">{company.tagline}</p>}</div>
-          </header>
-          {profile.bio && <p className="pdp-bio">{profile.bio}</p>}
-          {kind === "business" && company.about && <p className="pdp-bio">{company.about}</p>}
-          {kind === "business" && ["services", "products", "gallery", "videos", "articles", "testimonials", "faqs", "openingHours", "documents"].map((key) => Array.isArray(company[key]) && company[key].length > 0 && <section className="pdp-section" key={key}><h2>{key === "articles" ? "My blogs" : key === "documents" ? "Document vault" : key.replace(/([A-Z])/g, " $1").replace(/^./, (x) => x.toUpperCase())}</h2>{company[key].slice(0, 3).map((item, index) => <div className="dp-phone-preview-item" key={index}>{item.image && <img src={apiAssetUrl(item.image)} alt="" />}<b>{item.title || item.name || item.role || item.question || ""}</b><span>{item.description || item.quote || item.excerpt || item.answer || item.url || ""}</span></div>)}</section>)}
-          {kind === "business" && profile.medicalInfo && <section className="pdp-section"><h2>Medical information</h2><p>{profile.medicalInfo}</p></section>}
-          {links.length > 0 && <section className="pdp-section"><h2>Connect</h2><div className="pdp-link-list">{links.map((link, index) => <span key={link.url || index}>{link.platform || link.label || "Link"} ↗</span>)}</div></section>}
-          {kind === "professional" || kind === "business" ? (profile.experience || []).length > 0 && <section className="pdp-section"><h2>Experience</h2>{profile.experience.slice(0, 2).map((item, index) => <div className="dp-phone-preview-item" key={index}><b>{item.role || "Role"}</b><span>{item.company} · {item.from} – {item.to}</span></div>)}</section> : null}
-          {kind === "business" && (profile.education || []).length > 0 && <section className="pdp-section"><h2>Education</h2>{profile.education.slice(0, 2).map((item, index) => <div className="dp-phone-preview-item" key={index}><b>{item.qualification || "Degree"}</b><span>{item.school} · {item.from} – {item.to}</span></div>)}</section>}
-          {kind === "business" && (profile.certifications || []).length > 0 && <section className="pdp-section"><h2>Certifications</h2>{profile.certifications.slice(0, 2).map((item, index) => <div className="dp-phone-preview-item" key={index}>{item.certificateImage && <img src={apiAssetUrl(item.certificateImage)} alt={item.name || "Certificate image"} />}<b>{item.name || "Certification"}</b><span>{item.issuer}</span></div>)}</section>}
-          {kind === "creator" && (profile.featuredContent || []).length > 0 && <section className="pdp-section"><h2>Featured</h2>{profile.featuredContent.slice(0, 2).map((item, index) => <div className="dp-phone-preview-item" key={index}><b>{item.title || "Featured work"}</b><span>{item.description}</span></div>)}</section>}
-          {profile.contactEmail && <p className="pdp-contact">{profile.contactEmail}</p>}
-          {company.contact?.email && <p className="pdp-contact">{company.contact.email}</p>}
-          {company.contact?.phone && <p className="pdp-contact">{company.contact.phone}</p>}
-          {company.contact?.website && <p className="pdp-contact">{company.contact.website}</p>}
-          <footer className="pdp-footer">Blinq · Tap or scan to connect</footer>
-        </div>
-      </article>
-    </div></div>
-    <p className="dp-live-preview__url">{business && company.slug ? `blinq.com/${company.slug}/` : "blinq.com/"}{profile.slug || "your.name"}</p>
-  </section>;
-}
-
-
-function formatMoney(amount, currency = "INR") {
-  try {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 2,
-    }).format(Number(amount) || 0);
-  } catch {
-    return `₹${(Number(amount) || 0).toLocaleString("en-IN")}`;
-  }
-}
-
-function formatPlanDetailsDate(value) {
-  if (!value) return "—";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "—";
-
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-}
-
-function StatusPill({ status }) {
-  const label = String(status || "unknown").replaceAll("_", " ");
-  const statusClass = label.toLowerCase().replaceAll(" ", "-");
-
-  return (
-    <span className={`gr-history-status gr-history-status--${statusClass}`}>
-      {label}
-    </span>
-  );
-}
-
-function GoogleReviewPlanDetails({
-  productSlug = "google-review-card",
-  fallbackProductName = "Google Review Card",
-}) {
-  const { session } = useAuth();
-  const token = session?.accessToken;
-
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useNotificationMessage('error', { preserveState: true, announce: false });
-
-  const [showCancelDialog, setShowCancelDialog] = useState(false);
-  const [cancelLoading, setCancelLoading] = useState(false);
-  const [cancelError, setCancelError] = useNotificationMessage('error');
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadPlanDetails() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const result = await apiRequest(
-          `/payments/products/${encodeURIComponent(productSlug)}/plan`,
-          { token }
+    const ok = await confirmAction({
+      title: `${nextStatus === "suspended" ? "Suspend" : "Restore"} dashboard access?`,
+      message: `${member.employeeUserId?.name || "This team member"} will ${
+        nextStatus === "suspended" ? "lose access to" : "regain access to"
+      } the dashboard.`,
+      confirmLabel:
+        nextStatus === "suspended" ? "Suspend access" : "Restore access",
+      tone: nextStatus === "suspended" ? "danger" : "info",
+    });
+    if (!ok) return;
+    try {
+      await apiRequest(`/profile-cards/business/team/${member._id}/status`, {
+        method: "PATCH",
+        token,
+        body: { status: nextStatus },
+      });
+      await refresh();
+      notifySuccess(
+        `Access ${nextStatus === "suspended" ? "suspended" : "restored"}.`
+      );
+    } catch (requestError) {
+      if (!requestError.notificationShown) {
+        notifyError(
+          requestError.message || "Could not update this team member."
         );
-
-        if (!cancelled) {
-          setData(result?.data || null);
-        }
-      } catch (requestError) {
-        if (!cancelled) {
-          setError(
-            requestError.message || "Could not load plan history."
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
       }
     }
-
-    loadPlanDetails();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [token, productSlug]);
-
-  async function confirmCancellation() {
-    setCancelLoading(true);
-    setCancelError("");
-
-    try {
-      const encodedSlug = encodeURIComponent(productSlug);
-
-      await apiRequest(
-        `/payments/razorpay/subscriptions/${encodedSlug}/cancel`,
-        {
-          method: "POST",
-          token,
-        }
-      );
-
-      const result = await apiRequest(
-        `/payments/products/${encodedSlug}/plan`,
-        { token }
-      );
-
-      setData(result?.data || null);
-      setShowCancelDialog(false);
-    } catch (requestError) {
-      setCancelError(
-        requestError.message ||
-          "Could not cancel this subscription. Please try again."
-      );
-    } finally {
-      setCancelLoading(false);
-    }
   }
+
+  const navItems = [
+    { id: "home", label: "Home", icon: Home },
+    { id: "profile", label: "My Business Profile", icon: User },
+    ...(isBusinessOwner
+      ? [{ id: "business", label: "Business Details", icon: Building2 }]
+      : []),
+    { id: "leads", label: "Leads", icon: Inbox },
+    { id: "analytics", label: "Analytics", icon: BarChart3 },
+    ...(dashboard?.canManageSubscription
+      ? [{ id: "plan", label: "Plan details", icon: Receipt }]
+      : []),
+    ...(isBusinessOwner ? [{ id: "team", label: "Team", icon: Users }] : []),
+  ];
+
+  const handleResetBuilder = () => {
+    try {
+      if (savedBuilderJson) setBuilderConfig(JSON.parse(savedBuilderJson));
+      if (savedProfileJson) setProfile(JSON.parse(savedProfileJson));
+    } catch {
+      // Ignore parse errors
+    }
+  };
+
+  const dirtyCount =
+    (savedBuilderJson && JSON.stringify(builderConfig) !== savedBuilderJson ? 1 : 0) +
+    (savedProfileJson && JSON.stringify(profile) !== savedProfileJson ? 1 : 0);
+
+  const handleStartTour = useCallback(() => {
+    setActiveTab("profile");
+    setBuilderTab("content");
+    window.setTimeout(() => setTourOpen(true), 80);
+  }, []);
+
+  const handleTourBeforeStep = useCallback((step) => {
+    if (step?.builderTab) setBuilderTab(step.builderTab);
+  }, []);
+
+  const businessNavGroups = [
+    { label: "Workspace", items: navItems },
+    {
+      label: "Help",
+      items: [
+        {
+          id: "quick-tour",
+          label: "Quick tour",
+          icon: HelpCircle,
+          hasChevron: false,
+          onClick: handleStartTour,
+        },
+      ],
+    },
+  ];
+
+  const builderProfile = {
+    ...profile,
+    displayName: profile.displayName || company.companyName || "Business Profile",
+    headline: profile.designation || company.tagline || "",
+    profilePhoto: profile.profilePhoto || company.logo || "",
+    coverPhoto:
+      profile.coverPhoto ||
+      company.coverImages?.[0]?.image ||
+      company.coverImages?.[0] ||
+      "",
+    bio: profile.bio || company.about || "",
+  };
+  const publicUrl =
+    dashboard?.publicUrl?.replace("?source=qr", "") ||
+    (company.slug && profile.slug
+      ? `${window.location.origin}/${company.slug}/${profile.slug}`
+      : "");
+  const displayName =
+    profile.displayName ||
+    company.companyName ||
+    session?.user?.name ||
+    "Business Profile";
+  const accountEmail = dashboard?.user?.email || session?.user?.email || "";
+  const subStatus = dashboard?.subscription?.status || "active";
+  const saveDisabled =
+    saving ||
+    uploading ||
+    ["checking", "taken", "invalid"].includes(profileSlugState) ||
+    ["checking", "taken", "invalid"].includes(companySlugState);
 
   if (loading) {
     return (
-      <Loader
-        variant="inline"
-        label="Loading your plan details..."
-      />
+      <>
+        <SEO
+          title="Business Profile Dashboard"
+          description="Manage your company profile and individual team member pages."
+          path="/dashboard/business"
+          robots="noindex, nofollow"
+        />
+        <div className="bq-shell flex min-h-screen items-center justify-center p-6">
+          <div className="bq-bento px-8 py-10">
+            <Loader label="Loading your Business Profile" />
+          </div>
+        </div>
+      </>
     );
   }
 
-  if (error) return null;
-
-  const plan = data?.currentPlan;
-  const productName = data?.productName || fallbackProductName;
-  const subscription = data?.currentSubscription;
-
-  const billingInterval =
-    plan?.billingInterval === "yearly" ? "year" : "month";
-
-  const canCancel =
-    ["active", "authenticated"].includes(subscription?.status) &&
-    !subscription?.cancelAtPeriodEnd;
-
-  const subscriptionHistory = Array.isArray(data?.subscriptionHistory)
-    ? data.subscriptionHistory
-    : [];
-
-  const paymentHistory = Array.isArray(data?.paymentHistory)
-    ? data.paymentHistory
-    : [];
-
-  const renewalDate = formatPlanDetailsDate(
-    subscription?.currentPeriodEnd ||
-      subscription?.nextBillingDate
-  );
-
   return (
-    <div className="gr-plan-page">
-      <div className="gr-panel-heading gr-analytics-heading">
-        <div>
-          <p className="gr-eyebrow">BILLING</p>
-          <h2>Plan details</h2>
-          <p>
-            Review your {productName} plan and billing history.
-          </p>
-        </div>
-      </div>
+    <>
+      <SEO
+        title="Business Profile Dashboard"
+        description="Manage your company profile and individual team member pages."
+        path="/dashboard/business"
+        robots="noindex, nofollow"
+      />
 
-      <section className="gr-panel gr-current-plan">
-        <div className="gr-current-plan__main">
-          <span className="gr-plan-icon">₹</span>
-
-          <div>
-            <p className="gr-eyebrow">CURRENT PLAN</p>
-            <h3>
-              {plan?.name || `${productName} Monthly`}
-            </h3>
-            <p>
-              Dashboard access and {productName} profile
-            </p>
-          </div>
-        </div>
-
-        <div className="gr-current-plan__price">
-          <b>{formatMoney(plan?.price)}</b>
-          <span>/ {billingInterval}</span>
-        </div>
-
-        <div className="gr-plan-features">
-          {(Array.isArray(plan?.features) ? plan.features : []).map(
-            (feature, index) => (
-              <span key={`${feature}-${index}`}>
-                ✓ {feature}
-              </span>
-            )
-          )}
-        </div>
-
-        {subscription?.cancelAtPeriodEnd ? (
-          <div className="gr-cancel-notice" role="status">
-            <b>Cancellation scheduled</b>
-            <span>
-              Your access remains active until {renewalDate}.
-              No further renewal will be charged.
-            </span>
-          </div>
-        ) : canCancel ? (
-          <div className="gr-cancel-action">
-            <span>
-              Cancel renewal whenever you need. Your access stays
-              active through the current billing period.
-            </span>
-
-            <button
-              type="button"
-              onClick={() => {
-                setCancelError("");
-                setShowCancelDialog(true);
-              }}
-            >
-              Cancel subscription
-            </button>
-          </div>
-        ) : null}
-      </section>
-
-      <section className="gr-panel gr-history-panel">
-        <div className="gr-panel-heading">
-          <div>
-            <h3>Subscription history</h3>
-            <p>Status and dates for your subscriptions</p>
-          </div>
-
-          <span className="gr-history-count">
-            {subscriptionHistory.length} records
-          </span>
-        </div>
-
-        {subscriptionHistory.length ? (
-          <div className="gr-table-scroll">
-            <table className="gr-history-table">
-              <thead>
-                <tr>
-                  <th>Plan</th>
-                  <th>Order</th>
-                  <th>Status</th>
-                  <th>Started</th>
-                  <th>Next billing</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {subscriptionHistory.map((item, index) => (
-                  <tr key={item.id || `subscription-${index}`}>
-                    <td>
-                      <b>{item.planName || "—"}</b>
-                      <small>
-                        {formatMoney(item.amount)} / {item.interval || "—"}
-                      </small>
-                    </td>
-
-                    <td>{item.orderNumber || "—"}</td>
-
-                    <td>
-                      <StatusPill status={item.status} />
-                    </td>
-
-                    <td>
-                      {formatPlanDetailsDate(item.startDate || item.createdAt)}
-                    </td>
-
-                    <td>
-                      {["active", "authenticated"].includes(item.status)
-                        ? formatPlanDetailsDate(item.nextBillingDate)
-                        : "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="gr-history-empty">
-            No subscription history found.
-          </p>
+      <DashboardShell
+        brandName="Blinq"
+        brandTagline="Business Profile"
+        navGroups={businessNavGroups}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        searchPlaceholder="Search workspace sections…"
+        topStats={[
+          {
+            label: "Company",
+            value: company.companyName
+              ? company.companyName.split(" ")[0]
+              : "Setup",
+            icon: Building2,
+            tone: "butter",
+          },
+          {
+            label: "Team",
+            value: String(members.length || 0),
+            icon: Users,
+            tone: "mint",
+          },
+          {
+            label: "Plan",
+            value: subStatus,
+            icon: Sparkles,
+            tone: subStatus === "active" ? "sky" : "peach",
+          },
+        ]}
+        user={{
+          name: displayName,
+          email: accountEmail,
+          profilePhoto:
+            profile.profilePhoto || company.logo || session?.user?.profilePhoto,
+          role: dashboard?.member
+            ? `Team · ${dashboard.member.designation || "Employee"}`
+            : "Business Profile",
+        }}
+        profileMenuItems={[
+          ...navItems.map((item) => ({
+            label: item.label,
+            icon: item.icon,
+            onClick: () => setActiveTab(item.id),
+            arrow: item.id === "profile",
+          })),
+          {
+            label: "Master Dashboard",
+            icon: ExternalLink,
+            onClick: () => navigate("/dashboard"),
+          },
+        ]}
+        backToStoreTo="/dashboard"
+        backToStoreLabel="Master Dashboard"
+        onSignOut={() => {
+          void signOut({ redirectToHome: true });
+          navigate("/", { replace: true });
+        }}
+      >
+        {activeTab === "home" && (
+          <DashboardHome dashboardName="Business Profile" />
         )}
-      </section>
 
-      <section className="gr-panel gr-history-panel">
-        <div className="gr-panel-heading">
-          <div>
-            <h3>Payment history</h3>
-            <p>
-              Payments and billing events recorded for this product
-            </p>
-          </div>
+        {(activeTab === "profile" || activeTab === "business") && (
+          <section className="flex flex-col gap-5">
+            <PageHeader
+              breadcrumbs={[
+                "Workspace",
+                activeTab === "business"
+                  ? "Business Details"
+                  : "My Business Profile",
+              ]}
+              title={
+                activeTab === "business"
+                  ? "Business Details"
+                  : "My Business Profile"
+              }
+              actions={
+                <>
+                  <SecondaryButton
+                    onClick={handleManualRefresh}
+                    disabled={refreshing}
+                  >
+                    <RefreshCw
+                      size={15}
+                      className={refreshing ? "animate-spin" : ""}
+                    />
+                    {refreshing ? "Refreshing" : "Refresh"}
+                  </SecondaryButton>
+                  <span data-tour="save-btn" className="inline-flex">
+                    <PrimaryButton onClick={saveProfile} disabled={saveDisabled}>
+                      {saving ? (
+                        <Loader variant="button" label="Saving…" />
+                      ) : (
+                        <>
+                          <Check size={16} /> Save changes
+                        </>
+                      )}
+                    </PrimaryButton>
+                  </span>
+                </>
+              }
+            />
 
-          <span className="gr-history-count">
-            {paymentHistory.length} records
-          </span>
-        </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <SummaryStatCard
+                icon={Building2}
+                label="Company"
+                value={company.companyName || "Setup"}
+                meta={company.tagline || "Shared brand identity"}
+                tone="butter"
+              />
+              <SummaryStatCard
+                icon={Users}
+                label="Team members"
+                value={String(members.length || 0)}
+                meta="Managed employee cards"
+                tone="mint"
+              />
+              <SummaryStatCard
+                icon={QrCode}
+                label="Profile status"
+                value={dashboard?.profile?.status || "draft"}
+                meta={profile.slug ? `/${profile.slug}` : "Add slug to publish"}
+                tone="sky"
+              />
+            </div>
 
-        {paymentHistory.length ? (
-          <div className="gr-table-scroll">
-            <table className="gr-history-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Payment</th>
-                  <th>Transaction</th>
-                  <th>Method</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
+            <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
+              <div className="flex flex-col gap-5 xl:col-span-8">
+                {activeTab === "profile" && (
+                  <>
+                    <article className="bq-bento relative z-20 flex flex-col gap-5 overflow-visible p-6">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#fef0b8] text-[#92400e]">
+                            <User size={18} />
+                          </span>
+                          <div>
+                            <h2 className="text-[17px] font-bold text-[#1e1d1a]">
+                              Your public profile
+                            </h2>
+                            <p className="text-[12.5px] text-[#6f6a5f]">
+                              Your personal information is stored separately from company details.
+                            </p>
+                          </div>
+                        </div>
+                        <StatusPill tone={profile.slug ? "mint" : "neutral"}>
+                          {profile.slug ? "Live" : "Draft"}
+                        </StatusPill>
+                      </div>
 
-              <tbody>
-                {paymentHistory.map((item, index) => (
-                  <tr key={item.id || `payment-${index}`}>
-                    <td>
-                      {formatPlanDetailsDate(item.paidAt || item.createdAt)}
-                    </td>
+                      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#ece4d2] bg-[#f8f3e6]/75 p-4">
+                        <div className="flex min-w-0 items-center gap-3.5">
+                          <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bq-avatar-gold text-[22px] font-bold text-[#1e1d1a]">
+                            {profile.profilePhoto ? (
+                              <img
+                                src={apiAssetUrl(profile.profilePhoto)}
+                                alt="Profile photo"
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              displayName.charAt(0).toUpperCase()
+                            )}
+                          </span>
+                          <div className="min-w-0 leading-tight">
+                            <strong className="block truncate text-[15px] font-bold text-[#1e1d1a]">
+                              {profile.displayName || "Profile photo"}
+                            </strong>
+                            <span className="text-[12px] text-[#6f6a5f]">
+                              Upload or choose a profile photo.
+                            </span>
+                          </div>
+                        </div>
+                        <MediaPicker
+                          value={profile.profilePhoto}
+                          category="profile"
+                          compact
+                          label={uploading ? "Uploading…" : "Choose photo"}
+                          onApply={(selection) =>
+                            applyMedia("profilePhoto", selection)
+                          }
+                          disabled={uploading}
+                          supportingText=""
+                        />
+                      </div>
 
-                    <td>
-                      <b>
-                        {formatMoney(item.amount, item.currency)}
-                      </b>
-                      <small>{item.orderNumber || "—"}</small>
-                    </td>
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <label className={labelClass}>
+                          <span>
+                            Display name{" "}
+                            <span className="text-[#b45309]">*</span>
+                          </span>
+                          <input
+                            required
+                            value={profile.displayName || ""}
+                            onChange={(e) =>
+                              updateProfile("displayName", e.target.value)
+                            }
+                            className={inputClass}
+                          />
+                        </label>
+                        <label className={labelClass}>
+                          <span>Designation</span>
+                          <input
+                            value={profile.designation || ""}
+                            onChange={(e) =>
+                              updateProfile("designation", e.target.value)
+                            }
+                            className={inputClass}
+                          />
+                        </label>
+                        <label className={labelClass}>
+                          <span>Date of birth</span>
+                          <input
+                            type="date"
+                            value={
+                              profile.dateOfBirth
+                                ? String(profile.dateOfBirth).slice(0, 10)
+                                : ""
+                            }
+                            onChange={(e) =>
+                              updateProfile("dateOfBirth", e.target.value)
+                            }
+                            className={inputClass}
+                          />
+                        </label>
+                        <label className={labelClass}>
+                          <span>Gender</span>
+                          <select
+                            value={profile.gender || ""}
+                            onChange={(e) =>
+                              updateProfile("gender", e.target.value)
+                            }
+                            className={inputClass}
+                          >
+                            <option value="">Select</option>
+                            <option>Female</option>
+                            <option>Male</option>
+                            <option>Non-binary</option>
+                            <option>Prefer not to say</option>
+                          </select>
+                        </label>
+                        <label className={labelClass}>
+                          <span>Public contact email</span>
+                          <input
+                            type="email"
+                            value={profile.contactEmail || ""}
+                            onChange={(e) =>
+                              updateProfile("contactEmail", e.target.value)
+                            }
+                            className={inputClass}
+                          />
+                        </label>
+                        <label className={labelClass}>
+                          <span>Public contact phone</span>
+                          <PhoneNumberInput
+                            value={profile.contactPhone}
+                            countryCode={profile.contactPhoneCountryCode}
+                            onValueChange={(value) =>
+                              updateProfile("contactPhone", value)
+                            }
+                            onCountryCodeChange={(value) =>
+                              updateProfile("contactPhoneCountryCode", value)
+                            }
+                          />
+                        </label>
+                        <label className={`${labelClass} md:col-span-2`}>
+                          <span>
+                            Profile URL slug{" "}
+                            <span className="text-[#b45309]">*</span>
+                          </span>
+                          <input
+                            required
+                            value={profile.slug || ""}
+                            onChange={(e) =>
+                              updateProfile(
+                                "slug",
+                                e.target.value
+                                  .toLowerCase()
+                                  .replace(/[^a-z0-9.-]+/g, "")
+                                  .replace(/\.{2,}/g, ".")
+                                  .replace(/-{2,}/g, "-")
+                              )
+                            }
+                            className={inputClass}
+                          />
+                          <span
+                            className={`text-[11.5px] ${
+                              profileSlugState === "available"
+                                ? "font-semibold text-[#047857]"
+                                : profileSlugState === "taken" ||
+                                    profileSlugState === "invalid"
+                                  ? "font-semibold text-[#b91c1c]"
+                                  : "text-[#7a7364]"
+                            }`}
+                          >
+                            {window.location.host}/
+                            {company.slug || "company-slug"}/
+                            {profile.slug || "your-slug"} ·{" "}
+                            {profileSlugState === "checking"
+                              ? "Checking…"
+                              : profileSlugState === "available"
+                                ? "Available"
+                                : profileSlugState === "taken"
+                                  ? "Already in use"
+                                  : profileSlugState === "invalid"
+                                    ? "Use 3–40 lowercase letters, numbers, dots, or hyphens"
+                                    : "Ready"}
+                          </span>
+                        </label>
+                      </div>
+                    </article>
 
-                    <td>
-                      {item.transactionId || "Authorization"}
-                    </td>
+                    {/* Dynamic Profile Builder (31 Templates, Colors, Fonts, Career & Body Blocks) */}
+                    <DynamicBuilderPanel
+                      profile={builderProfile}
+                      config={builderConfig}
+                      onConfigChange={setBuilderConfig}
+                      onProfileChange={updateProfile}
+                      onApplyMedia={applyMedia}
+                      uploading={uploading}
+                      dirtyCount={dirtyCount}
+                      saving={saving}
+                      canSave={!saveDisabled}
+                      onSave={saveProfile}
+                      onReset={handleResetBuilder}
+                      activeTab={builderTab}
+                      onTabChange={setBuilderTab}
+                      profileType="business"
+                      addFieldHint="Add experience, education, certifications, FAQs & gallery"
+                    />
+                  </>
+                )}
 
-                    <td>{item.method || "Razorpay"}</td>
+                {activeTab === "business" && isBusinessOwner && (
+                  <CompanyDetailsSection
+                    company={company}
+                    updateCompany={updateCompany}
+                    members={members}
+                    applyMedia={applyMedia}
+                    uploadDocument={uploadDocument}
+                    uploading={uploading}
+                    slugState={companySlugState}
+                  />
+                )}
 
-                    <td>
-                      <StatusPill status={item.status} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="gr-history-empty">
-            No payments recorded yet.
-          </p>
-        )}
-      </section>
+                {/* Static footer only on Business Details tab (Profile tab uses the floating dock) */}
+                {activeTab === "business" && (
+                  <div className="bq-bento flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+                    <span className="text-[12.5px] font-medium text-[#7a7364]">
+                      Changes remain drafts until saved.
+                    </span>
+                    <PrimaryButton onClick={saveProfile} disabled={saveDisabled}>
+                      {saving ? (
+                        <Loader variant="button" label="Saving…" />
+                      ) : (
+                        <>
+                          <Check size={16} /> Save changes
+                        </>
+                      )}
+                    </PrimaryButton>
+                  </div>
+                )}
+              </div>
 
-      {showCancelDialog && (
-        <div
-          className="gr-dialog-backdrop"
-          onMouseDown={(event) => {
-            if (
-              event.target === event.currentTarget &&
-              !cancelLoading
-            ) {
-              setShowCancelDialog(false);
-            }
-          }}
-        >
-          <section
-            className="gr-cancel-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="gr-cancel-title"
-          >
-            <span
-              className="gr-cancel-dialog__icon"
-              aria-hidden="true"
-            >
-              ↻
-            </span>
-
-            <h3 id="gr-cancel-title">
-              Cancel your subscription?
-            </h3>
-
-            <p>
-              We’ll turn off renewal at the end of your current
-              billing period. You can keep using your {productName}
-              dashboard until {renewalDate}.
-            </p>
-
-            {cancelError && (
-              <p className="gr-alert gr-alert--error" role="alert">
-                {cancelError}
-              </p>
-            )}
-
-            <div className="gr-cancel-dialog__actions">
-              <button
-                type="button"
-                className="gr-cancel-dialog__keep"
-                disabled={cancelLoading}
-                onClick={() => setShowCancelDialog(false)}
-              >
-                Keep subscription
-              </button>
-
-              <button
-                type="button"
-                className="gr-cancel-dialog__confirm"
-                disabled={cancelLoading}
-                onClick={confirmCancellation}
-              >
-                {cancelLoading
-                  ? "Scheduling…"
-                  : "Confirm cancellation"}
-              </button>
+              <aside className="flex flex-col items-center gap-5 xl:sticky xl:top-[96px] xl:col-span-4">
+                <div data-tour="preview" className="flex justify-center">
+                  <MobilePreviewFrame publicUrl={publicUrl}>
+                    <DynamicProfileView
+                      profile={builderProfile}
+                      builderConfig={builderConfig}
+                      preview
+                    />
+                  </MobilePreviewFrame>
+                </div>
+              </aside>
             </div>
           </section>
-        </div>
-      )}
-    </div>
+        )}
+
+        {activeTab === "leads" && (
+          <DigitalProfileLeads productSlug={productSlug} />
+        )}
+
+        {activeTab === "analytics" && <BusinessInsights />}
+
+        {activeTab === "plan" && dashboard?.canManageSubscription && (
+          <PlanDetailsPanel
+            productSlug={productSlug}
+            fallbackProductName="Business Profile"
+          />
+        )}
+
+        {activeTab === "team" && isBusinessOwner && (
+          <section className="flex flex-col gap-5">
+            <PageHeader
+              breadcrumbs={["Workspace", "Team"]}
+              title="Team"
+              actions={
+                <StatusPill tone="mint">{members.length} members</StatusPill>
+              }
+            />
+
+            <article className="bq-bento flex flex-col gap-5 p-6">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#fef0b8] text-[#92400e]">
+                  <UserPlus size={18} />
+                </span>
+                <div>
+                  <h2 className="text-[17px] font-bold text-[#1e1d1a]">
+                    Add employee profile
+                  </h2>
+                  <p className="text-[12.5px] text-[#6f6a5f]">
+                    Each employee gets a separate login and their own ₹99/month profile subscription.
+                  </p>
+                </div>
+              </div>
+
+              <form
+                onSubmit={addMember}
+                className="grid grid-cols-1 gap-4 md:grid-cols-2"
+              >
+                <label className={labelClass}>
+                  <span>Employee name</span>
+                  <input
+                    required
+                    value={memberForm.name}
+                    onChange={(e) =>
+                      setMemberForm({ ...memberForm, name: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </label>
+                <label className={labelClass}>
+                  <span>Employee email</span>
+                  <input
+                    type="email"
+                    required
+                    value={memberForm.email}
+                    onChange={(e) =>
+                      setMemberForm({ ...memberForm, email: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </label>
+                <label className={labelClass}>
+                  <span>Designation</span>
+                  <input
+                    value={memberForm.designation}
+                    onChange={(e) =>
+                      setMemberForm({
+                        ...memberForm,
+                        designation: e.target.value,
+                      })
+                    }
+                    className={inputClass}
+                  />
+                </label>
+                <label className={labelClass}>
+                  <span>Initial password (10+ characters)</span>
+                  <input
+                    type="password"
+                    minLength={10}
+                    required
+                    value={memberForm.password}
+                    onChange={(e) =>
+                      setMemberForm({
+                        ...memberForm,
+                        password: e.target.value,
+                      })
+                    }
+                    className={inputClass}
+                  />
+                </label>
+                <div className="rounded-2xl border border-[#ccebd9] bg-[#eaf7f0]/80 px-4 py-3 text-[12.5px] font-medium text-[#047857] md:col-span-2">
+                  Share the login details directly with the employee. They can change their password in My Profile.
+                </div>
+                <div className="md:col-span-2">
+                  <PrimaryButton type="submit" disabled={addingMember}>
+                    <UserPlus size={15} />
+                    {addingMember
+                      ? "Creating account…"
+                      : "Create employee account"}
+                  </PrimaryButton>
+                </div>
+              </form>
+            </article>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {members.map((member) => (
+                <article
+                  key={member._id}
+                  className="bq-bento flex flex-col gap-3.5 p-5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bq-avatar-gold text-[15px] font-extrabold text-[#1e1d1a]">
+                        {(member.employeeUserId?.name || "E")
+                          .charAt(0)
+                          .toUpperCase()}
+                      </span>
+                      <div className="min-w-0 leading-tight">
+                        <strong className="block truncate text-[15px] font-bold text-[#1e1d1a]">
+                          {member.employeeUserId?.name || "Employee"}
+                        </strong>
+                        <span className="mt-0.5 block truncate text-[12px] text-[#6f6a5f]">
+                          {member.employeeUserId?.email || "Email unavailable"} ·{" "}
+                          {member.designation || "Team member"}
+                        </span>
+                      </div>
+                    </div>
+                    <StatusPill
+                      tone={
+                        member.status === "suspended"
+                          ? "peach"
+                          : member.subscription?.status === "active"
+                            ? "mint"
+                            : "butter"
+                      }
+                    >
+                      {member.status === "suspended"
+                        ? "Suspended"
+                        : member.subscription?.status || "Pending"}
+                    </StatusPill>
+                  </div>
+
+                  <p className="text-[12px] font-medium text-[#7a7364]">
+                    Profile:{" "}
+                    <strong className="text-[#1e1d1a]">
+                      {member.profileId?.slug || "Set up after subscription"}
+                    </strong>
+                    {member.subscription?.cancelAtPeriodEnd
+                      ? " · Cancels at period end"
+                      : ""}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {member.status === "pending_payment" && (
+                      <PrimaryButton onClick={() => purchaseEmployee(member)}>
+                        Purchase profile · ₹99/mo
+                      </PrimaryButton>
+                    )}
+                    {member.subscription &&
+                      ["active", "authenticated"].includes(
+                        member.subscription.status
+                      ) &&
+                      !member.subscription.cancelAtPeriodEnd && (
+                        <button
+                          type="button"
+                          disabled={cancellingMemberId === member._id}
+                          onClick={() => cancelEmployee(member)}
+                          className="rounded-xl border border-[#f3c5c5] bg-[#fdf0f0] px-3 py-2 text-[12.5px] font-semibold text-[#b91c1c] transition hover:bg-[#fbe1e1]"
+                        >
+                          {cancellingMemberId === member._id
+                            ? "Cancelling…"
+                            : "Cancel subscription"}
+                        </button>
+                      )}
+                    <SecondaryButton onClick={() => toggleMember(member)}>
+                      {member.status === "suspended"
+                        ? "Restore access"
+                        : "Suspend access"}
+                    </SecondaryButton>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+      </DashboardShell>
+
+      <QuickTourOverlay
+        open={tourOpen}
+        onClose={() => setTourOpen(false)}
+        onBeforeStep={handleTourBeforeStep}
+      />
+    </>
   );
 }

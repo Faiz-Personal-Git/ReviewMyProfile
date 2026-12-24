@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { useNotificationMessage } from "../../../common/notifications.js";
 import { apiAssetUrl, apiRequest } from "../../../api/client.js";
 import { toInternationalPhone } from "../../../common/phoneCountries.js";
+import { downloadRichVcard } from "../../../common/vcard.js";
 import Loader from "../../../components/common/Loader.jsx";
 import {
   getAccentTextColor,
@@ -12,6 +13,7 @@ import {
 } from "./profileDesign.js";
 import LeadCapturePopup from "../LeadCapturePopup.jsx";
 import PublicProfileContactForm from "../PublicProfileContactForm.jsx";
+import { DynamicProfileView } from "../../../components/profile-builder/index.js";
 import "./CreatorPublicProfile.css";
 
 const platformIcons = {
@@ -293,39 +295,13 @@ export default function PublicDigitalProfile({ initialPayload = null }) {
     }
   }
 
-  function downloadVcard() {
-    const name = displayName;
-    const phone = toInternationalPhone(data.contactPhone || company?.contact?.phone || "", data.contactPhoneCountryCode || company?.contact?.phoneCountryCode);
-    const email = data.contactEmail || company?.contact?.email || "";
-    const website = data.website || company?.contact?.website || "";
-
-    const escapeVcard = (value) =>
-      String(value || "").replace(/[\r\n]/g, " ");
-
-    const file = [
-      "BEGIN:VCARD",
-      "VERSION:3.0",
-      `FN:${escapeVcard(name)}`,
-      ...(company?.companyName
-        ? [`ORG:${escapeVcard(company.companyName)}`]
-        : []),
-      ...(phone ? [`TEL:${escapeVcard(phone)}`] : []),
-      ...(email ? [`EMAIL:${escapeVcard(email)}`] : []),
-      ...(website && safeUrl(website)
-        ? [`URL:${escapeVcard(website)}`]
-        : []),
-      "END:VCARD",
-    ].join("\r\n");
-
-    const blob = new Blob([file], { type: "text/vcard" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-
-    a.href = url;
-    a.download = `${name.replace(/[^a-z0-9]+/gi, "-")}.vcf`;
-    a.click();
-
-    URL.revokeObjectURL(url);
+  async function downloadVcard() {
+    await downloadRichVcard({
+      data,
+      company,
+      profileUrl: window.location.href,
+      fallbackName: displayName,
+    });
     track("vcard_download");
   }
 
@@ -456,6 +432,33 @@ export default function PublicDigitalProfile({ initialPayload = null }) {
         <p>{error || payload?.error || "We couldn't load this profile."}</p>
         <Link to="/">Blinq</Link>
       </main>
+    );
+  }
+
+  // Dynamic Builder Renderer (exact parity with Creator Studio Mobile Preview)
+  if (profile.profileKind === "creator") {
+    return (
+      <>
+        <DynamicProfileView
+          profile={data}
+          builderConfig={data.builderConfig || null}
+          preview={false}
+          onSaveContact={downloadVcard}
+          onShare={share}
+          onTrack={track}
+          footerSlot={
+            <section style={{ padding: "6px 16px 10px" }}>
+              <PublicProfileContactForm slug={slug} profileName={displayName} />
+            </section>
+          }
+        />
+        <LeadCapturePopup slug={slug} profileName={displayName} />
+        {leadMessage && (
+          <div className="cm-toast" role="status">
+            {leadMessage}
+          </div>
+        )}
+      </>
     );
   }
 

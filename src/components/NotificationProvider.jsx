@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, Info, Trash2, X } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, Trash2, X } from "lucide-react";
 import { notificationEvents } from "../common/notifications.js";
 import "./notifications.css";
 
-const icons = { success: "✓", error: "!", info: "i", warning: "!" };
+const TOAST_META = {
+  success: { icon: CheckCircle2, label: "Success" },
+  error: { icon: AlertCircle, label: "Error" },
+  danger: { icon: AlertCircle, label: "Error" },
+  warning: { icon: AlertTriangle, label: "Warning" },
+  info: { icon: Info, label: "Info" },
+};
 
 const CONFIRM_ICON = {
   danger: Trash2,
@@ -75,13 +81,34 @@ export default function NotificationProvider() {
   return (
     <>
       <div className="blinq-notifications" aria-live="polite" aria-relevant="additions text">
-        {items.map((item) => (
-          <section key={item.id} className={`blinq-toast blinq-toast--${item.type}`} style={{ "--toast-duration": `${item.duration}ms` }} role={item.type === "error" ? "alert" : "status"}>
-            <span className="blinq-toast__icon" aria-hidden="true">{icons[item.type] || icons.info}</span>
-            <p>{item.message}</p>
-            <button type="button" aria-label="Dismiss notification" onClick={() => dismiss(item.id)}>×</button>
-          </section>
-        ))}
+        {items.map((item) => {
+          const meta = TOAST_META[item.type] || TOAST_META.info;
+          const ToastIcon = meta.icon;
+          return (
+            <section
+              key={item.id}
+              className={`blinq-toast blinq-toast--${item.type}`}
+              style={{ "--toast-duration": `${item.duration}ms` }}
+              role={item.type === "error" || item.type === "danger" ? "alert" : "status"}
+            >
+              <span className="blinq-toast__icon" aria-hidden="true">
+                <ToastIcon size={17} strokeWidth={2.1} />
+              </span>
+              <div className="blinq-toast__body">
+                <span className="blinq-toast__eyebrow">{meta.label}</span>
+                <p>{item.message}</p>
+              </div>
+              <button
+                type="button"
+                className="blinq-toast__close"
+                aria-label="Dismiss notification"
+                onClick={() => dismiss(item.id)}
+              >
+                <X size={15} strokeWidth={2} />
+              </button>
+            </section>
+          );
+        })}
       </div>
       {confirmation && (() => {
         const tone = confirmation.tone || "warning";

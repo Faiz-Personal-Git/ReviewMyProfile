@@ -1,0 +1,885 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+/* ==========================================================================
+   BLINQ — SAFETY TAG PUBLIC PROFILE (EXACT REFERENCE MATCH)
+   - All 4 tags keep the clean reference atmospheric wallpaper untouched
+   - User's uploaded photo sits inside a crisp circular frame above the wave
+   - Exact reference icons (Shield-Heart, Paw, Car, Luggage, WhatsApp, etc.)
+   ========================================================================== */
+
+.st-public {
+  --st-font: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --st-ink: #241616;
+  --st-muted: #523d3d;
+  --st-accent: #955d55;
+  --st-accent-deep: #6b3b34;
+  --st-orb-hi: #cf9e94;
+  --st-orb-lo: #7a453e;
+  --st-pill-bg: #ecd0d3;
+  --st-pill-ink: #5a262b;
+  --st-glass: rgba(255, 248, 248, 0.56);
+  --st-glass-strong: rgba(255, 252, 252, 0.76);
+  --st-glass-border: rgba(255, 255, 255, 0.88);
+  --st-badge-bg: rgba(255, 248, 248, 0.92);
+  --st-badge-ink: #6a3835;
+  --st-alert: #9e3131;
+  --st-divider: rgba(68, 40, 40, 0.1);
+  --st-title-glow: rgba(128, 76, 74, 0.5);
+
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: #e8e1d9;
+  padding: 0;
+  font-family: var(--st-font) !important;
+  color: var(--st-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.st-public *,
+.st-public *::before,
+.st-public *::after {
+  box-sizing: border-box;
+  font-family: var(--st-font) !important;
+}
+
+/* Override any global serif rules (Newsreader/Georgia) from src/styles/main.css */
+.st-public h1,
+.st-public h2,
+.st-public h3,
+.st-public p,
+.st-public a,
+.st-public span,
+.st-public strong,
+.st-public small,
+.st-public button {
+  font-family: var(--st-font) !important;
+}
+
+/* ---------- 4 Theme Palettes ---------- */
+
+.st-public--family {
+  --st-ink: #241616;
+  --st-muted: #523d3d;
+  --st-accent: #955d55;
+  --st-accent-deep: #6b3b34;
+  --st-orb-hi: #cf9e94;
+  --st-orb-lo: #7a453e;
+  --st-pill-bg: #ecd0d3;
+  --st-pill-ink: #5a262b;
+  --st-glass: rgba(255, 246, 246, 0.56);
+  --st-glass-strong: rgba(255, 250, 250, 0.78);
+  --st-glass-border: rgba(255, 255, 255, 0.88);
+  --st-badge-bg: rgba(255, 248, 248, 0.94);
+  --st-badge-ink: #6a3835;
+  --st-alert: #9e3131;
+  --st-divider: rgba(84, 48, 48, 0.1);
+  --st-title-glow: rgba(128, 76, 74, 0.52);
+}
+
+.st-public--pet {
+  --st-ink: #142410;
+  --st-muted: #395031;
+  --st-accent: #4c7d2d;
+  --st-accent-deep: #2a4e13;
+  --st-orb-hi: #96c268;
+  --st-orb-lo: #3c6a20;
+  --st-pill-bg: #d3eec0;
+  --st-pill-ink: #22440f;
+  --st-glass: rgba(242, 249, 234, 0.58);
+  --st-glass-strong: rgba(248, 252, 242, 0.8);
+  --st-glass-border: rgba(255, 255, 255, 0.88);
+  --st-badge-bg: rgba(124, 168, 62, 0.95);
+  --st-badge-ink: #ffffff;
+  --st-alert: #9e322a;
+  --st-divider: rgba(30, 58, 18, 0.11);
+  --st-title-glow: rgba(44, 82, 24, 0.56);
+}
+
+.st-public--vehicle {
+  --st-ink: #0f2030;
+  --st-muted: #344d62;
+  --st-accent: #2c5578;
+  --st-accent-deep: #17344d;
+  --st-orb-hi: #6c99bc;
+  --st-orb-lo: #1d3f5c;
+  --st-pill-bg: #ffffff;
+  --st-pill-ink: #0f2030;
+  --st-glass: rgba(235, 244, 251, 0.58);
+  --st-glass-strong: rgba(244, 249, 253, 0.8);
+  --st-glass-border: rgba(255, 255, 255, 0.88);
+  --st-badge-bg: rgba(42, 74, 102, 0.94);
+  --st-badge-ink: #ffffff;
+  --st-alert: #a43232;
+  --st-divider: rgba(18, 42, 64, 0.11);
+  --st-title-glow: rgba(22, 48, 72, 0.6);
+}
+
+.st-public--luggage {
+  --st-ink: #1d1333;
+  --st-muted: #49386b;
+  --st-accent: #5d4099;
+  --st-accent-deep: #392366;
+  --st-orb-hi: #a486dc;
+  --st-orb-lo: #422978;
+  --st-pill-bg: #e5dbfa;
+  --st-pill-ink: #362064;
+  --st-glass: rgba(244, 239, 254, 0.58);
+  --st-glass-strong: rgba(249, 246, 255, 0.8);
+  --st-glass-border: rgba(255, 255, 255, 0.88);
+  --st-badge-bg: rgba(88, 60, 146, 0.94);
+  --st-badge-ink: #ffffff;
+  --st-alert: #a2324c;
+  --st-divider: rgba(48, 30, 88, 0.11);
+  --st-title-glow: rgba(54, 34, 96, 0.6);
+}
+
+/* ---------- Mobile Phone Canvas ---------- */
+
+.st-public__phone {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  box-shadow: 0 28px 70px -24px rgba(24, 18, 14, 0.38);
+}
+
+@media (min-width: 520px) {
+  .st-public:not(.st-public--preview) {
+    padding: 24px 16px;
+  }
+  .st-public:not(.st-public--preview) .st-public__phone {
+    min-height: calc(100vh - 48px);
+    border-radius: 38px;
+    border: 5px solid rgba(255, 255, 255, 0.88);
+  }
+}
+
+/* Flush mode when embedded inside dashboard MobilePreviewFrame */
+.st-public--preview {
+  min-height: 100% !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.st-public--preview .st-public__phone {
+  max-width: none !important;
+  min-height: 100% !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Soft invisible scrim ONLY behind white title band so reference wallpaper waves stay 100% clean */
+.st-public__title-scrim {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 215px;
+  height: 118px;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse 80% 70% at 50% 48%,
+    var(--st-title-glow) 0%,
+    transparent 78%
+  );
+}
+
+/* ---------- Header Bar (Bare Blinq Logo + White NFC/QR Pill) ---------- */
+
+.st-public__header {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 22px 0;
+}
+
+.st-public__brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.st-public__brand img {
+  display: block;
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Crisp pure white logo on dark headers (Pet, Vehicle, Luggage) matching reference */
+.st-public--pet .st-public__brand img,
+.st-public--vehicle .st-public__brand img,
+.st-public--luggage .st-public__brand img {
+  filter: brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
+}
+
+.st-public__scan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.22);
+}
+
+.st-public__scan-icon {
+  display: flex;
+  color: #16a34a;
+}
+
+.st-public__scan-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.06;
+}
+
+.st-public__scan-text strong {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #1e241f;
+}
+
+.st-public__scan-text small {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #4f5d52;
+}
+
+/* ---------- Hero: Circular Portrait Over Clean Reference Backdrop ---------- */
+
+.st-public__hero {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 22px 16px;
+  text-align: center;
+}
+
+.st-public__photo-stage {
+  position: relative;
+  width: 152px;
+  height: 152px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.st-public__photo-frame {
+  position: relative;
+  width: 146px;
+  height: 146px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.26);
+  box-shadow: 0 16px 34px -12px rgba(24, 14, 14, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.st-public--family .st-public__photo-frame {
+  border-radius: 52% 48% 46% 54% / 46% 54% 48% 52%;
+}
+
+.st-public__photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.st-public__badge-icon {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--st-badge-bg);
+  color: var(--st-badge-ink);
+  border: 2.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.34);
+}
+
+.st-public__title {
+  margin: 4px 0 0 !important;
+  font-size: 27px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+  line-height: 1.15 !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 14px rgba(18, 12, 12, 0.42);
+}
+
+.st-public__subtitle {
+  margin: 6px 0 0 !important;
+  max-width: 286px;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.38 !important;
+  color: rgba(255, 255, 255, 0.97) !important;
+  text-shadow: 0 1px 10px rgba(18, 12, 12, 0.38);
+}
+
+/* ---------- Body Content ---------- */
+
+.st-public__body {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 6px 18px 26px;
+  flex: 1;
+}
+
+/* Primary Emergency Contact Glass Pill */
+.st-public__primary-cta {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 16px 11px 11px;
+  border-radius: 19px;
+  background: var(--st-glass);
+  border: 1px solid var(--st-glass-border);
+  box-shadow:
+    0 12px 26px -14px rgba(20, 14, 14, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  text-decoration: none;
+  color: var(--st-ink);
+  transition: transform 140ms ease, background 140ms ease;
+}
+
+.st-public__primary-cta:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+/* Glossy 3D radial-shaded Phone Orb matching reference */
+.st-public__cta-orb {
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    circle at 30% 25%,
+    var(--st-orb-hi) 0%,
+    var(--st-accent) 46%,
+    var(--st-orb-lo) 100%
+  );
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 8px 18px -6px rgba(0, 0, 0, 0.36),
+    inset 0 2px 5px rgba(255, 255, 255, 0.45);
+}
+
+.st-public__cta-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.24;
+}
+
+.st-public__cta-copy strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--st-ink);
+}
+
+.st-public__cta-copy span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--st-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 4-Button Quick Action Row */
+.st-public__actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.st-public__actions--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.st-public__actions--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.st-public__actions--1 {
+  grid-template-columns: 1fr;
+}
+
+.st-public__action-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 4px;
+  border-radius: 16px;
+  background: var(--st-glass);
+  border: 1px solid var(--st-glass-border);
+  box-shadow:
+    0 8px 18px -12px rgba(20, 14, 14, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--st-ink);
+  text-decoration: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  transition: transform 140ms ease, background 140ms ease;
+}
+
+.st-public__action-tile:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.st-public__action-tile span {
+  white-space: nowrap;
+  color: var(--st-ink);
+}
+
+/* Secondary Contact Glass Pill */
+.st-public__secondary-cta {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: var(--st-glass);
+  border: 1px solid var(--st-glass-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-decoration: none;
+  color: var(--st-ink);
+}
+
+.st-public__secondary-orb {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.74);
+  color: var(--st-accent-deep);
+}
+
+.st-public__secondary-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.24;
+}
+
+.st-public__secondary-copy small {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--st-muted);
+}
+
+.st-public__secondary-copy strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--st-ink);
+}
+
+/* ---------- Main Frosted Details Card ---------- */
+
+.st-public__card {
+  border-radius: 22px;
+  background: var(--st-glass-strong);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 16px 34px -18px rgba(20, 14, 14, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.st-public__card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 18px 12px;
+  border-bottom: 1px solid var(--st-divider);
+}
+
+.st-public__card-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--st-accent-deep);
+  flex-shrink: 0;
+}
+
+.st-public__card-header h2 {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.015em !important;
+  color: var(--st-ink) !important;
+}
+
+.st-public__card-body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Highlight Pill Row (Blood Group / Registration No.) */
+.st-public__highlight-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 18px;
+  background: rgba(255, 255, 255, 0.42);
+  border-bottom: 1px solid var(--st-divider);
+}
+
+.st-public__highlight-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--st-ink);
+}
+
+.st-public__highlight-icon {
+  display: flex;
+  color: var(--st-alert);
+}
+
+.st-public--vehicle .st-public__highlight-icon {
+  color: var(--st-accent-deep);
+}
+
+.st-public__highlight-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--st-pill-bg);
+  color: var(--st-pill-ink);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.st-public--vehicle .st-public__highlight-pill {
+  background: #ffffff;
+  border: 1px solid rgba(44, 85, 120, 0.24);
+  color: #0f2030;
+}
+
+/* Pet 2x2 Compact Fact Grid */
+.st-public__facts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--st-divider);
+}
+
+.st-public__fact-box {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  min-width: 0;
+}
+
+.st-public__fact-icon {
+  display: flex;
+  color: var(--st-accent);
+  flex-shrink: 0;
+}
+
+.st-public__fact-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.24;
+}
+
+.st-public__fact-copy small {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--st-muted);
+}
+
+.st-public__fact-copy strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--st-ink);
+  word-break: break-word;
+}
+
+/* Vehicle / Luggage Clean Key-Value Rows */
+.st-public__kv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--st-divider);
+  font-size: 12.5px;
+}
+
+.st-public__kv-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  color: var(--st-ink);
+}
+
+.st-public__kv-icon {
+  display: flex;
+  color: var(--st-accent-deep);
+}
+
+.st-public__kv-value {
+  font-weight: 600;
+  color: var(--st-muted);
+  text-align: right;
+  word-break: break-word;
+}
+
+/* Stacked Info Rows */
+.st-public__info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--st-divider);
+}
+
+.st-public__info-row:last-child {
+  border-bottom: 0;
+}
+
+.st-public__info-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  color: var(--st-accent-deep);
+}
+
+.st-public__info-icon--alert {
+  color: var(--st-alert);
+}
+
+.st-public__info-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.38;
+}
+
+.st-public__info-copy strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--st-ink);
+}
+
+.st-public__info-copy p,
+.st-public__info-copy a {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: var(--st-muted) !important;
+  text-decoration: none;
+  word-break: break-word;
+  white-space: pre-line;
+}
+
+.st-public__info-copy a:hover {
+  text-decoration: underline;
+  color: var(--st-accent-deep) !important;
+}
+
+.st-public__empty {
+  margin: 0;
+  padding: 18px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--st-muted);
+  text-align: center;
+}
+
+/* Footer */
+.st-public__footer {
+  margin-top: auto;
+  padding: 8px 18px 16px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+  position: relative;
+  z-index: 3;
+}
+
+.st-public--family .st-public__footer {
+  color: #4f3838;
+  text-shadow: none;
+}
+
+/* Inactive / Error State */
+.st-public__state-card {
+  position: relative;
+  z-index: 3;
+  margin: auto 18px;
+  padding: 28px 22px;
+  border-radius: 26px;
+  background: var(--st-glass-strong);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  text-align: center;
+  box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.st-public__state-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  background: var(--st-pill-bg);
+  color: var(--st-pill-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.st-public__state-card h1 {
+  margin: 0 !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  color: var(--st-ink) !important;
+}
+
+.st-public__state-card p {
+  margin: 0 !important;
+  font-size: 13.5px !important;
+  line-height: 1.5 !important;
+  color: var(--st-muted) !important;
+}
+
+.st-public__home-btn {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 25%, var(--st-orb-hi) 0%, var(--st-accent) 46%, var(--st-orb-lo) 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------- Dynamic 31-Template Bridge Styles ---------- */
+.st-public__dyn-extra {
+  --st-ink: var(--dpv-ink, #1e1d1a);
+  --st-muted: var(--dpv-muted, #6b6559);
+  --st-divider: var(--dpv-card-border, rgba(0, 0, 0, 0.08));
+  --st-accent: var(--dpv-primary, #29221a);
+  --st-accent-deep: var(--dpv-primary, #29221a);
+  --st-alert: #dc2626;
+}
+
+.st-public__dyn-extra .st-public__card {
+  background: var(--dpv-card, #fffdf8);
+  border: 1px solid var(--dpv-card-border, rgba(0, 0, 0, 0.08));
+  border-radius: var(--dpv-radius-card, 16px);
+  box-shadow: none;
+  color: var(--dpv-ink, #1e1d1a);
+}
+
+.st-public__dyn-extra .st-public__card-header h2,
+.st-public__dyn-extra .st-public__info-copy strong,
+.st-public__dyn-extra .st-public__kv-value,
+.st-public__dyn-extra .st-public__fact-copy strong,
+.st-public__dyn-extra .st-public__highlight-label {
+  color: var(--dpv-ink, #1e1d1a) !important;
+}
+
+.st-public__dyn-extra .st-public__info-copy p,
+.st-public__dyn-extra .st-public__kv-label,
+.st-public__dyn-extra .st-public__fact-copy small,
+.st-public__dyn-extra .st-public__empty {
+  color: var(--dpv-muted, #6b6559) !important;
+}
+
+.st-public__dyn-extra .st-public__highlight-row,
+.st-public__dyn-extra .st-public__fact-box {
+  background: rgba(128, 128, 128, 0.06);
+  border-color: var(--dpv-card-border, rgba(0, 0, 0, 0.08));
+}
+
+.st-public__dyn-extra .st-public__highlight-pill {
+  background: var(--dpv-primary, #29221a);
+  color: var(--dpv-primary-fg, #ffffff);
+}
