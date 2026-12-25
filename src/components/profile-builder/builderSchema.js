@@ -33,12 +33,25 @@ export const BUILDER_TEMPLATES = [
   { id: "double-frame", name: "Double Frame", description: "Matte dark canvas with double inset white borders" },
   { id: "bronze-luxe", name: "Bronze Luxe", description: "Dark bronze frame with champagne-gold CTA bars" },
   { id: "scallop-offset", name: "Scallop Offset", description: "Scalloped curtain banner with hard-offset pills" },
+  { id: "aurora-drift", name: "Aurora Drift", description: "Live drifting ambient gradient backdrop & frosted cards" },
+  { id: "magnetic-lift", name: "Magnetic Lift", description: "Tactile 3D spring hover & press lift on every card" },
+  { id: "gradient-shimmer", name: "Gradient Shimmer", description: "Animated metallic light sweep across hero & buttons" },
 ];
 
 export const HEADER_STYLES = [
   { id: "curtain", name: "Curtain Call", hint: "Scalloped edge" },
   { id: "wave", name: "Smooth Wave", hint: "Curved wave" },
+  { id: "double-wave", name: "Double Wave", hint: "Layered crest" },
   { id: "rounded", name: "Soft Arch", hint: "Rounded dip" },
+  { id: "dome", name: "Upward Dome", hint: "Rising curve" },
+  { id: "diagonal-left", name: "Diagonal Left", hint: "Modern slant" },
+  { id: "diagonal-right", name: "Diagonal Right", hint: "Reverse slant" },
+  { id: "chevron", name: "Chevron V-Cut", hint: "Centered peak" },
+  { id: "zigzag", name: "Zig-Zag", hint: "Geometric edge" },
+  { id: "cloud", name: "Cloud Puff", hint: "Soft bubbly" },
+  { id: "mountain", name: "Mountain Peaks", hint: "Editorial ridge" },
+  { id: "notch", name: "Notch Dip", hint: "Card-slot cut" },
+  { id: "fade", name: "Soft Fade", hint: "Gradient blend" },
   { id: "flat", name: "Clean Straight", hint: "Sharp edge" },
 ];
 
@@ -104,16 +117,330 @@ export const SOCIAL_LAYOUTS = [
   { id: "grid", label: "Icon grid" },
 ];
 
+export const SOCIAL_ICON_STYLES = [
+  { id: "brand", label: "Brand Colors" },
+  { id: "mono", label: "Monochrome" },
+  { id: "glass", label: "Soft Glass" },
+  { id: "gold", label: "Gold Luxury" },
+];
+
+export const AVATAR_SHAPES = [
+  { id: "circle", label: "Circle" },
+  { id: "squircle", label: "Squircle" },
+  { id: "square", label: "Square" },
+  { id: "arch", label: "Arch" },
+  { id: "hex", label: "Hex" },
+  { id: "octagon", label: "Octagon" },
+  { id: "diamond", label: "Diamond" },
+  { id: "pill-tall", label: "Portrait" },
+  { id: "blob", label: "Organic" },
+  { id: "notch-card", label: "Bevel" },
+];
+
+export const AVATAR_RINGS = [
+  { id: "solid", label: "Solid" },
+  { id: "gradient", label: "Gradient" },
+  { id: "story", label: "Story" },
+  { id: "gold", label: "Gold" },
+  { id: "silver", label: "Platinum" },
+  { id: "double", label: "Double" },
+  { id: "dashed", label: "Dashed" },
+  { id: "neon", label: "Neon" },
+  { id: "pulse", label: "Pulse" },
+  { id: "none", label: "None" },
+];
+
+export const COVER_PATTERNS = [
+  { id: "none", label: "Clean" },
+  { id: "dots", label: "Dots" },
+  { id: "grid", label: "Grid" },
+  { id: "diagonal", label: "Lines" },
+  { id: "grain", label: "Grain" },
+];
+
+export const COVER_HEIGHTS = [
+  { id: "compact", label: "Compact" },
+  { id: "balanced", label: "Balanced" },
+  { id: "hero", label: "Tall Hero" },
+];
+
+export const CARD_SURFACES = [
+  { id: "default", label: "Template" },
+  { id: "flat", label: "Flat" },
+  { id: "shadow", label: "Shadow" },
+  { id: "glass", label: "Glass" },
+  { id: "outline", label: "Outline" },
+  { id: "offset", label: "Offset" },
+];
+
+export const BUTTON_STYLES = [
+  { id: "filled", label: "Filled" },
+  { id: "tint", label: "Soft Tint" },
+  { id: "outline", label: "Outline" },
+];
+
+export const WALLPAPER_MODES = [
+  { id: "none", label: "Clean" },
+  { id: "mesh", label: "Mesh Glow" },
+  { id: "blur-cover", label: "Blur Cover" },
+  { id: "grain", label: "Grain" },
+  { id: "grid-glow", label: "Grid Glow" },
+];
+
+export const PAGE_LAYOUT_MODES = [
+  { id: "stack", label: "Vertical Stack" },
+  { id: "bento-2col", label: "Bento 2-Col" },
+];
+
+export const VIBE_PRESETS = [
+  {
+    id: "pearl-champagne",
+    name: "Pearl & Champagne",
+    hint: "Ivory · Soft gold serif",
+    swatch: ["#f8f5ef", "#c9a86a"],
+    patch: {
+      template: "paper-luxe",
+      paletteId: "champagne-silk",
+      mode: "light",
+      fontPairing: "cormorant",
+      headerStyle: "fade",
+      corners: "soft",
+      avatarShape: "circle",
+      avatarRing: "gold",
+      coverPattern: "none",
+      coverHeight: "balanced",
+      cardSurface: "shadow",
+      buttonStyle: "filled",
+      wallpaperMode: "none",
+      layoutMode: "stack",
+    },
+  },
+  {
+    id: "blush-atelier",
+    name: "Blush Atelier",
+    hint: "Rose milk · Graceful",
+    swatch: ["#fdf4f6", "#881337"],
+    patch: {
+      template: "classic",
+      paletteId: "rose-night",
+      mode: "light",
+      fontPairing: "playfair",
+      headerStyle: "wave",
+      corners: "soft",
+      avatarShape: "circle",
+      avatarRing: "double",
+      coverPattern: "none",
+      coverHeight: "balanced",
+      cardSurface: "shadow",
+      buttonStyle: "filled",
+      wallpaperMode: "mesh",
+      layoutMode: "stack",
+    },
+  },
+  {
+    id: "sage-linen",
+    name: "Sage Linen",
+    hint: "Botanical · Calm luxury",
+    swatch: ["#f2f8f5", "#0f5c4a"],
+    patch: {
+      template: "minimal",
+      paletteId: "sage-grove",
+      mode: "light",
+      fontPairing: "newsreader",
+      headerStyle: "rounded",
+      corners: "soft",
+      avatarShape: "arch",
+      avatarRing: "solid",
+      coverPattern: "none",
+      coverHeight: "balanced",
+      cardSurface: "shadow",
+      buttonStyle: "filled",
+      wallpaperMode: "none",
+      layoutMode: "stack",
+    },
+  },
+  {
+    id: "cloud-porcelain",
+    name: "Cloud Porcelain",
+    hint: "Apple-clean · Airy",
+    swatch: ["#f7f7f8", "#18181b"],
+    patch: {
+      template: "minimal",
+      paletteId: "porcelain-ink",
+      mode: "light",
+      fontPairing: "inter",
+      headerStyle: "fade",
+      corners: "soft",
+      avatarShape: "squircle",
+      avatarRing: "none",
+      coverPattern: "none",
+      coverHeight: "compact",
+      cardSurface: "shadow",
+      buttonStyle: "filled",
+      wallpaperMode: "none",
+      layoutMode: "stack",
+    },
+  },
+  {
+    id: "golden-hour",
+    name: "Golden Hour",
+    hint: "Warm honey · Espresso",
+    swatch: ["#f9f5ee", "#d4af37"],
+    patch: {
+      template: "magnetic-lift",
+      paletteId: "espresso",
+      mode: "light",
+      fontPairing: "jakarta",
+      headerStyle: "double-wave",
+      corners: "soft",
+      avatarShape: "circle",
+      avatarRing: "gold",
+      coverPattern: "none",
+      coverHeight: "balanced",
+      cardSurface: "shadow",
+      buttonStyle: "filled",
+      wallpaperMode: "mesh",
+      layoutMode: "stack",
+    },
+  },
+  {
+    id: "lavender-mist",
+    name: "Lavender Mist",
+    hint: "Soft lilac · Dreamy",
+    swatch: ["#f6f4ff", "#3b2fa8"],
+    patch: {
+      template: "petal-pill",
+      paletteId: "royal-plum",
+      mode: "light",
+      fontPairing: "dm-sans",
+      headerStyle: "wave",
+      corners: "pill",
+      avatarShape: "circle",
+      avatarRing: "double",
+      coverPattern: "none",
+      coverHeight: "balanced",
+      cardSurface: "glass",
+      buttonStyle: "filled",
+      wallpaperMode: "mesh",
+      layoutMode: "stack",
+    },
+  },
+  {
+    id: "coastal-mist",
+    name: "Coastal Mist",
+    hint: "Sky frost · Serene",
+    swatch: ["#f2f6fa", "#3b5f82"],
+    patch: {
+      template: "business-card",
+      paletteId: "wedgwood",
+      mode: "light",
+      fontPairing: "manrope",
+      headerStyle: "rounded",
+      corners: "soft",
+      avatarShape: "squircle",
+      avatarRing: "silver",
+      coverPattern: "none",
+      coverHeight: "balanced",
+      cardSurface: "shadow",
+      buttonStyle: "filled",
+      wallpaperMode: "none",
+      layoutMode: "stack",
+    },
+  },
+  {
+    id: "velvet-noir",
+    name: "Velvet Noir",
+    hint: "Matte black · Pure gold",
+    swatch: ["#111110", "#d4af37"],
+    patch: {
+      template: "obsidian-gold",
+      paletteId: "obsidian-gold",
+      mode: "dark",
+      fontPairing: "cormorant",
+      headerStyle: "fade",
+      corners: "rounded",
+      avatarShape: "circle",
+      avatarRing: "gold",
+      coverPattern: "none",
+      coverHeight: "balanced",
+      cardSurface: "glass",
+      buttonStyle: "filled",
+      wallpaperMode: "none",
+      layoutMode: "stack",
+    },
+  },
+  {
+    id: "midnight-sapphire",
+    name: "Midnight Sapphire",
+    hint: "Deep navy · Champagne",
+    swatch: ["#0b192c", "#d4a853"],
+    patch: {
+      template: "aurora-drift",
+      paletteId: "midnight-navy",
+      mode: "dark",
+      fontPairing: "jakarta",
+      headerStyle: "fade",
+      corners: "soft",
+      avatarShape: "circle",
+      avatarRing: "silver",
+      coverPattern: "none",
+      coverHeight: "balanced",
+      cardSurface: "glass",
+      buttonStyle: "filled",
+      wallpaperMode: "mesh",
+      layoutMode: "stack",
+    },
+  },
+  {
+    id: "rosewood-dusk",
+    name: "Rosewood Dusk",
+    hint: "Muted wine · Soft blush",
+    swatch: ["#2d1022", "#e8b4c4"],
+    patch: {
+      template: "gradient-shimmer",
+      paletteId: "imperial-velvet",
+      mode: "dark",
+      fontPairing: "playfair",
+      headerStyle: "double-wave",
+      corners: "soft",
+      avatarShape: "circle",
+      avatarRing: "gold",
+      coverPattern: "none",
+      coverHeight: "balanced",
+      cardSurface: "glass",
+      buttonStyle: "filled",
+      wallpaperMode: "mesh",
+      layoutMode: "stack",
+    },
+  },
+];
+
 export const PALETTE_GROUPS = [
+  { id: "luxury", label: "Luxury & editorial" },
   { id: "cool", label: "Cool tones" },
   { id: "warm", label: "Warm tones" },
   { id: "neutral", label: "Neutrals & dark" },
   { id: "signature", label: "Signature" },
 ];
 
-// Full 29 curated palettes matching reference swatches
+// Full 49 curated rich palettes (includes Luxury & Editorial + Signature tones)
 export const COLOR_PALETTES = [
-  // Cool tones (9)
+  // Luxury & editorial (10)
+  { id: "obsidian-gold", group: "luxury", name: "Obsidian Gold", primary: "#111110", accent: "#d4af37", tint: "#f5ebd0", bg: "#faf8f3", darkBg: "#0b0b0a", legacyHex: "#252b29" },
+  { id: "champagne-silk", group: "luxury", name: "Champagne Silk", primary: "#5c4a2e", accent: "#d6b87c", tint: "#f4ead5", bg: "#fbf8f1", darkBg: "#17130d", legacyHex: "#252b29" },
+  { id: "emerald-vault", group: "luxury", name: "Emerald Vault", primary: "#073b32", accent: "#c5a55d", tint: "#dceee8", bg: "#f2f8f5", darkBg: "#061613", legacyHex: "#32765a" },
+  { id: "midnight-navy", group: "luxury", name: "Midnight Navy", primary: "#0b192c", accent: "#d4a853", tint: "#e3eaf3", bg: "#f3f6fa", darkBg: "#060e1a", legacyHex: "#425f93" },
+  { id: "burgundy-reserve", group: "luxury", name: "Burgundy Reserve", primary: "#4a0e17", accent: "#d89b82", tint: "#f5e3e5", bg: "#fbf4f5", darkBg: "#1a070b", legacyHex: "#a3423b" },
+  { id: "imperial-velvet", group: "luxury", name: "Imperial Velvet", primary: "#2d1022", accent: "#c08497", tint: "#f2e4ec", bg: "#faf4f7", darkBg: "#160911", legacyHex: "#252b29" },
+  { id: "raw-travertine", group: "luxury", name: "Raw Travertine", primary: "#3f372c", accent: "#b69d78", tint: "#efe8dc", bg: "#f8f5ef", darkBg: "#161310", legacyHex: "#252b29" },
+  { id: "copper-atelier", group: "luxury", name: "Copper Atelier", primary: "#4a2518", accent: "#c87d55", tint: "#f5e5dc", bg: "#fbf5f1", darkBg: "#180d09", legacyHex: "#a3423b" },
+  { id: "nordic-slate", group: "luxury", name: "Nordic Slate", primary: "#1e293b", accent: "#94a3b8", tint: "#e6ecf2", bg: "#f4f6f9", darkBg: "#0b1018", legacyHex: "#425f93" },
+  { id: "porcelain-ink", group: "luxury", name: "Porcelain Ink", primary: "#18181b", accent: "#a1a1aa", tint: "#ececef", bg: "#f7f7f8", darkBg: "#09090b", legacyHex: "#252b29" },
+
+  // Cool tones (12)
+  { id: "alpine-pine", group: "cool", name: "Alpine Pine", primary: "#0f3d33", accent: "#10b981", tint: "#d9f0e9", bg: "#f2f8f6", darkBg: "#081713", legacyHex: "#32765a" },
+  { id: "aegean-teal", group: "cool", name: "Aegean Teal", primary: "#0d5563", accent: "#14b8a6", tint: "#d7eff2", bg: "#f1f8f9", darkBg: "#07181c", legacyHex: "#425f93" },
+  { id: "royal-cobalt", group: "cool", name: "Royal Cobalt", primary: "#16337d", accent: "#3b82f6", tint: "#dfe7fc", bg: "#f2f5fe", darkBg: "#081126", legacyHex: "#425f93" },
   { id: "moss", group: "cool", name: "Moss", primary: "#1b5e3c", accent: "#4ade80", tint: "#d9f7e5", bg: "#f2fbf5", darkBg: "#0d1a13", legacyHex: "#32765a" },
   { id: "emerald-hall", group: "cool", name: "Emerald Hall", primary: "#0f5c4a", accent: "#2dd4bf", tint: "#d8f5ee", bg: "#f1faf8", darkBg: "#0c1917", legacyHex: "#32765a" },
   { id: "sage-grove", group: "cool", name: "Sage Grove", primary: "#1d6f5b", accent: "#34d399", tint: "#dcf7ef", bg: "#f2faf7", darkBg: "#0d1b18", legacyHex: "#788879" },
@@ -133,6 +460,9 @@ export const COLOR_PALETTES = [
   { id: "tangerine", group: "warm", name: "Tangerine Pop", primary: "#b45309", accent: "#fb923c", tint: "#ffedd5", bg: "#fff7ed", darkBg: "#211206", legacyHex: "#a3423b" },
   { id: "clay", group: "warm", name: "Clay", primary: "#8a4b2a", accent: "#e09f74", tint: "#f7ebe2", bg: "#fbf6f2", darkBg: "#1c120b", legacyHex: "#a3423b" },
   { id: "deep-amber", group: "warm", name: "Deep Amber", primary: "#a16207", accent: "#facc15", tint: "#fef3c7", bg: "#fdf9eb", darkBg: "#1d1707", legacyHex: "#a3423b" },
+  { id: "terracotta-luxe", group: "warm", name: "Terracotta Luxe", primary: "#7c3221", accent: "#d97757", tint: "#f7e5de", bg: "#fbf4f1", darkBg: "#1e0e09", legacyHex: "#a3423b" },
+  { id: "saffron-royal", group: "warm", name: "Saffron Royal", primary: "#8f3f00", accent: "#f59e0b", tint: "#fcefd6", bg: "#fcf7ec", darkBg: "#1f1204", legacyHex: "#a3423b" },
+  { id: "velvet-rose", group: "warm", name: "Velvet Rose", primary: "#6b1d34", accent: "#e11d64", tint: "#f8e2e9", bg: "#fcf3f6", darkBg: "#1d090f", legacyHex: "#a3423b" },
 
   // Neutrals & dark (7)
   { id: "hi-vis", group: "neutral", name: "Hi-Vis", primary: "#18181b", accent: "#eab308", tint: "#fef08a", bg: "#fef9e6", darkBg: "#141208", legacyHex: "#252b29" },
@@ -142,6 +472,8 @@ export const COLOR_PALETTES = [
   { id: "graphite-night", group: "neutral", name: "Graphite Night", primary: "#334155", accent: "#93c5fd", tint: "#e2e8f0", bg: "#f1f5f9", darkBg: "#0e1014", legacyHex: "#252b29" },
   { id: "ebony", group: "neutral", name: "Ebony", primary: "#1c1917", accent: "#fca5a5", tint: "#f5e9e7", bg: "#f7f3f2", darkBg: "#121010", legacyHex: "#252b29" },
   { id: "plum-ink", group: "neutral", name: "Plum Ink", primary: "#2e1a36", accent: "#e879f9", tint: "#f2e7f7", bg: "#f8f4fa", darkBg: "#160d1a", legacyHex: "#252b29" },
+  { id: "titanium-dark", group: "neutral", name: "Titanium Dark", primary: "#27272a", accent: "#d4af37", tint: "#ecece9", bg: "#f6f6f4", darkBg: "#0d0d0f", legacyHex: "#252b29" },
+  { id: "smoked-walnut", group: "neutral", name: "Smoked Walnut", primary: "#3b261a", accent: "#c59d6f", tint: "#efe4db", bg: "#f9f4f0", darkBg: "#160f0b", legacyHex: "#252b29" },
 
   // Signature (5)
   { id: "racing-green", group: "signature", name: "Racing Green", primary: "#114b34", accent: "#22c55e", tint: "#dcf3e6", bg: "#f2f9f5", darkBg: "#091812", legacyHex: "#32765a" },
@@ -149,6 +481,8 @@ export const COLOR_PALETTES = [
   { id: "oxford", group: "signature", name: "Oxford Blue", primary: "#14274e", accent: "#60a5fa", tint: "#e1e8f5", bg: "#f2f5fa", darkBg: "#0a1120", legacyHex: "#425f93" },
   { id: "royal-plum", group: "signature", name: "Royal Plum", primary: "#52227a", accent: "#c084fc", tint: "#f0e6fa", bg: "#f7f2fc", darkBg: "#150c1f", legacyHex: "#252b29" },
   { id: "pillar-red", group: "signature", name: "Pillar-Box Red", primary: "#991b1b", accent: "#ef4444", tint: "#fde7e7", bg: "#fcf3f3", darkBg: "#1d0b0b", legacyHex: "#a3423b" },
+  { id: "heritage-green", group: "signature", name: "Heritage Green", primary: "#0d3b2e", accent: "#c9a24b", tint: "#dfeee7", bg: "#f2f7f4", darkBg: "#071510", legacyHex: "#32765a" },
+  { id: "amethyst-noir", group: "signature", name: "Amethyst Noir", primary: "#2a1242", accent: "#b794f4", tint: "#eee6f9", bg: "#f7f3fc", darkBg: "#12081c", legacyHex: "#252b29" },
 ];
 
 export function getPaletteById(id) {
@@ -294,7 +628,13 @@ export const BLOCK_CATEGORIES = [
 
 export const COMMON_BLOCK_TYPES = [
   "about",
+  "upiPayment",
+  "wifiShare",
+  "catalogue",
+  "booking",
+  "rateCard",
   "socialPosts",
+  "videos",
   "gallery",
   "faq",
   "testimonials",
@@ -341,6 +681,20 @@ export const BLOCK_REGISTRY = {
     color: "#b45309",
     variants: [
       { id: "grid", label: "Grid" },
+      { id: "list", label: "List" },
+      { id: "button", label: "Button" },
+    ],
+    defaultData: { items: [] },
+  },
+  videos: {
+    type: "videos",
+    title: "Videos",
+    subtitle: "Embed YouTube, Shorts & Vimeo",
+    category: "media",
+    tint: "#fee2e2",
+    color: "#dc2626",
+    variants: [
+      { id: "card", label: "Card" },
       { id: "list", label: "List" },
       { id: "button", label: "Button" },
     ],
@@ -711,7 +1065,140 @@ export const BLOCK_REGISTRY = {
       directionsUrl: "",
     },
   },
+
+  // ── High-Impact Utility Features (Free) ──────────────────
+  upiPayment: {
+    type: "upiPayment",
+    title: "UPI Payment",
+    subtitle: "Scan QR or pay via GPay / PhonePe",
+    category: "about",
+    tint: "#e6f5ee",
+    color: "#0b7b55",
+    variants: [
+      { id: "card", label: "Card" },
+      { id: "compact", label: "Compact" },
+      { id: "button", label: "Button" },
+    ],
+    defaultData: {
+      upiId: "",
+      payeeName: "",
+      amount: "",
+      note: "",
+    },
+  },
+  wifiShare: {
+    type: "wifiShare",
+    title: "Smart Wi-Fi Share",
+    subtitle: "Instant QR connect for guests",
+    category: "about",
+    tint: "#e8f3fe",
+    color: "#2563eb",
+    variants: [
+      { id: "card", label: "Card" },
+      { id: "compact", label: "Compact" },
+      { id: "button", label: "Button" },
+    ],
+    defaultData: {
+      networkName: "",
+      password: "",
+      security: "WPA",
+      hidden: false,
+    },
+  },
+  catalogue: {
+    type: "catalogue",
+    title: "Catalogue & Menu",
+    subtitle: "Items with WhatsApp order cart",
+    category: "media",
+    tint: "#fef0b8",
+    color: "#92400e",
+    variants: [
+      { id: "card", label: "Cards" },
+      { id: "list", label: "List" },
+      { id: "button", label: "Button" },
+    ],
+    defaultData: {
+      whatsappNumber: "",
+      currency: "₹",
+      pdfUrl: "",
+      items: [],
+    },
+  },
+  booking: {
+    type: "booking",
+    title: "Book Appointment",
+    subtitle: "Time slots, .ics & WhatsApp confirm",
+    category: "about",
+    tint: "#f2edfe",
+    color: "#7c3aed",
+    variants: [
+      { id: "card", label: "Card" },
+      { id: "button", label: "Button" },
+    ],
+    defaultData: {
+      serviceLabel: "Consultation",
+      durationMinutes: 30,
+      availableDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      timeSlots: ["10:00 AM", "11:00 AM", "12:00 PM", "02:00 PM", "04:00 PM", "06:00 PM"],
+      whatsappNumber: "",
+      confirmationNote: "",
+    },
+  },
+  rateCard: {
+    type: "rateCard",
+    title: "Collab & Rate Card",
+    subtitle: "Brand packages & deal enquiry form",
+    category: "about",
+    tint: "#fef0b8",
+    color: "#92400e",
+    variants: [
+      { id: "card", label: "Card" },
+      { id: "button", label: "Button" },
+    ],
+    defaultData: {
+      currency: "₹",
+      intro: "Open for brand sponsorships, UGC, reels & shoutouts.",
+      showForm: true,
+      packages: [
+        {
+          id: "rc-reel",
+          name: "1 Instagram Reel",
+          price: "15000",
+          deliverables: "1 Reel + Story link + 30-day usage",
+          turnaround: "5 days",
+        },
+      ],
+    },
+  },
 };
+
+export const EXTRA_DISPLAY_VARIANTS = [
+  { id: "accordion", label: "Accordion" },
+  { id: "carousel", label: "Carousel" },
+  { id: "timeline", label: "Timeline" },
+  { id: "bento", label: "Bento" },
+  { id: "table", label: "Table" },
+  { id: "highlight", label: "Highlight" },
+  { id: "quote", label: "Quote" },
+  { id: "sheet", label: "Sheet" },
+];
+
+export function getBlockVariants(def) {
+  const base = Array.isArray(def?.variants) ? def.variants : [];
+  const seen = new Set(base.map((v) => v.id));
+  const merged = [...base];
+  for (const extra of EXTRA_DISPLAY_VARIANTS) {
+    if (!seen.has(extra.id)) {
+      merged.push(extra);
+      seen.add(extra.id);
+    }
+  }
+  return merged;
+}
+
+Object.values(BLOCK_REGISTRY).forEach((def) => {
+  def.variants = getBlockVariants(def);
+});
 
 export const PICKABLE_BLOCK_TYPES = COMMON_BLOCK_TYPES;
 
@@ -856,6 +1343,38 @@ export function normalizeBuilderConfig(profile = {}) {
         ? existing.socialLayout
         : "circles",
       showCover: existing.showCover !== false,
+      uiLanguageToggle: existing.uiLanguageToggle === true,
+      defaultUiLanguage: ["en", "hi", "mr", "gu", "ta"].includes(existing.defaultUiLanguage)
+        ? existing.defaultUiLanguage
+        : "en",
+      showVerified: existing.showVerified === true,
+      companyBadge: String(existing.companyBadge || "").slice(0, 60),
+      statusBadgeText: String(existing.statusBadgeText || "").slice(0, 60),
+      avatarShape: AVATAR_SHAPES.some((s) => s.id === existing.avatarShape) ? existing.avatarShape : "circle",
+      avatarRing: AVATAR_RINGS.some((r) => r.id === existing.avatarRing) ? existing.avatarRing : "solid",
+      coverPattern: COVER_PATTERNS.some((p) => p.id === existing.coverPattern) ? existing.coverPattern : "none",
+      coverHeight: COVER_HEIGHTS.some((h) => h.id === existing.coverHeight) ? existing.coverHeight : "balanced",
+      cardSurface: CARD_SURFACES.some((c) => c.id === existing.cardSurface) ? existing.cardSurface : "default",
+      buttonStyle: BUTTON_STYLES.some((b) => b.id === existing.buttonStyle) ? existing.buttonStyle : "filled",
+      stickyQuickBar: existing.stickyQuickBar === true,
+      showDesktopQr: existing.showDesktopQr !== false,
+      wallpaperMode: WALLPAPER_MODES.some((w) => w.id === existing.wallpaperMode) ? existing.wallpaperMode : "none",
+      layoutMode: PAGE_LAYOUT_MODES.some((l) => l.id === existing.layoutMode) ? existing.layoutMode : "stack",
+      socialIconStyle: SOCIAL_ICON_STYLES.some((s) => s.id === existing.socialIconStyle) ? existing.socialIconStyle : "brand",
+      announcementText: String(existing.announcementText || "").slice(0, 120),
+      announcementUrl: String(existing.announcementUrl || "").slice(0, 300),
+      googleRating: String(existing.googleRating || "").slice(0, 10),
+      googleReviewCount: String(existing.googleReviewCount || "").slice(0, 20),
+      googleReviewUrl: String(existing.googleReviewUrl || "").slice(0, 300),
+      showExchangeButton: existing.showExchangeButton !== false,
+      voiceGreetingUrl: String(existing.voiceGreetingUrl || "").slice(0, 400),
+      voiceGreetingLabel: String(existing.voiceGreetingLabel || "").slice(0, 40),
+      trustStats: Array.isArray(existing.trustStats)
+        ? existing.trustStats.slice(0, 3).map((s) => ({
+            value: String(s?.value || "").slice(0, 20),
+            label: String(s?.label || "").slice(0, 24),
+          }))
+        : [],
       actions: Array.isArray(existing.actions) ? existing.actions : [],
       blocks: validBlocks,
     };
@@ -1125,6 +1644,8 @@ export function normalizeBuilderConfig(profile = {}) {
     mainLinksLayout: "rows",
     socialLayout: "circles",
     showCover: true,
+    uiLanguageToggle: false,
+    defaultUiLanguage: "en",
     actions,
     blocks,
   };

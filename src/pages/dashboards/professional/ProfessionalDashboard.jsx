@@ -2946,7 +2946,7 @@ function ProfessionalMobilePreview({
         {profile.coverPhoto && (
           <img
             src={apiAssetUrl(profile.coverPhoto)}
-            alt=""
+            alt="Professional profile cover banner"
             className="h-full w-full object-cover"
           />
         )}

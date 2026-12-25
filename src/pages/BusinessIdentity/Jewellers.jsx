@@ -27,6 +27,7 @@ import {
   Store
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import SEO from "../../components/common/SEO.jsx";
 import "./Jewellers.css";
 
 const ASSETS = {
@@ -968,6 +969,11 @@ function FinalCTA() {
 export default function Jewellers() {
   return (
     <main className="jw-page">
+      <SEO
+        title="NFC Digital Business Card for Jewellers & Showrooms"
+        description="Showcase jewellery collections, showroom location, WhatsApp catalogue, and Google reviews in one tap with Blinq smart NFC cards for jewellers."
+        path="/business-identity/jewellers"
+      />
       <Hero />
       <IntroStrip />
       <FeaturedProduct />

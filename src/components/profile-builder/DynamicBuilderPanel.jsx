@@ -14,6 +14,8 @@ import {
   Pencil,
   Plus,
   RotateCcw,
+  SlidersHorizontal,
+  Sparkles,
   Sun,
   Trash2,
   Type,
@@ -24,19 +26,40 @@ import { confirmAction } from "../../common/notifications.js";
 import MediaPicker from "../MediaPicker.jsx";
 import Loader from "../common/Loader.jsx";
 import {
+  BookingEditor,
+  CatalogueEditor,
+  RateCardEditor,
+  UpiPaymentEditor,
+  VideosEditor,
+  WifiShareEditor,
+} from "./InteractiveBlockEditors.jsx";
+import { PROFILE_UI_LANGUAGES } from "./profileTranslations.js";
+import AiBioWriter from "./AiBioWriter.jsx";
+import {
   ACTION_TYPES,
   ACTION_TYPE_OPTIONS,
+  AVATAR_RINGS,
+  AVATAR_SHAPES,
   BLOCK_REGISTRY,
   BUILDER_TEMPLATES,
+  BUTTON_STYLES,
+  CARD_SURFACES,
   COLOR_PALETTES,
   CORNER_STYLES,
+  COVER_HEIGHTS,
+  COVER_PATTERNS,
   CTA_POSITIONS,
   FONT_PAIRINGS,
   HEADER_STYLES,
   MAIN_LINKS_LAYOUTS,
+  PAGE_LAYOUT_MODES,
   PALETTE_GROUPS,
+  SOCIAL_ICON_STYLES,
   SOCIAL_LAYOUTS,
+  VIBE_PRESETS,
+  WALLPAPER_MODES,
   createBlock,
+  getBlockVariants,
   getCategoriesForType,
   getPaletteById,
   getPickableBlocksForType,
@@ -77,6 +100,20 @@ function getBlockItemCount(block, extraByType = {}) {
   ) {
     const filled = Object.values(data).filter((v) => String(v || "").trim()).length;
     return filled ? `${filled} filled` : "Empty";
+  }
+  if (block.type === "upiPayment") {
+    return data.upiId ? data.upiId : "Empty";
+  }
+  if (block.type === "wifiShare") {
+    return data.networkName ? data.networkName : "Empty";
+  }
+  if (block.type === "booking") {
+    const slots = Array.isArray(data.timeSlots) ? data.timeSlots.length : 0;
+    return slots ? `${slots} slots` : "No slots";
+  }
+  if (block.type === "rateCard") {
+    const pkgs = Array.isArray(data.packages) ? data.packages.length : 0;
+    return pkgs ? `${pkgs} ${pkgs === 1 ? "package" : "packages"}` : "Empty";
   }
   if (block.type === "locationMap") {
     const filled = [data.mapUrl, data.mapEmbed, data.directionsUrl].filter((v) =>
@@ -123,14 +160,14 @@ function MiniTemplateCard({ template, palette, cover, photo, active, onClick }) 
           "--tpl-accent": palette.accent,
         }}
       >
-        <div className="dbp-tpl-banner">{cover && <img src={cover} alt="" />}</div>
+        <div className="dbp-tpl-banner">{cover && <img src={cover} alt="Profile cover preview" />}</div>
         {template.id === "curtain-call" && (
           <>
             <span className="dbp-mini-curtain is-l" />
             <span className="dbp-mini-curtain is-r" />
           </>
         )}
-        <div className="dbp-tpl-avatar">{photo ? <img src={photo} alt="" /> : <span />}</div>
+        <div className="dbp-tpl-avatar">{photo ? <img src={photo} alt="Profile avatar preview" /> : <span />}</div>
         <div className="dbp-tpl-lines">
           <i className="is-title" />
           <i className="is-sub" />
@@ -150,12 +187,58 @@ function MiniTemplateCard({ template, palette, cover, photo, active, onClick }) 
   );
 }
 
-function BlockDataEditor({ block, onChange, onApplyMedia, uploading, extraDef = null }) {
+function BlockDataEditor({ block, onChange, onApplyMedia, uploading, extraDef = null, profileType = "creator", profileName = "", profileProfession = "" }) {
   if (extraDef?.renderEditor) {
     return extraDef.renderEditor(block, onChange);
   }
   const data = block.data || {};
   const setData = (patch) => onChange({ ...block, data: { ...data, ...patch } });
+  const bookingProductSlug =
+    {
+      creator: "creator-profile",
+      professional: "professional-profile",
+      business: "business-profile",
+    }[profileType] || "";
+
+  if (block.type === "upiPayment") {
+    return <UpiPaymentEditor data={data} onChange={(next) => onChange({ ...block, data: next })} />;
+  }
+  if (block.type === "wifiShare") {
+    return <WifiShareEditor data={data} onChange={(next) => onChange({ ...block, data: next })} />;
+  }
+  if (block.type === "catalogue") {
+    return (
+      <CatalogueEditor
+        data={data}
+        onChange={(next) => onChange({ ...block, data: next })}
+      />
+    );
+  }
+  if (block.type === "booking") {
+    return (
+      <BookingEditor
+        data={data}
+        onChange={(next) => onChange({ ...block, data: next })}
+        productSlug={bookingProductSlug}
+      />
+    );
+  }
+  if (block.type === "rateCard") {
+    return (
+      <RateCardEditor
+        data={data}
+        onChange={(next) => onChange({ ...block, data: next })}
+      />
+    );
+  }
+  if (block.type === "videos") {
+    return (
+      <VideosEditor
+        data={data}
+        onChange={(next) => onChange({ ...block, data: next })}
+      />
+    );
+  }
 
   if (
     [
@@ -179,16 +262,25 @@ function BlockDataEditor({ block, onChange, onApplyMedia, uploading, extraDef = 
     };
     const [lbl, ph] = textLabels[block.type] || textLabels.about;
     return (
-      <label className="dbp-field">
-        <span>{lbl}</span>
-        <textarea
-          rows={3}
-          maxLength={1500}
-          value={data.text || ""}
-          onChange={(e) => setData({ text: e.target.value })}
-          placeholder={ph}
-        />
-      </label>
+      <div>
+        <label className="dbp-field">
+          <span>{lbl}</span>
+          <textarea
+            rows={3}
+            maxLength={1500}
+            value={data.text || ""}
+            onChange={(e) => setData({ text: e.target.value })}
+            placeholder={ph}
+          />
+        </label>
+        {block.type === "about" && (
+          <AiBioWriter
+            defaultName={profileName}
+            defaultProfession={profileProfession}
+            onApply={(bioText) => setData({ text: bioText })}
+          />
+        )}
+      </div>
     );
   }
 
@@ -345,6 +437,20 @@ function BlockDataEditor({ block, onChange, onApplyMedia, uploading, extraDef = 
   }
 
   const items = Array.isArray(data.items) ? data.items : [];
+  if (block.type === "upiPayment") {
+    return data.upiId ? data.upiId : "Empty";
+  }
+  if (block.type === "wifiShare") {
+    return data.networkName ? data.networkName : "Empty";
+  }
+  if (block.type === "booking") {
+    const slots = Array.isArray(data.timeSlots) ? data.timeSlots.length : 0;
+    return slots ? `${slots} slots` : "No slots";
+  }
+  if (block.type === "rateCard") {
+    const pkgs = Array.isArray(data.packages) ? data.packages.length : 0;
+    return pkgs ? `${pkgs} ${pkgs === 1 ? "package" : "packages"}` : "Empty";
+  }
   if (block.type === "locationMap") {
     return (
       <div className="dbp-field-grid">
@@ -822,7 +928,7 @@ export default function DynamicBuilderPanel({
 
   return (
     <div className="dbp-root">
-      {/* Top Mode Switcher: Content & Sections | Design & Look */}
+      {/* Top Mode Switcher: 4 Focused Tabs */}
       <div className="dbp-mode-tabs" role="tablist">
         <button
           type="button"
@@ -859,6 +965,26 @@ export default function DynamicBuilderPanel({
               Locked
             </span>
           )}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={builderTab === "style"}
+          className={builderTab === "style" ? "is-active" : ""}
+          onClick={() => setBuilderTab("style")}
+        >
+          {designLocked ? <Lock size={14} /> : <SlidersHorizontal size={15} />}
+          Style &amp; Polish
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={builderTab === "extras"}
+          className={builderTab === "extras" ? "is-active" : ""}
+          onClick={() => setBuilderTab("extras")}
+        >
+          {designLocked ? <Lock size={14} /> : <Sparkles size={15} />}
+          Badges &amp; Extras
         </button>
       </div>
 
@@ -929,6 +1055,38 @@ export default function DynamicBuilderPanel({
                 <ChevronDown size={15} />
               </div>
             </div>
+
+            <div className="dbp-style-row" style={{ marginTop: 10 }}>
+              <span className="dbp-style-label">Language switcher</span>
+              <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={config.uiLanguageToggle === true}
+                  onChange={(e) => setField({ uiLanguageToggle: e.target.checked })}
+                />
+                Show EN / हि / म / गु / த toggle
+              </label>
+            </div>
+
+            {config.uiLanguageToggle && (
+              <div className="dbp-style-row" style={{ marginTop: 8 }}>
+                <span className="dbp-style-label">Default language</span>
+                <div className="dbp-select-wrap">
+                  <select
+                    value={config.defaultUiLanguage || "en"}
+                    onChange={(e) => setField({ defaultUiLanguage: e.target.value })}
+                    aria-label="Default profile language"
+                  >
+                    {PROFILE_UI_LANGUAGES.map((lang) => (
+                      <option key={lang.code} value={lang.code}>
+                        {lang.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={15} />
+                </div>
+              </div>
+            )}
           </article>
           )}
 
@@ -1131,7 +1289,7 @@ export default function DynamicBuilderPanel({
                     <div className="dbp-body-variants-bar">
                       <span className="dbp-variants-label">Display as:</span>
                       <div className="dbp-variants">
-                        {def.variants.map((v) => (
+                        {getBlockVariants(def).map((v) => (
                           <button
                             key={v.id}
                             type="button"
@@ -1160,6 +1318,9 @@ export default function DynamicBuilderPanel({
                           onApplyMedia={onApplyMedia}
                           uploading={uploading}
                           extraDef={extraByType[block.type] || null}
+                          profileType={profileType}
+                          profileName={profile.displayName || ""}
+                          profileProfession={profile.niche || profile.headline || ""}
                         />
                       </div>
                     )}
@@ -1227,10 +1388,10 @@ export default function DynamicBuilderPanel({
             Back to Content &amp; Sections
           </button>
         </article>
-      ) : (
-        /* ---------- DESIGN & LOOK TAB ---------- */
+      ) : builderTab === "design" ? (
+        /* ---------- TAB 2: DESIGN & LOOK ---------- */
         <>
-          {/* All 7 Templates */}
+          {/* All Templates */}
           <article className="bq-bento dbp-card">
             <div className="dbp-section-head">
               <h3>Templates ({BUILDER_TEMPLATES.length})</h3>
@@ -1246,6 +1407,52 @@ export default function DynamicBuilderPanel({
                   active={config.template === tpl.id}
                   onClick={() => setField({ template: tpl.id })}
                 />
+              ))}
+            </div>
+          </article>
+
+          {/* One-Click Vibe Presets */}
+          <article className="bq-bento dbp-card">
+            <div className="dbp-section-head">
+              <h3>One-click vibe presets</h3>
+              <p>Transform template, colors, fonts, avatar &amp; wallpaper in one tap.</p>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 10 }}>
+              {VIBE_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setField(preset.patch)}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "flex-start",
+                    gap: 6,
+                    padding: 10,
+                    borderRadius: 14,
+                    border: "1px solid #e3dac6",
+                    background: "#fffdf8",
+                    cursor: "pointer",
+                    textAlign: "left",
+                  }}
+                >
+                  <span style={{ display: "inline-flex", gap: 4 }}>
+                    {preset.swatch.map((hex) => (
+                      <span
+                        key={hex}
+                        style={{
+                          width: 18,
+                          height: 18,
+                          borderRadius: 999,
+                          background: hex,
+                          border: "1px solid rgba(0,0,0,0.12)",
+                        }}
+                      />
+                    ))}
+                  </span>
+                  <strong style={{ fontSize: 12.5, color: "#1e1d1a" }}>{preset.name}</strong>
+                  <small style={{ fontSize: 11, color: "#6f6a5f" }}>{preset.hint}</small>
+                </button>
               ))}
             </div>
           </article>
@@ -1276,7 +1483,7 @@ export default function DynamicBuilderPanel({
             </p>
           </article>
 
-          {/* All 29 Grouped Colors + Custom Colors */}
+          {/* Grouped Colors + Custom Colors */}
           <article className="bq-bento dbp-card">
             <div className="dbp-section-head">
               <h3>
@@ -1346,7 +1553,7 @@ export default function DynamicBuilderPanel({
             </div>
           </article>
 
-          {/* All 18 Font Pairings */}
+          {/* Font Pairings */}
           <article className="bq-bento dbp-card">
             <div className="dbp-section-head">
               <h3>
@@ -1370,8 +1577,11 @@ export default function DynamicBuilderPanel({
               ))}
             </div>
           </article>
-
-          {/* All 10 CTA Positions (Save & Share/WhatsApp) */}
+        </>
+      ) : builderTab === "style" ? (
+        /* ---------- TAB 3: STYLE & POLISH ---------- */
+        <>
+          {/* CTA Positions (Save & Share/WhatsApp) */}
           <article className="bq-bento dbp-card">
             <div className="dbp-section-head">
               <h3>CTA position (Save &amp; Share)</h3>
@@ -1431,6 +1641,363 @@ export default function DynamicBuilderPanel({
                 onChange={(e) => setField({ coverTint: Number(e.target.value) })}
               />
             </label>
+          </article>
+
+          {/* Avatar & Cover Styling */}
+          <article className="bq-bento dbp-card">
+            <div className="dbp-section-head">
+              <h3>Avatar &amp; Cover</h3>
+              <p>Shape, ring, pattern and height for your hero frame.</p>
+            </div>
+
+            <div className="dbp-style-row">
+              <span className="dbp-style-label">Avatar shape</span>
+              <div className="dbp-seg-bar">
+                {AVATAR_SHAPES.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={(config.avatarShape || "circle") === opt.id ? "is-on" : ""}
+                    onClick={() => setField({ avatarShape: opt.id })}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="dbp-style-row">
+              <span className="dbp-style-label">Avatar ring</span>
+              <div className="dbp-seg-bar">
+                {AVATAR_RINGS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={(config.avatarRing || "solid") === opt.id ? "is-on" : ""}
+                    onClick={() => setField({ avatarRing: opt.id })}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="dbp-style-row">
+              <span className="dbp-style-label">Cover pattern</span>
+              <div className="dbp-seg-bar">
+                {COVER_PATTERNS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={(config.coverPattern || "none") === opt.id ? "is-on" : ""}
+                    onClick={() => setField({ coverPattern: opt.id })}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="dbp-style-row">
+              <span className="dbp-style-label">Cover height</span>
+              <div className="dbp-seg-bar">
+                {COVER_HEIGHTS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={(config.coverHeight || "balanced") === opt.id ? "is-on" : ""}
+                    onClick={() => setField({ coverHeight: opt.id })}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </article>
+
+          {/* Surfaces, Buttons & Layout */}
+          <article className="bq-bento dbp-card">
+            <div className="dbp-section-head">
+              <h3>Surfaces &amp; Layout</h3>
+              <p>Control card texture, button shape, wallpaper, layout &amp; social icons.</p>
+            </div>
+
+            <div className="dbp-style-row">
+              <span className="dbp-style-label">Card surface</span>
+              <div className="dbp-seg-bar" style={{ flexWrap: "wrap" }}>
+                {CARD_SURFACES.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={(config.cardSurface || "default") === opt.id ? "is-on" : ""}
+                    onClick={() => setField({ cardSurface: opt.id })}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="dbp-style-row">
+              <span className="dbp-style-label">Button style</span>
+              <div className="dbp-seg-bar">
+                {BUTTON_STYLES.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={(config.buttonStyle || "filled") === opt.id ? "is-on" : ""}
+                    onClick={() => setField({ buttonStyle: opt.id })}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="dbp-style-row">
+              <span className="dbp-style-label">Wallpaper</span>
+              <div className="dbp-seg-bar" style={{ flexWrap: "wrap" }}>
+                {WALLPAPER_MODES.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={(config.wallpaperMode || "none") === opt.id ? "is-on" : ""}
+                    onClick={() => setField({ wallpaperMode: opt.id })}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="dbp-style-row">
+              <span className="dbp-style-label">Page layout</span>
+              <div className="dbp-seg-bar">
+                {PAGE_LAYOUT_MODES.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={(config.layoutMode || "stack") === opt.id ? "is-on" : ""}
+                    onClick={() => setField({ layoutMode: opt.id })}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="dbp-style-row">
+              <span className="dbp-style-label">Social icons</span>
+              <div className="dbp-seg-bar" style={{ flexWrap: "wrap" }}>
+                {SOCIAL_ICON_STYLES.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={(config.socialIconStyle || "brand") === opt.id ? "is-on" : ""}
+                    onClick={() => setField({ socialIconStyle: opt.id })}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </article>
+        </>
+      ) : (
+        /* ---------- TAB 4: BADGES & EXTRAS ---------- */
+        <>
+          {/* Identity Badges & Interactive Toggles */}
+          <article className="bq-bento dbp-card">
+            <div className="dbp-section-head">
+              <h3>Badges &amp; Quick Controls</h3>
+              <p>Add role pills, live status, verified tick &amp; handy visitor actions.</p>
+            </div>
+
+            <div className="dbp-field-grid">
+              <label className="dbp-field">
+                <span>Company / role pill (optional)</span>
+                <input
+                  type="text"
+                  placeholder="e.g. Founder @ Blinq"
+                  value={config.companyBadge || ""}
+                  onChange={(e) => setField({ companyBadge: e.target.value })}
+                />
+              </label>
+              <label className="dbp-field">
+                <span>Live status dot (optional)</span>
+                <input
+                  type="text"
+                  placeholder="e.g. Open now · Closes 8 PM"
+                  value={config.statusBadgeText || ""}
+                  onChange={(e) => setField({ statusBadgeText: e.target.value })}
+                />
+              </label>
+            </div>
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 12 }}>
+              <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={config.showVerified === true}
+                  onChange={(e) => setField({ showVerified: e.target.checked })}
+                />
+                Verified tick badge
+              </label>
+              <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={config.stickyQuickBar === true}
+                  onChange={(e) => setField({ stickyQuickBar: e.target.checked })}
+                />
+                Sticky quick-action bar
+              </label>
+              <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={config.showDesktopQr !== false}
+                  onChange={(e) => setField({ showDesktopQr: e.target.checked })}
+                />
+                Desktop QR side card
+              </label>
+              <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={config.showExchangeButton !== false}
+                  onChange={(e) => setField({ showExchangeButton: e.target.checked })}
+                />
+                Exchange Contact button
+              </label>
+            </div>
+          </article>
+
+          {/* Announcement Ribbon */}
+          <article className="bq-bento dbp-card">
+            <div className="dbp-section-head">
+              <h3>Announcement Ribbon</h3>
+              <p>Highlight a promo, launch or important notice at the top of your card.</p>
+            </div>
+            <div className="dbp-field-grid">
+              <label className="dbp-field">
+                <span>Top announcement ribbon</span>
+                <input
+                  type="text"
+                  placeholder="e.g. Festive 20% OFF this week"
+                  value={config.announcementText || ""}
+                  onChange={(e) => setField({ announcementText: e.target.value })}
+                />
+              </label>
+              <label className="dbp-field">
+                <span>Ribbon link (optional)</span>
+                <input
+                  type="url"
+                  placeholder="https://..."
+                  value={config.announcementUrl || ""}
+                  onChange={(e) => setField({ announcementUrl: e.target.value })}
+                />
+              </label>
+            </div>
+          </article>
+
+          {/* Google Rating & Trust Stats */}
+          <article className="bq-bento dbp-card">
+            <div className="dbp-section-head">
+              <h3>Trust &amp; Google Rating</h3>
+              <p>Show social proof with your Google stars and up to 3 key counters.</p>
+            </div>
+
+            <div className="dbp-field-grid">
+              <label className="dbp-field">
+                <span>Google rating (e.g. 4.9)</span>
+                <input
+                  type="text"
+                  placeholder="4.9"
+                  value={config.googleRating || ""}
+                  onChange={(e) => setField({ googleRating: e.target.value })}
+                />
+              </label>
+              <label className="dbp-field">
+                <span>Review count (e.g. 240)</span>
+                <input
+                  type="text"
+                  placeholder="240"
+                  value={config.googleReviewCount || ""}
+                  onChange={(e) => setField({ googleReviewCount: e.target.value })}
+                />
+              </label>
+              <label className="dbp-field" style={{ gridColumn: "1 / -1" }}>
+                <span>Google review link (optional)</span>
+                <input
+                  type="url"
+                  placeholder="https://g.page/r/..."
+                  value={config.googleReviewUrl || ""}
+                  onChange={(e) => setField({ googleReviewUrl: e.target.value })}
+                />
+              </label>
+            </div>
+
+            <div style={{ marginTop: 12 }}>
+              <span className="dbp-style-label" style={{ display: "block", marginBottom: 6 }}>
+                Trust stats row (up to 3)
+              </span>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+                {[0, 1, 2].map((idx) => {
+                  const current = Array.isArray(config.trustStats) ? config.trustStats : [];
+                  const stat = current[idx] || { value: "", label: "" };
+                  const updateStat = (patch) => {
+                    const next = [0, 1, 2].map((i) =>
+                      i === idx ? { ...(current[i] || { value: "", label: "" }), ...patch } : current[i] || { value: "", label: "" }
+                    );
+                    setField({ trustStats: next });
+                  };
+                  return (
+                    <div key={idx} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                      <input
+                        type="text"
+                        placeholder={idx === 0 ? "10+" : idx === 1 ? "500+" : "4.9★"}
+                        value={stat.value || ""}
+                        onChange={(e) => updateStat({ value: e.target.value })}
+                        style={{ padding: "6px 8px", borderRadius: 8, border: "1px solid #e3dac6", fontSize: 12 }}
+                      />
+                      <input
+                        type="text"
+                        placeholder={idx === 0 ? "Years" : idx === 1 ? "Clients" : "Rating"}
+                        value={stat.label || ""}
+                        onChange={(e) => updateStat({ label: e.target.value })}
+                        style={{ padding: "5px 8px", borderRadius: 8, border: "1px solid #e3dac6", fontSize: 11 }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </article>
+
+          {/* Voice Intro Greeting */}
+          <article className="bq-bento dbp-card">
+            <div className="dbp-section-head">
+              <h3>Voice Intro Greeting</h3>
+              <p>Let visitors tap a pill to hear a short audio welcome from you.</p>
+            </div>
+            <div className="dbp-field-grid">
+              <label className="dbp-field">
+                <span>Voice intro audio URL (MP3/M4A)</span>
+                <input
+                  type="url"
+                  placeholder="https://.../intro.mp3"
+                  value={config.voiceGreetingUrl || ""}
+                  onChange={(e) => setField({ voiceGreetingUrl: e.target.value })}
+                />
+              </label>
+              <label className="dbp-field">
+                <span>Button label</span>
+                <input
+                  type="text"
+                  placeholder="Play intro · 10s"
+                  value={config.voiceGreetingLabel || ""}
+                  onChange={(e) => setField({ voiceGreetingLabel: e.target.value })}
+                />
+              </label>
+            </div>
           </article>
         </>
       )}

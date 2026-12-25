@@ -5,6 +5,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest } from "../../api/client.js";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import PhoneNumberInput from "../../components/common/PhoneNumberInput.jsx";
+import GoogleSignInButton from "../../components/auth/GoogleSignInButton.jsx";
+import SEO from "../../components/common/SEO.jsx";
 import "./Auth.css";
 
 function AuthBrandPanel() {
@@ -235,6 +237,12 @@ export default function SignUp() {
 
   return (
     <main className="auth-page">
+      <SEO
+        title="Create Account"
+        description="Create your Blinq account to launch digital profiles, Google review cards, and smart safety tags."
+        path="/signup"
+        robots="noindex, nofollow"
+      />
       <div className="auth-layout">
         <AuthBrandPanel />
 
@@ -340,6 +348,14 @@ export default function SignUp() {
                 {!isSubmitting && <span aria-hidden="true">↗</span>}
               </button>
             </form>
+
+            <GoogleSignInButton
+              text="signup_with"
+              disabled={isSubmitting}
+              onSuccess={(sessionData) => {
+                setSession(sessionData);
+              }}
+            />
 
             <p className="auth-card__switch">
               Already have an account? <Link to={purchaseToken ? `/signin?purchaseToken=${encodeURIComponent(purchaseToken)}${purchaseSource === "cart" ? "&source=cart" : ""}${autoCheckout ? "&autoCheckout=1" : ""}` : "/signin"}>Sign in</Link>

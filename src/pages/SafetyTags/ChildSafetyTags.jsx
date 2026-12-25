@@ -688,7 +688,7 @@ export default function ChildSafetyTags({ product, onAddToCart, onBuyNow, purcha
                 onClick={() => setActiveImage(index)}
                 aria-label={`View product image ${index + 1}`}
               >
-                <img src={image} alt="" />
+                <img src={image} alt="Blinq Child Safety QR tag" />
               </button>
             ))}
           </div>

@@ -174,9 +174,55 @@ export const SIGNATURE_TEMPLATES = [
   },
 ];
 
+export const SIGNATURE_FONTS = [
+  {
+    id: "plus-jakarta",
+    label: "Plus Jakarta Sans",
+    hint: "Modern Executive",
+    stack: "'Plus Jakarta Sans','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif",
+    preview: "'Plus Jakarta Sans', sans-serif",
+  },
+  {
+    id: "poppins",
+    label: "Poppins",
+    hint: "Bold & Geometric",
+    stack: "'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif",
+    preview: "'Poppins', sans-serif",
+  },
+  {
+    id: "dm-sans",
+    label: "DM Sans",
+    hint: "Clean & Minimal",
+    stack: "'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif",
+    preview: "'DM Sans', sans-serif",
+  },
+  {
+    id: "montserrat",
+    label: "Montserrat",
+    hint: "Corporate Sharp",
+    stack: "'Montserrat',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif",
+    preview: "'Montserrat', sans-serif",
+  },
+  {
+    id: "playfair",
+    label: "Playfair Display",
+    hint: "Luxury Editorial",
+    stack: "'Playfair Display',Georgia,'Times New Roman',serif",
+    preview: "'Playfair Display', Georgia, serif",
+  },
+];
+
+export function getSignatureFontStack(fontId = "plus-jakarta") {
+  return (
+    SIGNATURE_FONTS.find((font) => font.id === fontId)?.stack ||
+    SIGNATURE_FONTS[0].stack
+  );
+}
+
 export const DEFAULT_SIGNATURE_CONFIG = {
   themeId: "royal-blue",
   customColor: "#0066d6",
+  fontId: "plus-jakarta",
   showName: true,
   showTitle: true,
   showCompany: true,
@@ -444,9 +490,11 @@ export function generateSignatureHtml(templateId, data = {}, config = {}) {
   const cfg = { ...DEFAULT_SIGNATURE_CONFIG, ...config };
   const f = resolveFields(data, cfg);
   const t = f.theme;
+  const fontStack = getSignatureFontStack(cfg.fontId);
   const socials = buildSocialsHtml(f.socials, 24, 6);
   const contacts = buildContactsTable(f, t.primary, "#334155", "12px");
 
+  const rawHtml = (() => {
   // 1. Classic Corporate (matches reference #1)
   if (templateId === "classic_corporate") {
     return `<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:'Segoe UI',Arial,Helvetica,sans-serif;background:#ffffff;border:1px solid ${t.border};border-radius:14px;width:100%;max-width:580px;overflow:hidden;">
@@ -705,6 +753,11 @@ export function generateSignatureHtml(templateId, data = {}, config = {}) {
     </td>
   </tr>
 </table>${brandingFooter(f)}`;
+  })();
+
+  return rawHtml
+    .replaceAll("'Segoe UI',Arial,Helvetica,sans-serif", fontStack)
+    .replaceAll("'Segoe UI',Arial,sans-serif", fontStack);
 }
 
 export function signatureToPlainText(data = {}, config = {}) {

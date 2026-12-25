@@ -197,6 +197,7 @@ export default function DashboardShell({
 
   const [collapsed, setCollapsed] = useState(false);
   const [expandedNavIds, setExpandedNavIds] = useState({});
+  const [collapsedGroups, setCollapsedGroups] = useState({});
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -236,6 +237,15 @@ export default function DashboardShell({
     () => ({ lang: selectedLanguage, dir: langDir, setLang: setLanguage, t }),
     [selectedLanguage, langDir, setLanguage, t]
   );
+
+  useEffect(() => {
+    if (!activeTab) return;
+    window.dispatchEvent(
+      new CustomEvent("blinq:dashboard-tab", {
+        detail: { tab: activeTab, brand: brandName || "" },
+      })
+    );
+  }, [activeTab, brandName]);
 
   const fetchNotifications = useCallback(async () => {
     if (!token) return;
@@ -480,17 +490,35 @@ export default function DashboardShell({
           className="flex flex-1 flex-col gap-5 overflow-y-auto px-1 pb-4 pt-1"
           aria-label="Dashboard navigation"
         >
-          {sidebarNavGroups.map((group) => (
+          {sidebarNavGroups.map((group) => {
+            const isGroupCollapsed = !isNarrow && Boolean(collapsedGroups[group.label]);
+            return (
             <div key={group.label} className="flex flex-col gap-1">
               {!isNarrow ? (
-                <p className="px-2.5 pb-1 text-[11px] font-semibold tracking-[0.01em] text-[#46433c]">
-                  {t(group.label)}
-                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCollapsedGroups((prev) => ({
+                      ...prev,
+                      [group.label]: !prev[group.label],
+                    }))
+                  }
+                  aria-expanded={!isGroupCollapsed}
+                  className="flex w-full cursor-pointer items-center justify-between rounded-[10px] border-0 bg-transparent px-2.5 py-1.5 text-left text-[11px] font-bold uppercase tracking-[0.06em] text-[#5e5645] outline-none transition hover:bg-black/[0.04] hover:text-[#1e1d1a]"
+                >
+                  <span className="truncate">{t(group.label)}</span>
+                  <ChevronDown
+                    size={13}
+                    className={`shrink-0 text-[#8a8272] transition-transform duration-150 ${
+                      isGroupCollapsed ? "-rotate-90" : ""
+                    }`}
+                  />
+                </button>
               ) : (
                 <div className="mx-auto mb-1 h-px w-6 bg-[#d6ccb4]" />
               )}
 
-              {(group.items || []).map((item) => {
+              {!isGroupCollapsed && (group.items || []).map((item) => {
                 const Icon = item.icon;
                 const isAction = typeof item.onClick === "function";
                 const hasChildren = Array.isArray(item.children) && item.children.length > 0;
@@ -583,7 +611,7 @@ export default function DashboardShell({
                               {item.badge}
                             </span>
                           )}
-                          {(hasChildren || (!isActive && item.hasChevron !== false)) && (
+                          {hasChildren && (
                             <ChevronDown
                               size={13}
                               className={`shrink-0 text-[#8a8272] transition-transform duration-150 ${
@@ -621,7 +649,8 @@ export default function DashboardShell({
                 );
               })}
             </div>
-          ))}
+            );
+          })}
         </nav>
 
         {quickTourItem && (

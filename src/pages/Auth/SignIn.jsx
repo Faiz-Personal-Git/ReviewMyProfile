@@ -6,6 +6,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest } from "../../api/client.js";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import PhoneNumberInput from "../../components/common/PhoneNumberInput.jsx";
+import GoogleSignInButton from "../../components/auth/GoogleSignInButton.jsx";
+import SEO from "../../components/common/SEO.jsx";
 import "./Auth.css";
 
 export function AuthBrandPanel() {
@@ -344,6 +346,12 @@ export default function SignIn() {
 
   return (
     <main className="auth-page">
+      <SEO
+        title="Sign In"
+        description="Sign in to your Blinq account to manage smart NFC cards, digital profiles, analytics, and orders."
+        path="/signin"
+        robots="noindex, nofollow"
+      />
       <div className="auth-layout">
         <AuthBrandPanel />
 
@@ -500,6 +508,18 @@ export default function SignIn() {
                 </button>
               )}
             </form>
+
+            {!mfaRequired && (
+              <GoogleSignInButton
+                text="continue_with"
+                rememberMe={rememberMe}
+                disabled={isSubmitting}
+                onSuccess={(sessionData) => {
+                  setSession(sessionData);
+                  navigate(postLoginPath, { replace: true });
+                }}
+              />
+            )}
 
             <p className="auth-card__switch">
               New to Blinq? <Link to="/signup">Create an account</Link>

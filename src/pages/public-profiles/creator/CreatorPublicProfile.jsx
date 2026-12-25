@@ -820,7 +820,7 @@ export default function PublicDigitalProfile({ initialPayload = null }) {
                   <span className="cm-gallery-frame">
                     <Photo
                       src={item.image}
-                      alt=""
+                      alt={item.title || `Creator gallery image ${index + 1}`}
                       className="cm-gallery-image"
                     />
                     <span className="cm-gallery-view">
@@ -868,7 +868,7 @@ export default function PublicDigitalProfile({ initialPayload = null }) {
                 <div className="cm-lightbox-content">
                   <Photo
                     src={gallery[activeGalleryIndex].image}
-                    alt=""
+                    alt={gallery[activeGalleryIndex].title || `Gallery image ${activeGalleryIndex + 1}`}
                     className="cm-lightbox-image"
                   />
                   <span className="cm-lightbox-counter">

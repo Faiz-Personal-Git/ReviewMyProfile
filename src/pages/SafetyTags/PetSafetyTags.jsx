@@ -230,7 +230,7 @@ export default function PetSafetyTags({ product, onBuy }) {
                 onClick={() => setActiveImage(index)}
                 aria-label={`View product image ${index + 1}`}
               >
-                <img src={image} alt="" />
+                <img src={image} alt="Blinq Pet Safety QR collar tag" />
               </button>
             ))}
           </div>

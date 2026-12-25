@@ -1,15 +1,18 @@
 import {
   Award,
   Briefcase,
+  CalendarClock,
   Car,
   ChevronRight,
   FileText,
   FolderKanban,
   Globe,
   GraduationCap,
+  Handshake,
   HeartPulse,
   HelpCircle,
   Image as ImageIcon,
+  IndianRupee,
   Languages,
   Link2,
   Luggage,
@@ -21,9 +24,12 @@ import {
   PawPrint,
   Phone,
   Play,
+  ShoppingBag,
   Sparkles,
   Tag,
   User,
+  Video,
+  Wifi,
   Wrench,
 } from "lucide-react";
 
@@ -131,6 +137,13 @@ export function BlockTypeIcon({ type, size = 18 }) {
     files: FileText,
     serviceAreas: MapPin,
     locationMap: MapIcon,
+    // Interactive Utility Features
+    upiPayment: IndianRupee,
+    wifiShare: Wifi,
+    catalogue: ShoppingBag,
+    booking: CalendarClock,
+    rateCard: Handshake,
+    videos: Video,
   };
   const Icon = icons[type] || ChevronRight;
   return <Icon size={size} strokeWidth={1.9} />;

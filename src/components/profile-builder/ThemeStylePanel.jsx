@@ -55,14 +55,14 @@ function MiniTplCard({ template, palette, cover, photo, active, onClick }) {
           "--tpl-accent": palette.accent,
         }}
       >
-        <div className="dbp-tpl-banner">{cover && <img src={cover} alt="" />}</div>
+        <div className="dbp-tpl-banner">{cover && <img src={cover} alt="Template cover preview" />}</div>
         {template.id === "curtain-call" && (
           <>
             <span className="dbp-mini-curtain is-l" />
             <span className="dbp-mini-curtain is-r" />
           </>
         )}
-        <div className="dbp-tpl-avatar">{photo ? <img src={photo} alt="" /> : <span />}</div>
+        <div className="dbp-tpl-avatar">{photo ? <img src={photo} alt="Template avatar preview" /> : <span />}</div>
         <div className="dbp-tpl-lines">
           <i className="is-title" />
           <i className="is-sub" />

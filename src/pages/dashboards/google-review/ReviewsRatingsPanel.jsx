@@ -68,6 +68,7 @@ export default function ReviewsRatingsPanel({ businessName = "Your business", on
   const [replyDraft, setReplyDraft] = useState("");
   const [statusDraft, setStatusDraft] = useState("published");
   const [savingReply, setSavingReply] = useState(false);
+  const [suggestingReply, setSuggestingReply] = useState(false);
 
   const [addOpen, setAddOpen] = useState(false);
   const [addForm, setAddForm] = useState({
@@ -157,6 +158,45 @@ export default function ReviewsRatingsPanel({ businessName = "Your business", on
       if (!err.notificationShown) {
         notifyError(err.message || "Could not update review.");
       }
+    }
+  };
+
+  const handleSuggestAiReply = async () => {
+    if (!activeReview) return;
+    setSuggestingReply(true);
+    try {
+      const res = await apiRequest("/google-review/reviews/suggest-reply", {
+        method: "POST",
+        token: session?.accessToken,
+        body: {
+          businessName,
+          reviewerName: activeReview.reviewerName || "",
+          feedback: activeReview.feedback || "",
+          rating: activeReview.rating || 5,
+        },
+      });
+      if (res?.data?.reply) {
+        setReplyDraft(res.data.reply);
+        notifySuccess(
+          res.data.source === "gemini"
+            ? "AI reply suggested!"
+            : "Smart reply template applied!"
+        );
+      }
+    } catch (err) {
+      notifyError(err?.message || "Could not suggest a reply.");
+    } finally {
+      setSuggestingReply(false);
+    }
+  };
+
+  const handleCopyReply = async () => {
+    if (!replyDraft.trim()) return;
+    try {
+      await navigator.clipboard.writeText(replyDraft.trim());
+      notifySuccess("Reply copied — paste it on Google Maps!");
+    } catch {
+      notifyError("Could not copy reply.");
     }
   };
 
@@ -623,8 +663,29 @@ export default function ReviewsRatingsPanel({ businessName = "Your business", on
                 </select>
               </label>
 
-              <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-[#3c382f]">
-                Owner reply / note
+              <div className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-[#3c382f]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span>Owner reply / note</span>
+                  <div className="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handleSuggestAiReply}
+                      disabled={suggestingReply}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#e6b800] bg-[#fef0b8] px-3 py-1 text-[11.5px] font-bold text-[#92400e]"
+                    >
+                      {suggestingReply ? "Writing…" : "✨ Suggest AI Reply"}
+                    </button>
+                    {replyDraft.trim() && (
+                      <button
+                        type="button"
+                        onClick={handleCopyReply}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#e3dac6] bg-[#fffdf8] px-2.5 py-1 text-[11.5px] font-semibold text-[#1e1d1a]"
+                      >
+                        Copy
+                      </button>
+                    )}
+                  </div>
+                </div>
                 <textarea
                   rows={3}
                   maxLength={1500}
@@ -633,7 +694,7 @@ export default function ReviewsRatingsPanel({ businessName = "Your business", on
                   placeholder="Write a helpful response or internal follow-up note…"
                   className={`${inputClass} resize-y`}
                 />
-              </label>
+              </div>
 
               <div className="flex items-center justify-end gap-2 border-t border-[#ede5d4] pt-3.5">
                 <SecondaryButton onClick={() => setActiveReview(null)}>

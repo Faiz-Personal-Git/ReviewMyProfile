@@ -1,13 +1,25 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { QRCodeSVG } from "qrcode.react";
 import {
+  BadgeCheck,
+  CheckCircle2,
+  ChevronLeft,
   ChevronRight,
+  Copy,
   Download,
   ExternalLink,
+  MessageCircle,
+  Pause,
+  Phone,
+  Play,
   Share2,
+  Star,
+  UserPlus,
   X,
 } from "lucide-react";
-import { apiAssetUrl } from "../../api/client.js";
+import { apiAssetUrl, apiRequest } from "../../api/client.js";
+import { notifyError, notifySuccess } from "../../common/notifications.js";
 import {
   ACTION_TYPES,
   getActionHref,
@@ -18,7 +30,81 @@ import {
   safeBuilderUrl,
 } from "./builderSchema.js";
 import { BrandGlyph, BlockTypeIcon } from "./ActionIcon.jsx";
+import {
+  BookingBlock,
+  CatalogueBlock,
+  RateCardBlock,
+  UpiPaymentBlock,
+  VideosBlock,
+  WifiShareBlock,
+} from "./InteractiveFeatureBlocks.jsx";
+import { getProfileT, PROFILE_UI_LANGUAGES } from "./profileTranslations.js";
 import "./DynamicProfileView.css";
+
+function AutoCarouselBody({ children }) {
+  const wrapRef = useRef(null);
+  const pausedRef = useRef(false);
+
+  const getTrack = () => {
+    const root = wrapRef.current;
+    if (!root) return null;
+    return root.querySelector(
+      ".dpv-gallery-grid, .dpv-career-list, .dpv-post-cards, .dpv-kv-grid, .dpv-kv-list, .ifb-cat-list, .dpv-chips, .dpv-pill-grid"
+    );
+  };
+
+  const slideBy = (direction = 1) => {
+    const track = getTrack();
+    if (!track) return;
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    if (maxScroll <= 4) return;
+    const step = track.clientWidth;
+    if (direction > 0 && track.scrollLeft >= maxScroll - 8) {
+      track.scrollTo({ left: 0, behavior: "smooth" });
+    } else if (direction < 0 && track.scrollLeft <= 8) {
+      track.scrollTo({ left: maxScroll, behavior: "smooth" });
+    } else {
+      const nextIndex = Math.round(track.scrollLeft / step) + direction;
+      track.scrollTo({ left: Math.max(0, Math.min(maxScroll, nextIndex * step)), behavior: "smooth" });
+    }
+  };
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!pausedRef.current) slideBy(1);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <div
+      ref={wrapRef}
+      className="dpv-carousel-shell"
+      onMouseEnter={() => { pausedRef.current = true; }}
+      onMouseLeave={() => { pausedRef.current = false; }}
+      onTouchStart={() => { pausedRef.current = true; }}
+      onTouchEnd={() => { pausedRef.current = false; }}
+    >
+      {children}
+      <button
+        type="button"
+        className="dpv-carousel-nav is-prev"
+        aria-label="Previous slide"
+        onClick={() => slideBy(-1)}
+      >
+        <ChevronLeft size={15} />
+      </button>
+      <button
+        type="button"
+        className="dpv-carousel-nav is-next"
+        aria-label="Next slide"
+        onClick={() => slideBy(1)}
+      >
+        <ChevronRight size={15} />
+      </button>
+    </div>
+  );
+}
 
 function HeaderMask({ style }) {
   if (style === "curtain") {
@@ -50,6 +136,83 @@ function HeaderMask({ style }) {
       </svg>
     );
   }
+  if (style === "dome") {
+    return (
+      <svg className="dpv-header-edge" viewBox="0 0 360 28" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,28 Q180,-8 360,28 Z" fill="var(--dpv-bg)" />
+      </svg>
+    );
+  }
+  if (style === "double-wave") {
+    return (
+      <svg className="dpv-header-edge" viewBox="0 0 360 30" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,16 C80,2 140,28 220,12 C280,0 320,20 360,10 L360,30 L0,30 Z" fill="var(--dpv-bg)" opacity="0.45" />
+        <path d="M0,22 C90,6 180,30 270,14 C315,6 340,18 360,16 L360,30 L0,30 Z" fill="var(--dpv-bg)" />
+      </svg>
+    );
+  }
+  if (style === "diagonal-left") {
+    return (
+      <svg className="dpv-header-edge" viewBox="0 0 360 28" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,26 L360,0 L360,28 L0,28 Z" fill="var(--dpv-bg)" />
+      </svg>
+    );
+  }
+  if (style === "diagonal-right") {
+    return (
+      <svg className="dpv-header-edge" viewBox="0 0 360 28" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,0 L360,26 L360,28 L0,28 Z" fill="var(--dpv-bg)" />
+      </svg>
+    );
+  }
+  if (style === "chevron") {
+    return (
+      <svg className="dpv-header-edge" viewBox="0 0 360 28" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,26 L180,2 L360,26 L360,28 L0,28 Z" fill="var(--dpv-bg)" />
+      </svg>
+    );
+  }
+  if (style === "zigzag") {
+    return (
+      <svg className="dpv-header-edge" viewBox="0 0 360 22" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,18 L20,4 L40,18 L60,4 L80,18 L100,4 L120,18 L140,4 L160,18 L180,4 L200,18 L220,4 L240,18 L260,4 L280,18 L300,4 L320,18 L340,4 L360,18 L360,22 L0,22 Z" fill="var(--dpv-bg)" />
+      </svg>
+    );
+  }
+  if (style === "cloud") {
+    return (
+      <svg className="dpv-header-edge" viewBox="0 0 360 28" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,24 Q20,2 45,18 Q72,-2 105,16 Q135,0 165,18 Q195,-4 230,16 Q265,2 295,18 Q325,0 360,20 L360,28 L0,28 Z" fill="var(--dpv-bg)" />
+      </svg>
+    );
+  }
+  if (style === "mountain") {
+    return (
+      <svg className="dpv-header-edge" viewBox="0 0 360 30" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,28 L55,8 L105,22 L175,2 L245,20 L300,8 L360,26 L360,30 L0,30 Z" fill="var(--dpv-bg)" />
+      </svg>
+    );
+  }
+  if (style === "notch") {
+    return (
+      <svg className="dpv-header-edge" viewBox="0 0 360 24" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,4 L145,4 Q158,4 162,14 Q180,24 198,14 Q202,4 215,4 L360,4 L360,24 L0,24 Z" fill="var(--dpv-bg)" />
+      </svg>
+    );
+  }
+  if (style === "fade") {
+    return (
+      <div
+        className="dpv-header-edge"
+        aria-hidden="true"
+        style={{
+          height: 54,
+          background: "linear-gradient(180deg, transparent 0%, var(--dpv-bg) 100%)",
+          pointerEvents: "none",
+        }}
+      />
+    );
+  }
   return null;
 }
 
@@ -64,6 +227,7 @@ function getLanguageStrings(items = []) {
 function getBlockSummaryCount(block) {
   const data = block?.data || {};
   if (block.type === "gallery") return (Array.isArray(data.items) ? data.items : []).filter((i) => i?.image).length;
+  if (block.type === "catalogue" || block.type === "videos") return Array.isArray(data.items) ? data.items.length : 0;
   if (
     [
       "socialPosts",
@@ -92,8 +256,62 @@ function getBlockSummaryCount(block) {
   return 0;
 }
 
-function renderBlockInner(block, preview, onTrack, onOpenLightbox, inModal = false) {
+function renderBlockInner(block, preview, onTrack, onOpenLightbox, inModal = false, ctx = {}) {
   const { type, variant, data = {} } = block;
+  const t = ctx.t || getProfileT("en");
+
+  if (type === "upiPayment") {
+    return (
+      <UpiPaymentBlock
+        data={data}
+        preview={preview}
+        t={t}
+        profileName={ctx.profileName}
+        onTrack={onTrack}
+      />
+    );
+  }
+  if (type === "wifiShare") {
+    return <WifiShareBlock data={data} preview={preview} t={t} />;
+  }
+  if (type === "catalogue") {
+    return (
+      <CatalogueBlock
+        data={data}
+        preview={preview}
+        t={t}
+        profileName={ctx.profileName}
+        fallbackPhone={ctx.fallbackPhone}
+        onTrack={onTrack}
+      />
+    );
+  }
+  if (type === "booking") {
+    return (
+      <BookingBlock
+        data={data}
+        preview={preview}
+        t={t}
+        profileSlug={ctx.profileSlug}
+        profileName={ctx.profileName}
+        fallbackPhone={ctx.fallbackPhone}
+        onTrack={onTrack}
+      />
+    );
+  }
+  if (type === "rateCard") {
+    return (
+      <RateCardBlock
+        data={data}
+        preview={preview}
+        profileSlug={ctx.profileSlug}
+        onTrack={onTrack}
+      />
+    );
+  }
+  if (type === "videos") {
+    return <VideosBlock data={data} preview={preview} />;
+  }
   const openAttr = (href) =>
     preview || !href
       ? { onClick: (e) => e.preventDefault() }
@@ -519,9 +737,23 @@ export default function DynamicProfileView({
   customBlockRenderer = null,
 }) {
   const [modalBlock, setModalBlock] = useState(null);
+  const [modalMode, setModalMode] = useState("modal");
+  const [openAccordions, setOpenAccordions] = useState({});
   const [lightboxItem, setLightboxItem] = useState(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [exchangeOpen, setExchangeOpen] = useState(false);
+  const [exchangeForm, setExchangeForm] = useState({ name: "", phone: "", email: "", note: "" });
+  const [exchangeSubmitting, setExchangeSubmitting] = useState(false);
+  const [exchangeSent, setExchangeSent] = useState(false);
+  const [playingVoice, setPlayingVoice] = useState(false);
+  const voiceAudioRef = useRef(null);
 
   const config = builderConfig || normalizeBuilderConfig(profile);
+  const [uiLang, setUiLang] = useState(config.defaultUiLanguage || "en");
+  useEffect(() => {
+    setUiLang(config.defaultUiLanguage || "en");
+  }, [config.defaultUiLanguage]);
+  const t = getProfileT(uiLang);
   const palette = resolveActivePalette(config);
   const fonts = getFontPairing(config.fontPairing);
   const corners = getCornerStyle(config.corners);
@@ -556,7 +788,28 @@ export default function DynamicProfileView({
   const mainActions = visibleActions.filter((a) => (a.placement || "main") === "main");
   const socialActions = visibleActions.filter((a) => a.placement === "social");
   const whatsappAction = visibleActions.find((a) => a.type === "whatsapp" && a.value);
+  const phoneAction = visibleActions.find((a) => a.type === "phone" && a.value);
   const visibleBlocks = (config.blocks || []).filter((b) => b.visible !== false);
+
+  const avatarShape = config.avatarShape || "circle";
+  const avatarRing = config.avatarRing || "solid";
+  const coverPattern = config.coverPattern || "none";
+  const coverHeight = config.coverHeight || "balanced";
+  const cardSurface = config.cardSurface || "default";
+  const buttonStyle = config.buttonStyle || "filled";
+  const wallpaperMode = config.wallpaperMode || "none";
+  const layoutMode = config.layoutMode || "stack";
+  const socialIconStyle = config.socialIconStyle || "brand";
+  const trustStats = (Array.isArray(config.trustStats) ? config.trustStats : []).filter(
+    (s) => s && (String(s.value || "").trim() || String(s.label || "").trim())
+  );
+  const currentUrl = typeof window !== "undefined" ? window.location.href : "";
+  const renderCtx = {
+    t,
+    profileName: name,
+    profileSlug: profile.slug || "",
+    fallbackPhone: whatsappAction?.value || profile.contactPhone || "",
+  };
 
   const cssVars = {
     "--dpv-primary": palette.primary,
@@ -575,16 +828,74 @@ export default function DynamicProfileView({
     "--dpv-cover-tint": String(coverTint),
   };
 
+  const handleShareClick = () => {
+    if (preview) return;
+    setShareOpen(true);
+    onShare?.();
+  };
+
+  const handleCopyShareUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(currentUrl);
+      notifySuccess("Profile link copied!");
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleToggleVoice = () => {
+    const audio = voiceAudioRef.current;
+    if (!audio) return;
+    if (playingVoice) {
+      audio.pause();
+      setPlayingVoice(false);
+    } else {
+      audio.play().then(() => setPlayingVoice(true)).catch(() => notifyError("Could not play audio clip."));
+    }
+  };
+
+  const handleExchangeSubmit = async (e) => {
+    e.preventDefault();
+    if (preview) {
+      notifySuccess("Visitors can send their contact back to your Leads tab here.");
+      setExchangeOpen(false);
+      return;
+    }
+    if (!exchangeForm.name.trim() || (!exchangeForm.phone.trim() && !exchangeForm.email.trim())) {
+      notifyError("Enter your name and either a phone number or email.");
+      return;
+    }
+    setExchangeSubmitting(true);
+    try {
+      await apiRequest(`/public/digital-profile/${encodeURIComponent(profile.slug || "")}/exchange`, {
+        method: "POST",
+        body: {
+          name: exchangeForm.name.trim(),
+          phone: exchangeForm.phone.trim(),
+          email: exchangeForm.email.trim(),
+          note: exchangeForm.note.trim(),
+        },
+      });
+      setExchangeSent(true);
+      onTrack?.("cta_click", "exchange_contact");
+      notifySuccess("Contact shared with the owner!");
+    } catch (err) {
+      notifyError(err?.message || "Could not share contact.");
+    } finally {
+      setExchangeSubmitting(false);
+    }
+  };
+
   const renderCtaButtons = (compact = false) => (
     <>
       <button
         type="button"
         className="dpv-cta-primary"
-        title="Save contact"
+        title={t("saveContact")}
         onClick={preview ? (e) => e.preventDefault() : onSaveContact}
       >
         <Download size={compact ? 16 : 16} strokeWidth={2.2} />
-        {!compact && <span>Save</span>}
+        {!compact && <span>{t("saveContact")}</span>}
       </button>
 
       {whatsappAction ? (
@@ -607,11 +918,11 @@ export default function DynamicProfileView({
         <button
           type="button"
           className="dpv-cta-secondary"
-          title="Share"
-          onClick={preview ? (e) => e.preventDefault() : onShare}
+          title={t("share")}
+          onClick={preview ? (e) => e.preventDefault() : handleShareClick}
         >
           <Share2 size={15} strokeWidth={2.2} />
-          {!compact && <span>Share</span>}
+          {!compact && <span>{t("share")}</span>}
         </button>
       )}
     </>
@@ -619,14 +930,49 @@ export default function DynamicProfileView({
 
   return (
     <div
-      className={`dpv dpv--${template} dpv-mode--${palette.mode} ${
+      className={`dpv dpv--${template} dpv-mode--${palette.mode} dpv-avatar-shape--${avatarShape} dpv-avatar-ring--${avatarRing} dpv-cover-pat--${coverPattern} dpv-cover-h--${coverHeight} dpv-surface--${cardSurface} dpv-btn-style--${buttonStyle} dpv-wallpaper--${wallpaperMode} dpv-layout--${layoutMode} dpv-icons--${socialIconStyle} ${
         preview ? "dpv--preview" : "dpv--public"
       }`}
       style={cssVars}
     >
+      {/* Desktop Atmospheric Blurred Cover Wallpaper */}
+      {!preview && cover && (
+        <div
+          className="dpv-desktop-backdrop"
+          style={{ backgroundImage: `url(${cover})` }}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Branded Colored Desktop QR Companion Card (public desktop viewports ≥1024px) */}
+      {!preview && config.showDesktopQr !== false && currentUrl && (
+        <aside className="dpv-desktop-qr" aria-label="Scan on phone">
+          <div className="dpv-desktop-qr-box">
+            <QRCodeSVG
+              value={currentUrl}
+              size={120}
+              level="H"
+              fgColor={palette.primary}
+              includeMargin={false}
+              imageSettings={
+                photo
+                  ? {
+                      src: photo,
+                      height: 26,
+                      width: 26,
+                      excavate: true,
+                    }
+                  : undefined
+              }
+            />
+          </div>
+          <strong>Scan on phone</strong>
+          <small>Open &amp; save {name} instantly</small>
+        </aside>
+      )}
       <div
         className={`dpv-canvas ${
-          ["bottom-tab", "dock"].includes(ctaPosition) ? "has-bottom-bar" : ""
+          ["bottom-tab", "dock"].includes(ctaPosition) || config.stickyQuickBar ? "has-bottom-bar" : ""
         }`}
       >
         {/* Full-bleed atmospheric backdrop for Blinq Classic, Glass Luxe, Cyber Glow */}
@@ -650,7 +996,7 @@ export default function DynamicProfileView({
             aria-hidden="true"
           >
             {(template === "blinq-classic" || template === "mesh-poster") &&
-              (cover ? <img src={cover} alt="" /> : <div className="dpv-cover-fallback" />)}
+              (cover ? <img src={cover} alt="Profile cover banner" /> : <div className="dpv-cover-fallback" />)}
             <span />
           </div>
         )}
@@ -705,6 +1051,77 @@ export default function DynamicProfileView({
           </div>
         )}
 
+        {/* Event / Expo Welcome Badge (shown when visited via ?tag=...) */}
+        {!preview && (() => {
+          try {
+            const rawTag = new URLSearchParams(window.location.search).get("tag") || "";
+            const cleaned = rawTag.trim().slice(0, 80);
+            if (!cleaned) return null;
+            const pretty = cleaned
+              .replace(/[-_]+/g, " ")
+              .replace(/\s+/g, " ")
+              .replace(/\b\w/g, (c) => c.toUpperCase());
+            return (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                  padding: "7px 14px",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  letterSpacing: "0.01em",
+                  background: "var(--dpv-accent, #c59b47)",
+                  color: "#1e1d1a",
+                  textAlign: "center",
+                }}
+              >
+                <span aria-hidden="true">📍</span>
+                <span>Met us at {pretty}</span>
+              </div>
+            );
+          } catch {
+            return null;
+          }
+        })()}
+
+        {/* Top Announcement Ribbon */}
+        {config.announcementText && (
+          config.announcementUrl ? (
+            <a
+              href={preview ? undefined : safeBuilderUrl(config.announcementUrl)}
+              target={preview ? undefined : "_blank"}
+              rel={preview ? undefined : "noreferrer"}
+              className="dpv-ribbon"
+              onClick={preview ? (e) => e.preventDefault() : undefined}
+            >
+              {config.announcementText}
+            </a>
+          ) : (
+            <div className="dpv-ribbon">{config.announcementText}</div>
+          )
+        )}
+
+        {/* Floating Multi-Language Toggle */}
+        {config.uiLanguageToggle && (
+          <div style={{ display: "flex", justifyContent: "flex-end", padding: "10px 14px 0", position: "relative", zIndex: 25 }}>
+            <div className="dpv-lang-toggle" role="group" aria-label="Profile language">
+              {PROFILE_UI_LANGUAGES.map((lang) => (
+                <button
+                  key={lang.code}
+                  type="button"
+                  title={lang.label}
+                  className={uiLang === lang.code ? "is-active" : ""}
+                  onClick={() => setUiLang(lang.code)}
+                >
+                  {lang.short}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Hero Header */}
         <header className={`dpv-hero dpv-hero--${template}`}>
           {template !== "blinq-classic" &&
@@ -721,7 +1138,7 @@ export default function DynamicProfileView({
             template !== "editorial" && (
             <div className="dpv-cover">
               {cover ? (
-                <img src={cover} alt="" className="dpv-cover-img" />
+                <img src={cover} alt="Profile cover banner" className="dpv-cover-img" />
               ) : (
                 <div className="dpv-cover-fallback" />
               )}
@@ -759,7 +1176,63 @@ export default function DynamicProfileView({
                 {profile.niche && <span className="dpv-role-eyebrow">{profile.niche}</span>}
                 <h1 className="dpv-name">{name}</h1>
                 {subtitle && <p className="dpv-subtitle">{subtitle}</p>}
+                {config.googleRating && (
+                  config.googleReviewUrl ? (
+                    <a
+                      href={preview ? undefined : safeBuilderUrl(config.googleReviewUrl)}
+                      target={preview ? undefined : "_blank"}
+                      rel={preview ? undefined : "noreferrer"}
+                      className="dpv-rating-pill"
+                      onClick={preview ? (e) => e.preventDefault() : undefined}
+                    >
+                      <Star size={12} fill="#eab308" color="#eab308" />
+                      <strong>{config.googleRating}</strong>
+                      <span>on Google{config.googleReviewCount ? ` (${config.googleReviewCount})` : ""}</span>
+                    </a>
+                  ) : (
+                    <span className="dpv-rating-pill">
+                      <Star size={12} fill="#eab308" color="#eab308" />
+                      <strong>{config.googleRating}</strong>
+                      <span>on Google{config.googleReviewCount ? ` (${config.googleReviewCount})` : ""}</span>
+                    </span>
+                  )
+                )}
+
+                {config.voiceGreetingUrl && safeBuilderUrl(config.voiceGreetingUrl) && (
+                  <>
+                    <audio
+                      ref={voiceAudioRef}
+                      src={safeBuilderUrl(config.voiceGreetingUrl)}
+                      onEnded={() => setPlayingVoice(false)}
+                      preload="none"
+                    />
+                    <button
+                      type="button"
+                      className={`dpv-voice-pill ${playingVoice ? "is-playing" : ""}`}
+                      onClick={handleToggleVoice}
+                    >
+                      {playingVoice ? <Pause size={12} /> : <Play size={12} />}
+                      <span>{playingVoice ? "Playing..." : config.voiceGreetingLabel || "Play intro"}</span>
+                      <span className="dpv-voice-bars" aria-hidden="true">
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                    </button>
+                  </>
+                )}
               </div>
+            </div>
+          )}
+
+          {trustStats.length > 0 && (
+            <div className="dpv-trust-stats">
+              {trustStats.map((st, idx) => (
+                <div key={idx} className="dpv-trust-stat">
+                  <strong>{st.value}</strong>
+                  <span>{st.label}</span>
+                </div>
+              ))}
             </div>
           )}
 
@@ -774,10 +1247,80 @@ export default function DynamicProfileView({
               </div>
 
               <div className="dpv-identity-copy">
+                {config.statusBadgeText && (
+                  <span className="dpv-status-pill">
+                    <span className="dpv-status-dot" />
+                    {config.statusBadgeText}
+                  </span>
+                )}
                 {profile.niche && <span className="dpv-role-eyebrow">{profile.niche}</span>}
-                <h1 className="dpv-name">{name}</h1>
+                <h1 className="dpv-name">
+                  {name}
+                  {config.showVerified && (
+                    <BadgeCheck size={18} className="dpv-verified-tick" aria-label="Verified" />
+                  )}
+                </h1>
+                {config.companyBadge && (
+                  <span className="dpv-company-pill">{config.companyBadge}</span>
+                )}
                 {subtitle && <p className="dpv-subtitle">{subtitle}</p>}
+                {config.googleRating && (
+                  config.googleReviewUrl ? (
+                    <a
+                      href={preview ? undefined : safeBuilderUrl(config.googleReviewUrl)}
+                      target={preview ? undefined : "_blank"}
+                      rel={preview ? undefined : "noreferrer"}
+                      className="dpv-rating-pill"
+                      onClick={preview ? (e) => e.preventDefault() : undefined}
+                    >
+                      <Star size={12} fill="#eab308" color="#eab308" />
+                      <strong>{config.googleRating}</strong>
+                      <span>on Google{config.googleReviewCount ? ` (${config.googleReviewCount})` : ""}</span>
+                    </a>
+                  ) : (
+                    <span className="dpv-rating-pill">
+                      <Star size={12} fill="#eab308" color="#eab308" />
+                      <strong>{config.googleRating}</strong>
+                      <span>on Google{config.googleReviewCount ? ` (${config.googleReviewCount})` : ""}</span>
+                    </span>
+                  )
+                )}
+
+                {config.voiceGreetingUrl && safeBuilderUrl(config.voiceGreetingUrl) && (
+                  <>
+                    <audio
+                      ref={voiceAudioRef}
+                      src={safeBuilderUrl(config.voiceGreetingUrl)}
+                      onEnded={() => setPlayingVoice(false)}
+                      preload="none"
+                    />
+                    <button
+                      type="button"
+                      className={`dpv-voice-pill ${playingVoice ? "is-playing" : ""}`}
+                      onClick={handleToggleVoice}
+                    >
+                      {playingVoice ? <Pause size={12} /> : <Play size={12} />}
+                      <span>{playingVoice ? "Playing..." : config.voiceGreetingLabel || "Play intro"}</span>
+                      <span className="dpv-voice-bars" aria-hidden="true">
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                    </button>
+                  </>
+                )}
               </div>
+            </div>
+          )}
+
+          {trustStats.length > 0 && (
+            <div className="dpv-trust-stats">
+              {trustStats.map((st, idx) => (
+                <div key={idx} className="dpv-trust-stat">
+                  <strong>{st.value}</strong>
+                  <span>{st.label}</span>
+                </div>
+              ))}
             </div>
           )}
 
@@ -803,6 +1346,19 @@ export default function DynamicProfileView({
         {!isOverlayCta && (
           <div className={`dpv-ctas dpv-ctas--${ctaPosition}`}>
             {renderCtaButtons(false)}
+            {config.showExchangeButton !== false && (
+              <button
+                type="button"
+                className="dpv-cta-secondary dpv-exchange-trigger"
+                onClick={() => {
+                  setExchangeSent(false);
+                  setExchangeOpen(true);
+                }}
+              >
+                <UserPlus size={15} strokeWidth={2.2} />
+                <span>Exchange</span>
+              </button>
+            )}
           </div>
         )}
 
@@ -844,7 +1400,7 @@ export default function DynamicProfileView({
               return (
                 <a
                   key={action.id}
-                  className="dpv-action-row"
+                  className={`dpv-action-row ${action.featured ? "is-featured" : ""}`}
                   href={preview ? undefined : href || undefined}
                   target={!preview && href.startsWith("http") ? "_blank" : undefined}
                   rel={!preview && href.startsWith("http") ? "noreferrer" : undefined}
@@ -910,13 +1466,14 @@ export default function DynamicProfileView({
           <div className="dpv-blocks">
             {visibleBlocks.map((block) => {
               const count = getBlockSummaryCount(block);
-              if (block.variant === "button") {
+              if (block.variant === "button" || block.variant === "sheet") {
                 return (
                   <button
                     key={block.id}
                     type="button"
-                    className="dpv-section-btn"
+                    className={`dpv-section-btn ${block.variant === "sheet" ? "is-sheet-trigger" : ""}`}
                     onClick={() => {
+                      setModalMode(block.variant === "sheet" ? "sheet" : "modal");
                       setModalBlock(block);
                       if (!preview) onTrack?.("section_open", `${block.type}:${block.title}`);
                     }}
@@ -938,7 +1495,8 @@ export default function DynamicProfileView({
                 preview,
                 onTrack,
                 (item) => setLightboxItem(item),
-                false
+                false,
+                renderCtx
               );
               const inner =
                 builtIn ??
@@ -947,15 +1505,51 @@ export default function DynamicProfileView({
                   : null);
               if (!inner) return null;
 
+              if (block.variant === "accordion") {
+                const isOpen = Boolean(openAccordions[block.id]);
+                return (
+                  <section
+                    key={block.id}
+                    className={`dpv-block dpv-block--${block.type} dpv-variant--accordion ${isOpen ? "is-open" : ""}`}
+                  >
+                    <button
+                      type="button"
+                      className="dpv-accordion-head"
+                      onClick={() =>
+                        setOpenAccordions((prev) => ({ ...prev, [block.id]: !prev[block.id] }))
+                      }
+                      aria-expanded={isOpen}
+                    >
+                      <span className="dpv-block-icon">
+                        <BlockTypeIcon type={block.type} size={13} />
+                      </span>
+                      <h2>{block.title}</h2>
+                      {count > 0 && <small className="dpv-accordion-count">{count}</small>}
+                      <ChevronRight size={15} className="dpv-accordion-arrow" />
+                    </button>
+                    {isOpen && <div className="dpv-block-body dpv-accordion-body">{inner}</div>}
+                  </section>
+                );
+              }
+
               return (
-                <section key={block.id} className={`dpv-block dpv-block--${block.type}`}>
+                <section
+                  key={block.id}
+                  className={`dpv-block dpv-block--${block.type} dpv-variant--${block.variant || "card"}`}
+                >
                   <header className="dpv-block-head">
                     <span className="dpv-block-icon">
                       <BlockTypeIcon type={block.type} size={13} />
                     </span>
                     <h2>{block.title}</h2>
                   </header>
-                  <div className="dpv-block-body">{inner}</div>
+                  <div className="dpv-block-body">
+                    {block.variant === "carousel" ? (
+                      <AutoCarouselBody>{inner}</AutoCarouselBody>
+                    ) : (
+                      inner
+                    )}
+                  </div>
                 </section>
               );
             })}
@@ -965,9 +1559,43 @@ export default function DynamicProfileView({
         {footerSlot && <div className="dpv-extra">{footerSlot}</div>}
 
         <footer className="dpv-powered">
-          <span>Powered by</span>
+          <span>{t("poweredBy")}</span>
           <strong>Blinq</strong>
         </footer>
+
+        {/* Floating Sticky Quick-Action Bar */}
+        {config.stickyQuickBar && (
+          <nav className="dpv-sticky-bar" aria-label="Quick actions">
+            <button type="button" onClick={preview ? (e) => e.preventDefault() : onSaveContact}>
+              <Download size={16} />
+              <span>Save</span>
+            </button>
+            {phoneAction && (
+              <a
+                href={preview ? undefined : getActionHref(phoneAction)}
+                onClick={preview ? (e) => e.preventDefault() : () => onTrack?.("cta_click", "sticky_call")}
+              >
+                <Phone size={16} />
+                <span>Call</span>
+              </a>
+            )}
+            {whatsappAction && (
+              <a
+                href={preview ? undefined : getActionHref(whatsappAction)}
+                target={preview ? undefined : "_blank"}
+                rel={preview ? undefined : "noreferrer"}
+                onClick={preview ? (e) => e.preventDefault() : () => onTrack?.("cta_click", "sticky_wa")}
+              >
+                <BrandGlyph type="whatsapp" size={16} />
+                <span>WhatsApp</span>
+              </a>
+            )}
+            <button type="button" onClick={preview ? (e) => e.preventDefault() : handleShareClick}>
+              <Share2 size={16} />
+              <span>Share</span>
+            </button>
+          </nav>
+        )}
 
         {/* Bottom Dock / Tab Bar CTA Anchors */}
         {ctaPosition === "bottom-tab" && (
@@ -986,14 +1614,14 @@ export default function DynamicProfileView({
       {modalBlock &&
         createPortal(
           <div
-            className="dpv-modal-backdrop"
+            className={`dpv-modal-backdrop ${modalMode === "sheet" ? "is-sheet" : ""}`}
             style={cssVars}
             onMouseDown={(e) => {
               if (e.target === e.currentTarget) setModalBlock(null);
             }}
           >
             <section
-              className="dpv-modal"
+              className={`dpv-modal ${modalMode === "sheet" ? "is-sheet" : ""}`}
               role="dialog"
               aria-modal="true"
               aria-label={modalBlock.title}
@@ -1019,7 +1647,8 @@ export default function DynamicProfileView({
                   preview,
                   onTrack,
                   (item) => setLightboxItem(item),
-                  true
+                  true,
+                  renderCtx
                 ) ||
                   (customBlockRenderer
                     ? customBlockRenderer(modalBlock, { preview, inModal: true, onTrack })
@@ -1028,6 +1657,134 @@ export default function DynamicProfileView({
                     No content added to {modalBlock.title} yet.
                   </p>
                 )}
+              </div>
+            </section>
+          </div>,
+          document.body
+        )}
+
+      {/* Exchange Contact Bottom Sheet */}
+      {exchangeOpen &&
+        createPortal(
+          <div
+            className="dpv-modal-backdrop is-sheet"
+            style={cssVars}
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setExchangeOpen(false);
+            }}
+          >
+            <section className="dpv-modal is-sheet" role="dialog" aria-modal="true" aria-label="Exchange contact">
+              <header className="dpv-modal-head">
+                <div className="dpv-modal-title">
+                  <h2>Exchange Contact</h2>
+                </div>
+                <button type="button" aria-label="Close" onClick={() => setExchangeOpen(false)}>
+                  <X size={19} />
+                </button>
+              </header>
+              <div className="dpv-modal-body">
+                {exchangeSent ? (
+                  <div style={{ textAlign: "center", padding: "14px 4px", display: "flex", flexDirection: "column", gap: 8 }}>
+                    <CheckCircle2 size={30} color="#16a34a" style={{ margin: "0 auto" }} />
+                    <strong>Contact Shared!</strong>
+                    <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--dpv-muted)" }}>
+                      {name} now has your contact details in their dashboard.
+                    </p>
+                    <button type="button" className="dpv-cta-primary" style={{ marginTop: 6 }} onClick={() => setExchangeOpen(false)}>
+                      Done
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleExchangeSubmit} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                    <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--dpv-muted)" }}>
+                      Share your details back with {name} in one tap.
+                    </p>
+                    <input
+                      type="text"
+                      placeholder="Your full name *"
+                      required
+                      value={exchangeForm.name}
+                      onChange={(e) => setExchangeForm((f) => ({ ...f, name: e.target.value }))}
+                      className="ifb-input"
+                    />
+                    <input
+                      type="tel"
+                      placeholder="Phone / WhatsApp *"
+                      value={exchangeForm.phone}
+                      onChange={(e) => setExchangeForm((f) => ({ ...f, phone: e.target.value }))}
+                      className="ifb-input"
+                    />
+                    <input
+                      type="email"
+                      placeholder="Email (optional)"
+                      value={exchangeForm.email}
+                      onChange={(e) => setExchangeForm((f) => ({ ...f, email: e.target.value }))}
+                      className="ifb-input"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Company / where we met (optional)"
+                      value={exchangeForm.note}
+                      onChange={(e) => setExchangeForm((f) => ({ ...f, note: e.target.value }))}
+                      className="ifb-input"
+                    />
+                    <button type="submit" className="dpv-cta-primary" disabled={exchangeSubmitting}>
+                      {exchangeSubmitting ? "Sending..." : "Send My Contact"}
+                    </button>
+                  </form>
+                )}
+              </div>
+            </section>
+          </div>,
+          document.body
+        )}
+
+      {/* Interactive Branded Share & QR Bottom Sheet */}
+      {shareOpen &&
+        createPortal(
+          <div
+            className="dpv-modal-backdrop is-sheet"
+            style={cssVars}
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setShareOpen(false);
+            }}
+          >
+            <section className="dpv-modal is-sheet" role="dialog" aria-modal="true" aria-label="Share profile">
+              <header className="dpv-modal-head">
+                <div className="dpv-modal-title">
+                  <h2>Share {name}</h2>
+                </div>
+                <button type="button" aria-label="Close" onClick={() => setShareOpen(false)}>
+                  <X size={19} />
+                </button>
+              </header>
+              <div className="dpv-modal-body" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, textAlign: "center" }}>
+                <div className="dpv-desktop-qr-box" style={{ padding: 14 }}>
+                  <QRCodeSVG
+                    value={currentUrl || "https://blinq.in"}
+                    size={164}
+                    level="H"
+                    fgColor={palette.primary}
+                    imageSettings={photo ? { src: photo, height: 34, width: 34, excavate: true } : undefined}
+                  />
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, width: "100%" }}>
+                  <button type="button" className="dpv-cta-primary" onClick={handleCopyShareUrl}>
+                    <Copy size={15} /> Copy link
+                  </button>
+                  <button type="button" className="dpv-cta-secondary" onClick={onSaveContact}>
+                    <Download size={15} /> Save vCard
+                  </button>
+                </div>
+                <a
+                  className="dpv-cta-secondary"
+                  style={{ width: "100%", justifyContent: "center" }}
+                  href={`https://wa.me/?text=${encodeURIComponent(`Check out ${name}'s digital card: ${currentUrl}`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <MessageCircle size={15} /> Share on WhatsApp
+                </a>
               </div>
             </section>
           </div>,

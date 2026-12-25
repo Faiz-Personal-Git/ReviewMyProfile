@@ -91,7 +91,7 @@ function VehicleProductShowcase() {
                                 aria-label={`Show product image ${index + 1}`}
                                 aria-pressed={activeImage === index}
                             >
-                                <img src={image} alt="" loading="lazy" />
+                                <img src={image} alt="Blinq Vehicle Safety QR profile sticker" loading="lazy" />
                             </button>
                         ))}
                     </div>

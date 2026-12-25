@@ -991,7 +991,7 @@ export default function WoodenNFCCard({
                   aria-label={`View image ${index + 1}`}
                   aria-pressed={activeImage === index}
                 >
-                  <img src={image} alt="" />
+                  <img src={image} alt="Blinq Wooden NFC business card" />
                 </button>
               ))}
             </div>
@@ -1048,7 +1048,7 @@ export default function WoodenNFCCard({
                       aria-label={`Select ${item.name}`}
                       aria-pressed={selected}
                     >
-                      {image ? <img src={image} alt="" /> : <span>{item.name}</span>}
+                      {image ? <img src={image} alt="Blinq Wooden NFC business card" /> : <span>{item.name}</span>}
                     </button>
                   );
                 })}

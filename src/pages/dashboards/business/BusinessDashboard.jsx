@@ -6,6 +6,7 @@ import {
   Bookmark,
   Briefcase,
   Building2,
+  CalendarCheck,
   Check,
   Download,
   ExternalLink,
@@ -80,6 +81,8 @@ import {
 import DigitalProfileLeads from "../DigitalProfileLeads.jsx";
 import DashboardHome from "../DashboardHome.jsx";
 import BusinessTeamPanel from "./BusinessTeamPanel.jsx";
+import BusinessCentralLeadsPanel from "./BusinessCentralLeadsPanel.jsx";
+import BusinessEventsPanel from "./BusinessEventsPanel.jsx";
 import EmailSignaturePanel from "../../../components/email-signature/EmailSignaturePanel.jsx";
 import ProfileAnalyticsPanel from "../../../components/analytics/ProfileAnalyticsPanel.jsx";
 
@@ -1351,7 +1354,7 @@ function BusinessMobilePreview({
         {cover ? (
           <img
             src={apiAssetUrl(cover)}
-            alt=""
+            alt="Business profile cover banner"
             className="h-full w-full object-cover"
           />
         ) : (
@@ -1702,6 +1705,7 @@ export default function BusinessDashboard() {
   const [savedProfileJson, setSavedProfileJson] = useState("");
   const [members, setMembers] = useState([]);
   const [activeTab, setActiveTab] = useState("home");
+  const [leadsSubTab, setLeadsSubTab] = useState("central");
   const [builderTab, setBuilderTab] = useState("content");
   const [tourOpen, setTourOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -2100,16 +2104,17 @@ export default function BusinessDashboard() {
 
   const navItems = [
     { id: "home", label: "Home", icon: Home },
-    { id: "profile", label: "My Business Profile", icon: User },
     ...(isBusinessOwner
       ? [{ id: "business", label: "Business Details", icon: Building2 }]
       : []),
+    { id: "profile", label: "My Business Profile", icon: User },
     { id: "leads", label: "Leads", icon: Inbox },
     { id: "email-signature", label: "Email Signature", icon: Mail },
     { id: "analytics", label: "Analytics", icon: BarChart3 },
     ...(dashboard?.canManageSubscription
       ? [{ id: "plan", label: "Plan details", icon: Receipt }]
       : []),
+    ...(isBusinessOwner ? [{ id: "events", label: "Events", icon: CalendarCheck }] : []),
     ...(isBusinessOwner ? [{ id: "team", label: "Team", icon: Users }] : []),
   ];
 
@@ -2598,7 +2603,45 @@ export default function BusinessDashboard() {
         )}
 
         {activeTab === "leads" && (
-          <DigitalProfileLeads productSlug={productSlug} />
+          isBusinessOwner ? (
+            <div className="flex flex-col gap-4">
+              <div className="inline-flex self-start rounded-full border border-solid border-[#e3dac6] bg-[#fffdf8] p-1">
+                <button
+                  type="button"
+                  onClick={() => setLeadsSubTab("central")}
+                  className={`cursor-pointer rounded-full border-0 px-4 py-1.5 text-[12.5px] font-bold transition ${
+                    leadsSubTab === "central"
+                      ? "bg-[#1e1d1a] text-[#fffdf8]"
+                      : "bg-transparent text-[#5e5645]"
+                  }`}
+                >
+                  Central Team Inbox
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLeadsSubTab("mine")}
+                  className={`cursor-pointer rounded-full border-0 px-4 py-1.5 text-[12.5px] font-bold transition ${
+                    leadsSubTab === "mine"
+                      ? "bg-[#1e1d1a] text-[#fffdf8]"
+                      : "bg-transparent text-[#5e5645]"
+                  }`}
+                >
+                  My Leads &amp; Card Scanner
+                </button>
+              </div>
+              {leadsSubTab === "central" ? (
+                <BusinessCentralLeadsPanel />
+              ) : (
+                <DigitalProfileLeads productSlug={productSlug} />
+              )}
+            </div>
+          ) : (
+            <DigitalProfileLeads productSlug={productSlug} />
+          )
+        )}
+
+        {activeTab === "events" && isBusinessOwner && (
+          <BusinessEventsPanel publicUrl={publicUrl} />
         )}
 
         {activeTab === "email-signature" && (

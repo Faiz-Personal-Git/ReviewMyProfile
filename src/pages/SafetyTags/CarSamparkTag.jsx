@@ -305,7 +305,7 @@ function ProductShowcase({ product }) {
                   aria-label={`View product image ${index + 1}`}
                   aria-pressed={activeImage === index}
                 >
-                  <img src={image} alt="" loading="lazy" />
+                  <img src={image} alt="Blinq Car Sampark QR parking tag" loading="lazy" />
                 </button>
               ))}
             </div>

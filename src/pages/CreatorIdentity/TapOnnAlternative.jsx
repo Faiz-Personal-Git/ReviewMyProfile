@@ -21,6 +21,7 @@ import {
   Briefcase,
 } from "lucide-react";
 import "./TapOnnAlternative.css";
+import SEO from "../../components/common/SEO.jsx";
 
 const ASSETS = {
   reference: "https://profiletap-asset.s3.ap-south-1.amazonaws.com/website-assets/1782891897002-creatorshop.webp",
@@ -326,6 +327,11 @@ function TapOnnAlternative() {
 
   return (
     <main className="ton-page">
+      <SEO
+        title="Best TapOnn Alternative in India — Blinq Digital Identity"
+        description="Compare Blinq vs TapOnn in India. Smart NFC cards & QR profiles built for creators, professionals, businesses, pets, vehicles, and family safety."
+        path="/creator-identity/tapon-alternative-india"
+      />
       {/* HERO */}
       <section className="ton-hero">
         <div className="ton-hero__grain" aria-hidden="true" />

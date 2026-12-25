@@ -170,7 +170,7 @@ function ProductOverview({
                 onClick={() => setActiveImage(index)}
                 aria-label={`View image ${index + 1}`}
               >
-                <img src={image} alt="" />
+                <img src={image} alt="Blinq Google Review card and standee combo" />
               </button>
             ))}
           </div>

@@ -7,6 +7,7 @@ import { useAuth } from "../../auth/AuthContext.jsx";
 import { notifySuccess } from "../../common/notifications.js";
 import { useCatalogProducts } from "../../common/useCatalogProducts.js";
 import Loader from "../../components/common/Loader.jsx";
+import SEO from "../../components/common/SEO.jsx";
 import { useCart } from "../../cart/useCart.js";
 import "./CartPage.css";
 
@@ -57,13 +58,20 @@ export default function CartPage() {
     notifySuccess(`${product.name} added to your cart.`);
   }
 
-  return <main className="blinq-cart"><div className="blinq-cart__wrap">
+  return <main className="blinq-cart">
+    <SEO
+      title="Your Cart"
+      description="Review your selected Blinq smart NFC cards, review standees, and safety tags before checkout."
+      path="/cart"
+      robots="noindex, nofollow"
+    />
+    <div className="blinq-cart__wrap">
     <Link to="/products" className="blinq-cart__back"><ArrowLeft size={15} /> Continue shopping</Link>
     <header><p className="blinq-cart__eyebrow">BLINQ SHOP</p><h1>Your cart</h1><p>{count} {count === 1 ? "item" : "items"} ready for checkout.</p></header>
     {error && <p className="blinq-cart__error" role="alert">{error}</p>}
     {!items.length ? <section className="blinq-cart__empty"><span>▰</span><h2>Your cart is empty</h2><p>Explore Blinq cards and safety tags to get started.</p></section> : <div className="blinq-cart__layout">
       <section className="blinq-cart__items" aria-label="Cart items">{items.map((item) => <article className="blinq-cart__item" key={item.key}>
-        <img src={item.image} alt="" />
+        <img src={item.image} alt={item.name || "Cart product"} />
         <div className="blinq-cart__item-info"><h2>{item.name}</h2>{item.variant && <p>Option: {item.variant}</p>}<b>{money(item.price)}</b></div>
         <div className="blinq-cart__item-actions"><div className="blinq-cart__quantity"><button type="button" aria-label={`Decrease quantity of ${item.name}`} disabled={item.quantity <= 1} onClick={() => updateQuantity(item.key, item.quantity - 1)}><Minus size={13} /></button><span>{item.quantity}</span><button type="button" aria-label={`Increase quantity of ${item.name}`} disabled={item.quantity >= 99} onClick={() => updateQuantity(item.key, item.quantity + 1)}><Plus size={13} /></button></div><b>{money(item.price * item.quantity)}</b><button type="button" className="blinq-cart__remove" onClick={() => confirmRemove(item)}><Trash2 size={14} /> Remove</button></div>
       </article>)}</section>

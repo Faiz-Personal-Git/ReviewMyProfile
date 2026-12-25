@@ -2743,3 +2743,939 @@
   border-color: var(--dpv-primary);
   color: var(--dpv-primary-fg);
 }
+
+/* ============================================================================
+   EXTENDED "DISPLAY AS" MODES
+   Accordion · Carousel · Timeline · Bento · Table · Highlight · Quote · Sheet
+   ============================================================================ */
+
+/* 1. Accordion */
+.dpv-variant--accordion {
+  padding: 0;
+  overflow: hidden;
+}
+
+.dpv-accordion-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--dpv-ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.dpv-accordion-head h2 {
+  margin: 0;
+  flex: 1;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.dpv-accordion-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--dpv-tint);
+  color: var(--dpv-primary);
+}
+
+.dpv-accordion-arrow {
+  color: var(--dpv-muted);
+  transition: transform 0.2s ease;
+}
+
+.dpv-variant--accordion.is-open .dpv-accordion-arrow {
+  transform: rotate(90deg);
+}
+
+.dpv-accordion-body {
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--dpv-card-border);
+  padding-top: 12px;
+}
+
+/* 2. Carousel / Auto-Sliding Horizontal Slider */
+.dpv-carousel-shell {
+  position: relative;
+}
+
+.dpv-variant--carousel .dpv-career-list,
+.dpv-variant--carousel .dpv-post-cards,
+.dpv-variant--carousel .dpv-gallery-grid,
+.dpv-variant--carousel .dpv-kv-grid,
+.dpv-variant--carousel .dpv-kv-list,
+.dpv-variant--carousel .ifb-cat-list,
+.dpv-variant--carousel .dpv-chips,
+.dpv-variant--carousel .dpv-pill-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  gap: 0;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.dpv-variant--carousel .dpv-career-list::-webkit-scrollbar,
+.dpv-variant--carousel .dpv-post-cards::-webkit-scrollbar,
+.dpv-variant--carousel .dpv-gallery-grid::-webkit-scrollbar,
+.dpv-variant--carousel .dpv-kv-grid::-webkit-scrollbar,
+.dpv-variant--carousel .dpv-kv-list::-webkit-scrollbar,
+.dpv-variant--carousel .ifb-cat-list::-webkit-scrollbar,
+.dpv-variant--carousel .dpv-chips::-webkit-scrollbar,
+.dpv-variant--carousel .dpv-pill-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.dpv-variant--carousel .dpv-career-card,
+.dpv-variant--carousel .dpv-post-item,
+.dpv-variant--carousel .dpv-gallery-item,
+.dpv-variant--carousel .dpv-kv-card,
+.dpv-variant--carousel .ifb-item {
+  flex: 0 0 100%;
+  width: 100%;
+  box-sizing: border-box;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.dpv-variant--carousel .dpv-gallery-item {
+  aspect-ratio: 16 / 10;
+  max-height: 220px;
+}
+
+.dpv-variant--carousel .dpv-gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dpv-carousel-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.9);
+  color: #1e1d1a;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.dpv-carousel-nav:hover {
+  background: #ffffff;
+  transform: translateY(-50%) scale(1.06);
+}
+
+.dpv-carousel-nav.is-prev {
+  left: 6px;
+}
+
+.dpv-carousel-nav.is-next {
+  right: 6px;
+}
+
+/* 3. Timeline */
+.dpv-variant--timeline .dpv-career-list,
+.dpv-variant--timeline .dpv-post-cards,
+.dpv-variant--timeline .dpv-post-list,
+.dpv-variant--timeline .dpv-kv-list,
+.dpv-variant--timeline .ifb-cat-list {
+  position: relative;
+  padding-left: 18px;
+  border-left: 2px solid var(--dpv-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dpv-variant--timeline .dpv-career-card,
+.dpv-variant--timeline .dpv-post-item,
+.dpv-variant--timeline .dpv-kv-card,
+.dpv-variant--timeline .ifb-item {
+  position: relative;
+}
+
+.dpv-variant--timeline .dpv-career-card::before,
+.dpv-variant--timeline .dpv-post-item::before,
+.dpv-variant--timeline .dpv-kv-card::before,
+.dpv-variant--timeline .ifb-item::before {
+  content: "";
+  position: absolute;
+  left: -25px;
+  top: 14px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--dpv-primary);
+  border: 2px solid var(--dpv-bg);
+}
+
+/* 4. Bento Grid */
+.dpv-variant--bento .dpv-career-list,
+.dpv-variant--bento .dpv-post-cards,
+.dpv-variant--bento .dpv-kv-list,
+.dpv-variant--bento .dpv-kv-grid,
+.dpv-variant--bento .dpv-gallery-grid,
+.dpv-variant--bento .ifb-cat-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dpv-variant--bento .dpv-career-card:first-child,
+.dpv-variant--bento .dpv-gallery-item:first-child,
+.dpv-variant--bento .ifb-item:first-child {
+  grid-column: span 2;
+}
+
+/* 5. Compact Table / Spec Strip */
+.dpv-variant--table .dpv-career-list,
+.dpv-variant--table .dpv-kv-list,
+.dpv-variant--table .dpv-kv-grid,
+.dpv-variant--table .ifb-cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--dpv-card-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.dpv-variant--table .dpv-career-card,
+.dpv-variant--table .dpv-kv-card,
+.dpv-variant--table .ifb-item {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--dpv-card-border);
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dpv-variant--table .dpv-career-card:last-child,
+.dpv-variant--table .dpv-kv-card:last-child,
+.dpv-variant--table .ifb-item:last-child {
+  border-bottom: 0;
+}
+
+/* 6. Featured Highlight Banner */
+.dpv-variant--highlight {
+  background: var(--dpv-primary) !important;
+  color: var(--dpv-primary-fg, #ffffff) !important;
+  border-color: transparent !important;
+  padding: 16px;
+}
+
+.dpv-variant--highlight h2,
+.dpv-variant--highlight p,
+.dpv-variant--highlight strong,
+.dpv-variant--highlight small,
+.dpv-variant--highlight span {
+  color: var(--dpv-primary-fg, #ffffff);
+}
+
+.dpv-variant--highlight .dpv-block-icon {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--dpv-primary-fg, #ffffff);
+}
+
+/* 7. Quote Editorial */
+.dpv-variant--quote .dpv-block-body {
+  position: relative;
+  border-left: 3px solid var(--dpv-primary);
+  padding-left: 14px;
+  font-style: italic;
+}
+
+.dpv-variant--quote p {
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+/* 8. Bottom Sheet Drawer */
+.dpv-modal-backdrop.is-sheet {
+  align-items: flex-end;
+  padding: 0;
+}
+
+.dpv-modal.is-sheet {
+  width: 100%;
+  max-width: 520px;
+  border-radius: 24px 24px 0 0;
+  max-height: 82vh;
+  animation: dpvSheetSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dpv-modal.is-sheet::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.16);
+  margin: 10px auto 0;
+}
+
+@keyframes dpvSheetSlideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0.85;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.dpv-section-btn.is-sheet-trigger {
+  border-style: dashed;
+}
+
+/* ============================================================================
+   MOTION TEMPLATES
+   Aurora Drift · Magnetic Lift · Gradient Shimmer
+   ============================================================================ */
+
+/* 1. Aurora Drift */
+@keyframes dpvAuroraDrift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.dpv--aurora-drift .dpv-canvas {
+  background: linear-gradient(-45deg, #0f172a, #1e1b4b, #0f766e, #312e81, #0b192c);
+  background-size: 400% 400%;
+  animation: dpvAuroraDrift 14s ease infinite;
+  color: #f8fafc;
+}
+.dpv--aurora-drift .dpv-name,
+.dpv--aurora-drift .dpv-subtitle,
+.dpv--aurora-drift .dpv-block-head h2,
+.dpv--aurora-drift .dpv-action-label,
+.dpv--aurora-drift .dpv-about-text,
+.dpv--aurora-drift .dpv-powered {
+  color: #f8fafc;
+}
+.dpv--aurora-drift .dpv-block,
+.dpv--aurora-drift .dpv-action-row,
+.dpv--aurora-drift .dpv-section-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(18px);
+  color: #ffffff;
+}
+
+/* 2. Magnetic Lift */
+.dpv--magnetic-lift .dpv-block,
+.dpv--magnetic-lift .dpv-action-row,
+.dpv--magnetic-lift .dpv-section-btn,
+.dpv--magnetic-lift .dpv-cta-primary,
+.dpv--magnetic-lift .dpv-cta-secondary {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease !important;
+}
+.dpv--magnetic-lift .dpv-block:hover,
+.dpv--magnetic-lift .dpv-action-row:hover,
+.dpv--magnetic-lift .dpv-section-btn:hover,
+.dpv--magnetic-lift .dpv-cta-primary:hover,
+.dpv--magnetic-lift .dpv-cta-secondary:hover {
+  transform: translateY(-4px) scale(1.015);
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.14);
+}
+.dpv--magnetic-lift .dpv-action-row:active,
+.dpv--magnetic-lift .dpv-section-btn:active {
+  transform: scale(0.98);
+}
+
+/* 3. Gradient Shimmer */
+@keyframes dpvHeroShimmer {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(220%) skewX(-20deg); }
+}
+.dpv--gradient-shimmer .dpv-hero,
+.dpv--gradient-shimmer .dpv-cta-primary {
+  position: relative;
+  overflow: hidden;
+}
+.dpv--gradient-shimmer .dpv-hero::after,
+.dpv--gradient-shimmer .dpv-cta-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  animation: dpvHeroShimmer 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ============================================================================
+   7 PROFILE POLISH ENHANCEMENTS
+   Verified · Company Pill · Status Dot · Avatar Shape/Ring · Cover Pattern/Height
+   Card Surface · Button Style · Sticky Quick Bar · Desktop QR Companion Card
+   ============================================================================ */
+
+/* 1. Verified Tick + Company Pill + Live Status Dot */
+.dpv-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.dpv-verified-tick {
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.dpv-company-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--dpv-tint);
+  color: var(--dpv-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin: 4px auto 0;
+}
+
+.dpv-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.dpv-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+  animation: dpvStatusPulse 2s ease-in-out infinite;
+}
+
+@keyframes dpvStatusPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25); }
+  50% { box-shadow: 0 0 0 5px rgba(22, 163, 74, 0.08); }
+}
+
+/* 2. Avatar Shapes */
+.dpv-avatar-shape--squircle .dpv-avatar { border-radius: 26% !important; }
+.dpv-avatar-shape--square .dpv-avatar { border-radius: 10px !important; }
+.dpv-avatar-shape--arch .dpv-avatar { border-radius: 999px 999px 14px 14px !important; }
+.dpv-avatar-shape--hex .dpv-avatar {
+  border-radius: 0 !important;
+  clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+}
+.dpv-avatar-shape--octagon .dpv-avatar {
+  border-radius: 0 !important;
+  clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+}
+.dpv-avatar-shape--diamond .dpv-avatar {
+  border-radius: 0 !important;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+.dpv-avatar-shape--pill-tall .dpv-avatar {
+  border-radius: 999px !important;
+  height: calc(var(--dpv-avatar-size, 84px) * 1.18) !important;
+}
+.dpv-avatar-shape--blob .dpv-avatar {
+  border-radius: 62% 38% 46% 54% / 60% 63% 37% 40% !important;
+}
+.dpv-avatar-shape--notch-card .dpv-avatar {
+  border-radius: 0 !important;
+  clip-path: polygon(16% 0%, 84% 0%, 100% 16%, 100% 84%, 84% 100%, 16% 100%, 0% 84%, 0% 16%);
+}
+
+/* 2b. Avatar Rings */
+.dpv-avatar-ring--gradient .dpv-avatar {
+  border: 3px solid transparent !important;
+  background-image: linear-gradient(var(--dpv-bg), var(--dpv-bg)), linear-gradient(135deg, #f59e0b, #ec4899, #6366f1);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+.dpv-avatar-ring--story .dpv-avatar {
+  border: 3px solid transparent !important;
+  background-image: linear-gradient(var(--dpv-bg), var(--dpv-bg)), linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  padding: 2px;
+}
+.dpv-avatar-ring--gold .dpv-avatar {
+  border: 3px solid #d4af37 !important;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.28) !important;
+}
+.dpv-avatar-ring--silver .dpv-avatar {
+  border: 3px solid #cbd5e1 !important;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.35) !important;
+}
+.dpv-avatar-ring--double .dpv-avatar {
+  border: 3px solid var(--dpv-bg) !important;
+  box-shadow: 0 0 0 3px var(--dpv-primary), 0 0 0 6px var(--dpv-tint) !important;
+}
+.dpv-avatar-ring--dashed .dpv-avatar {
+  border: 2.5px dashed var(--dpv-primary) !important;
+  padding: 2px;
+}
+@keyframes dpvAvatarNeon {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.65), 0 0 18px rgba(139, 92, 246, 0.45); }
+  50% { box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.7), 0 0 26px rgba(56, 189, 248, 0.65); }
+}
+.dpv-avatar-ring--neon .dpv-avatar {
+  border: 2px solid #ffffff !important;
+  animation: dpvAvatarNeon 2.8s ease-in-out infinite;
+}
+@keyframes dpvAvatarPulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dpv-primary) 50%, transparent); }
+  65% { box-shadow: 0 0 0 9px transparent; }
+}
+.dpv-avatar-ring--pulse .dpv-avatar {
+  border: 3px solid var(--dpv-primary) !important;
+  animation: dpvAvatarPulse 2.2s ease-out infinite;
+}
+.dpv-avatar-ring--none .dpv-avatar {
+  border: 0 !important;
+}
+
+/* 3. Cover Height */
+.dpv-cover-h--compact .dpv-cover { height: 110px !important; }
+.dpv-cover-h--hero .dpv-cover { height: 220px !important; }
+
+/* 3b. Cover Subtle Patterns */
+.dpv-cover-pat--dots .dpv-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px);
+  background-size: 14px 14px;
+  pointer-events: none;
+}
+.dpv-cover-pat--grid .dpv-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+  pointer-events: none;
+}
+.dpv-cover-pat--diagonal .dpv-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.1) 0,
+    rgba(255, 255, 255, 0.1) 1px,
+    transparent 1px,
+    transparent 10px
+  );
+  pointer-events: none;
+}
+.dpv-cover-pat--grain .dpv-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 0);
+  background-size: 4px 4px;
+  pointer-events: none;
+}
+
+/* 4. Card Surface Overrides */
+.dpv-surface--flat .dpv-block,
+.dpv-surface--flat .dpv-action-row,
+.dpv-surface--flat .dpv-section-btn {
+  box-shadow: none !important;
+  border-color: transparent !important;
+  background: var(--dpv-tint) !important;
+}
+.dpv-surface--shadow .dpv-block,
+.dpv-surface--shadow .dpv-action-row,
+.dpv-surface--shadow .dpv-section-btn {
+  border-color: transparent !important;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1) !important;
+}
+.dpv-surface--glass .dpv-block,
+.dpv-surface--glass .dpv-action-row,
+.dpv-surface--glass .dpv-section-btn {
+  background: rgba(255, 255, 255, 0.45) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+}
+.dpv-surface--outline .dpv-block,
+.dpv-surface--outline .dpv-action-row,
+.dpv-surface--outline .dpv-section-btn {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 1.5px solid var(--dpv-primary) !important;
+}
+.dpv-surface--offset .dpv-block,
+.dpv-surface--offset .dpv-action-row,
+.dpv-surface--offset .dpv-section-btn {
+  border: 1.5px solid #18181b !important;
+  box-shadow: 0 4px 0 #18181b !important;
+}
+
+/* 4b. Button Style Overrides */
+.dpv-btn-style--tint .dpv-cta-primary {
+  background: var(--dpv-tint) !important;
+  color: var(--dpv-primary) !important;
+}
+.dpv-btn-style--outline .dpv-cta-primary {
+  background: transparent !important;
+  color: var(--dpv-primary) !important;
+  border: 1.5px solid var(--dpv-primary) !important;
+}
+
+/* 5. Floating Sticky Quick-Action Bar */
+.dpv-sticky-bar {
+  position: sticky;
+  bottom: 10px;
+  z-index: 40;
+  margin: 14px 12px 0;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(24, 24, 27, 0.9);
+  backdrop-filter: blur(16px);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 4px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.dpv-sticky-bar button,
+.dpv-sticky-bar a {
+  flex: 1;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dpv-sticky-bar button:hover,
+.dpv-sticky-bar a:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* 6. Desktop QR Companion Card */
+.dpv-desktop-qr {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .dpv--public .dpv-desktop-qr {
+    position: fixed;
+    right: 32px;
+    bottom: 32px;
+    z-index: 60;
+    width: 164px;
+    padding: 14px;
+    border-radius: 20px;
+    background: rgba(255, 253, 248, 0.94);
+    border: 1px solid rgba(25, 22, 16, 0.1);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+    backdrop-filter: blur(14px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    color: #1e1d1a;
+  }
+
+  .dpv-desktop-qr-box {
+    padding: 8px;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .dpv-desktop-qr strong {
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .dpv-desktop-qr small {
+    font-size: 10.5px;
+    color: #6f6a5f;
+    line-height: 1.3;
+  }
+}
+
+/* ============================================================================
+   LINKTREE / BEACONS / BENTO / V1CE UPGRADES
+   Wallpaper Modes · Bento 2-Col · Desktop Blurred Backdrop · Featured Action
+   ============================================================================ */
+
+/* Wallpaper Modes */
+.dpv-wallpaper--mesh .dpv-canvas {
+  background:
+    radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--dpv-accent) 26%, transparent), transparent 45%),
+    radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--dpv-primary) 22%, transparent), transparent 48%),
+    radial-gradient(circle at 50% 90%, color-mix(in srgb, var(--dpv-tint) 60%, transparent), transparent 55%),
+    var(--dpv-bg) !important;
+}
+
+.dpv-wallpaper--grain .dpv-canvas {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 0);
+  background-size: 6px 6px;
+}
+
+.dpv-wallpaper--grid-glow .dpv-canvas {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+/* Bento 2-Column Page Layout */
+.dpv-layout--bento-2col .dpv-blocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dpv-layout--bento-2col .dpv-block {
+  margin: 0;
+  height: 100%;
+}
+
+.dpv-layout--bento-2col .dpv-block--gallery,
+.dpv-layout--bento-2col .dpv-block--videos,
+.dpv-layout--bento-2col .dpv-block--catalogue,
+.dpv-layout--bento-2col .dpv-block--booking,
+.dpv-layout--bento-2col .dpv-block--rateCard,
+.dpv-layout--bento-2col .dpv-block--locationMap,
+.dpv-layout--bento-2col .dpv-variant--carousel,
+.dpv-layout--bento-2col .dpv-variant--table,
+.dpv-layout--bento-2col .dpv-variant--highlight {
+  grid-column: span 2;
+}
+
+/* Desktop Atmospheric Blurred Cover Backdrop */
+.dpv-desktop-backdrop {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .dpv--public {
+    position: relative;
+  }
+
+  .dpv--public .dpv-desktop-backdrop {
+    display: block;
+    position: fixed;
+    inset: -30px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(42px) saturate(1.25);
+    opacity: 0.28;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .dpv--public .dpv-canvas {
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.22);
+    border-radius: 30px;
+    margin-top: 22px;
+    margin-bottom: 22px;
+    overflow: hidden;
+  }
+}
+
+/* Featured Link Highlight */
+@keyframes dpvFeaturedPulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dpv-primary) 35%, transparent); }
+  50% { box-shadow: 0 0 0 6px transparent; }
+}
+
+.dpv-action-row.is-featured {
+  border-color: var(--dpv-primary) !important;
+  animation: dpvFeaturedPulse 2.4s ease-out infinite;
+}
+
+/* ============================================================================
+   ANNOUNCEMENT RIBBON · GOOGLE RATING BADGE · TRUST STATS · SOCIAL ICON STYLES
+   ============================================================================ */
+
+/* Top Announcement Ribbon */
+.dpv-ribbon {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 14px;
+  background: var(--dpv-primary);
+  color: var(--dpv-primary-fg, #ffffff);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+
+/* Google Rating Trust Pill */
+.dpv-rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  color: #1e1d1a;
+  font-size: 0.72rem;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* Trust / Stat Counters Row */
+.dpv-trust-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 16px 0;
+  padding: 10px 8px;
+  border-radius: 16px;
+  background: var(--dpv-card);
+  border: 1px solid var(--dpv-card-border);
+  text-align: center;
+}
+
+.dpv-trust-stat strong {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--dpv-ink);
+  line-height: 1.15;
+}
+
+.dpv-trust-stat span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.68rem;
+  color: var(--dpv-muted);
+  font-weight: 600;
+}
+
+/* Social Icon Style Modes */
+.dpv-icons--mono .dpv-social-orb,
+.dpv-icons--mono .dpv-social-glyph,
+.dpv-icons--mono .dpv-action-badge,
+.dpv-icons--mono .dpv-icon-tile {
+  background: var(--dpv-ink) !important;
+  color: var(--dpv-bg) !important;
+}
+
+.dpv-icons--glass .dpv-social-orb,
+.dpv-icons--glass .dpv-social-glyph,
+.dpv-icons--glass .dpv-action-badge,
+.dpv-icons--glass .dpv-icon-tile {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  backdrop-filter: blur(10px) !important;
+  color: var(--dpv-ink) !important;
+}
+
+.dpv-icons--gold .dpv-social-orb,
+.dpv-icons--gold .dpv-social-glyph,
+.dpv-icons--gold .dpv-action-badge,
+.dpv-icons--gold .dpv-icon-tile {
+  background: linear-gradient(135deg, #b8860b, #e8c96c) !important;
+  color: #18181b !important;
+}
+
+/* ── Voice Greeting Audio Pill ── */
+.dpv-voice-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--dpv-card-border);
+  background: var(--dpv-card);
+  color: var(--dpv-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+}
+
+.dpv-voice-pill.is-playing {
+  background: var(--dpv-primary);
+  color: var(--dpv-primary-fg, #ffffff);
+  border-color: transparent;
+}
+
+.dpv-voice-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.dpv-voice-bars i {
+  display: block;
+  width: 2.5px;
+  height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.65;
+}
+
+.dpv-voice-pill.is-playing .dpv-voice-bars i {
+  opacity: 1;
+  animation: dpvEqBounce 0.7s ease-in-out infinite alternate;
+}
+
+.dpv-voice-pill.is-playing .dpv-voice-bars i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.dpv-voice-pill.is-playing .dpv-voice-bars i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes dpvEqBounce {
+  from { height: 3px; }
+  to { height: 11px; }
+}

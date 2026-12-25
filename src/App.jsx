@@ -1,5 +1,5 @@
 
-import { useEffect, Suspense } from "react";
+import { useEffect, Suspense, lazy } from "react";
 import {
   Routes,
   Route,
@@ -119,6 +119,10 @@ import {
 
 import Contact from "./pages/Contact/Contact.jsx";
 import { ChatProvider } from "./context/ChatContext.jsx";
+import SiteActivityTracker from "./components/analytics/SiteActivityTracker.jsx";
+import PromoAnnouncementBar from "./components/common/PromoAnnouncementBar.jsx";
+
+const PreviewConcept = lazy(() => import("./pages/PreviewConcept/PreviewConcept.jsx"));
 import { useAuth } from "./auth/AuthContext.jsx";
 import DashboardRouteGuard from "./components/routing/DashboardRouteGuard.jsx";
 import RouteErrorBoundary from "./components/routing/RouteErrorBoundary.jsx";
@@ -261,6 +265,7 @@ function RouteScrollManager() {
 function isFullScreenDashboardRoute(pathname) {
   const path = pathname.replace(/\/+$/, "") || "/";
   return (
+    path === "/preview-concept" ||
     path === "/dashboard" ||
     path === "/dashboard/profile" ||
     path === "/dashboard/superadmin" ||
@@ -288,9 +293,11 @@ function App() {
       <CartProvider>
         <AuthProvider>
           <ChatProvider>
+            <SiteActivityTracker />
 
           <RouteScrollManager />
 
+          {!hideSiteChrome && <PromoAnnouncementBar />}
           {!hideSiteChrome && <Header />}
 
           <SessionExpiryHandler />
@@ -298,6 +305,7 @@ function App() {
             <RouteErrorBoundary resetKey={location.pathname}>
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="/preview-concept" element={<PreviewConcept />} />
 
               <Route path="/signin" element={<SignIn />} />
               <Route path="/signup" element={<SignUp />} />

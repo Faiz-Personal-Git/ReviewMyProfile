@@ -9,6 +9,7 @@ import { useCart } from "../../cart/useCart.js";
 
 import { useCatalogProducts } from "../../common/useCatalogProducts.js";
 import Loader from "../../components/common/Loader.jsx";
+import SEO from "../../components/common/SEO.jsx";
 import RouteErrorPage from "../../components/routing/RouteErrorPage.jsx";
 
 import VehicleSafetyTags from "../SafetyTags/VehicleSafetyTags.jsx";
@@ -155,6 +156,27 @@ function GenericProductDetail({ product, onAddToCart, onBuyNow, startingPurchase
 
   return (
     <section className="pd-generic">
+      <SEO
+        title={product.name}
+        description={product.shortDescription || product.description || `Buy ${product.name} from Blinq — smart NFC & QR digital identity product with pan-India delivery.`}
+        path={`/products/${product.slug}`}
+        image={activeImage || undefined}
+        type="product"
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: product.name,
+          description: product.shortDescription || product.description || "",
+          image: activeImage ? [activeImage] : undefined,
+          brand: { "@type": "Brand", name: "Blinq" },
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "INR",
+            price: Number(product.price || 0),
+            availability: "https://schema.org/InStock",
+          },
+        }}
+      />
       <div className="pd-generic__gallery">
         <div className="pd-generic__image">
           <div className="pd-generic__image-inner">
@@ -166,7 +188,7 @@ function GenericProductDetail({ product, onAddToCart, onBuyNow, startingPurchase
             <span className="pd-generic__image-count">{activeImageIndex + 1} / {images.length}</span>
           </>}
         </div>
-        {images.length > 1 && <div className="pd-generic__thumbnails" aria-label="Product images">{images.map((image, index) => <button key={`${image}-${index}`} type="button" className={activeImageIndex === index ? "is-active" : ""} onClick={() => setActiveImageIndex(index)} aria-label={`Show product image ${index + 1}`} aria-pressed={activeImageIndex === index}><img src={image} alt="" loading="lazy" /></button>)}</div>}
+        {images.length > 1 && <div className="pd-generic__thumbnails" aria-label="Product images">{images.map((image, index) => <button key={`${image}-${index}`} type="button" className={activeImageIndex === index ? "is-active" : ""} onClick={() => setActiveImageIndex(index)} aria-label={`Show product image ${index + 1}`} aria-pressed={activeImageIndex === index}><img src={image} alt={`${product.name} thumbnail ${index + 1}`} loading="lazy" /></button>)}</div>}
       </div>
       <div className="pd-generic__details">
         <span className="pd-eyebrow">{product.category || "BLINQ PRODUCT"}</span>

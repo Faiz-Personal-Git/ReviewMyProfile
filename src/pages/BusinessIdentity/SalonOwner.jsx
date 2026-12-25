@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 
 import "./SalonOwner.css";
+import SEO from "../../components/common/SEO.jsx";
 
 const A = {
   hero: "https://profiletap-asset.s3.ap-south-1.amazonaws.com/website-assets/1785322166137-salon-visiting-card.webp",
@@ -358,6 +359,11 @@ function SalonOwner() {
 
   return (
     <main className="so-page">
+      <SEO
+        title="NFC Digital Business Card for Salon Owners & Studios"
+        description="Get more salon bookings, referrals, and Google reviews with one tap. Share services, price list, WhatsApp booking, and location with Blinq."
+        path="/business-identity/salon-owners"
+      />
       {/* HERO */}
       <section className="so-hero">
         <div className="so-hero__copy">

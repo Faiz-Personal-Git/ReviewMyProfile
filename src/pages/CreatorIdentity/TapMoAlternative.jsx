@@ -25,6 +25,7 @@ import {
   Truck,
 } from "lucide-react";
 import "./TapMoAlternative.css";
+import SEO from "../../components/common/SEO.jsx";
 
 const ASSETS = {
   reference: "https://profiletap-asset.s3.ap-south-1.amazonaws.com/website-assets/1782983404885-pvc-card-student.webp",
@@ -327,6 +328,11 @@ function TapMoAlternative() {
 
   return (
     <main className="tm-page">
+      <SEO
+        title="Best TapMo Alternative in India — Blinq Smart NFC Cards"
+        description="Compare Blinq vs TapMo in India. Get smart NFC cards with free digital profiles, WhatsApp-native sharing, multi-language support, and safety tags."
+        path="/creator-identity/tapmo-alternative-india"
+      />
       {/* HERO */}
       <section className="tm-hero">
         <div className="tm-hero__grain" aria-hidden="true" />

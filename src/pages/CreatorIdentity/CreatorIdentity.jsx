@@ -18,6 +18,7 @@ import {
   Sparkles
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import SEO from "../../components/common/SEO.jsx";
 import "./CreatorIdentity.css";
 
 const ASSETS = "https://profiletap-asset.s3.ap-south-1.amazonaws.com/website-assets";
@@ -396,6 +397,11 @@ function FAQSection() {
 export default function CreatorIdentity() {
   return (
     <main className="rp-creator-identity">
+      <SEO
+        title="Creator Identity — Link in Bio & Smart NFC Cards"
+        description="Put your Instagram, YouTube, media kit, shop links, and collabs on one Blinq creator page. Share by link, QR code, or NFC tap with zero app needed."
+        path="/creator-identity"
+      />
       <section className="ci-hero">
         <div className="ci-hero__copy">
           <span className="ci-eyebrow"><i /> DIGITAL IDENTITY FOR CREATORS</span>

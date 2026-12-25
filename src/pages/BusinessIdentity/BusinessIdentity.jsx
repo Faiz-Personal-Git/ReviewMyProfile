@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import DirectoryCardGrid from "../../components/common/DirectoryCardGrid.jsx";
+import SEO from "../../components/common/SEO.jsx";
 import "./BusinessIdentity.css";
 
 const ASSETS = {
@@ -845,6 +846,11 @@ function FinalCTA() {
 export default function BusinessIdentity() {
   return (
     <main className="bi-page">
+      <SEO
+        title="NFC Business Identity Cards for Teams & Owners"
+        description="Launch a smart Blinq business identity card with instant contact sharing, WhatsApp, team profiles, analytics, and QR backup. No app required."
+        path="/business-identity"
+      />
       {/* HERO */}
       <section className="bi-hero">
         <div className="bi-hero__copy">

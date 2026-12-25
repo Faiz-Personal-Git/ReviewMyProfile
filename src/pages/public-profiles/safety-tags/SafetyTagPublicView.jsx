@@ -31,6 +31,7 @@ import {
   DynamicProfileView,
   safetyTagToBuilder,
 } from "../../../components/profile-builder/index.js";
+import SafetySmartTools from "../../../components/safety/SafetySmartTools.jsx";
 import "./SafetyTagPublicView.css";
 
 function WhatsAppIcon({ size = 20 }) {
@@ -469,6 +470,7 @@ export default function SafetyTagPublicView({
       onSaveContact={() => {
         if (!preview && primaryHref) window.location.href = primaryHref;
       }}
+      footerSlot={<SafetySmartTools type={safeType} profile={profile} preview={preview} />}
       onShare={() => {
         if (!preview && navigator.share) {
           navigator.share({ title: meta.title, url: window.location.href }).catch(() => {});

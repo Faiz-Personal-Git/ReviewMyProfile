@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Activity,
   Building2,
   Check,
   CheckCircle2,
@@ -92,7 +93,7 @@ function generateStrongPassword(length = 12) {
 const selectClass =
   "h-10 rounded-[13px] border border-[#e3dac6] bg-[#fffdf8] px-3.5 text-[13px] font-semibold text-[#1e1d1a] outline-none transition focus:border-[#eab308]";
 
-export default function UsersPanel({ onNavigateOrders, onOpenSegments, onMessageUser }) {
+export default function UsersPanel({ onNavigateOrders, onOpenSegments, onMessageUser, onViewActivity }) {
   const { session } = useAuth();
   const [view, setView] = useState("users"); // "users" | "segments"
   const [users, setUsers] = useState([]);
@@ -574,6 +575,15 @@ export default function UsersPanel({ onNavigateOrders, onOpenSegments, onMessage
           },
         ]
       : []),
+    ...(onViewActivity
+      ? [
+          {
+            label: "View activity",
+            icon: Activity,
+            onClick: (row) => onViewActivity(row._id),
+          },
+        ]
+      : []),
     {
       label: "Set new password",
       icon: KeyRound,
@@ -1026,6 +1036,19 @@ export default function UsersPanel({ onNavigateOrders, onOpenSegments, onMessage
             )}
           </button>
           <div className="flex items-center gap-2">
+            {onViewActivity && (
+              <button
+                type="button"
+                onClick={() => {
+                  const targetId = selectedUser._id;
+                  setSelectedUserId("");
+                  onViewActivity(targetId);
+                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#e3dac6] bg-[#eef4fb] px-3.5 py-2 text-[12.5px] font-bold text-[#1d4ed8] transition hover:bg-[#dbeafe]"
+              >
+                <Activity size={14} /> Activity
+              </button>
+            )}
             {onMessageUser && (
               <button
                 type="button"

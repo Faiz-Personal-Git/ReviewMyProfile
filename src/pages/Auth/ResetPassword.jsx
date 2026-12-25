@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { notifyError } from "../../common/notifications.js";
 import { apiRequest } from "../../api/client.js";
 import Loader from "../../components/common/Loader.jsx";
+import SEO from "../../components/common/SEO.jsx";
 import { AuthBrandPanel } from "./SignIn.jsx";
 import "./Auth.css";
 
@@ -53,6 +54,12 @@ export default function ResetPassword() {
 
   return (
     <main className="auth-page">
+      <SEO
+        title="Reset Password"
+        description="Set a new password for your Blinq account."
+        path="/reset-password"
+        robots="noindex, nofollow"
+      />
       <div className="auth-layout">
         <AuthBrandPanel />
         <section className="auth-main" aria-labelledby="reset-password-title">

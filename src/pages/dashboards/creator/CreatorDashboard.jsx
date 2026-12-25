@@ -12,6 +12,7 @@ import {
   Home,
   Image as ImageIcon,
   Inbox,
+  Camera,
   LayoutDashboard,
   Link2,
   Mail,
@@ -67,6 +68,7 @@ import DigitalProfileLeads from "../DigitalProfileLeads.jsx";
 import DashboardHome from "../DashboardHome.jsx";
 import EmailSignaturePanel from "../../../components/email-signature/EmailSignaturePanel.jsx";
 import ProfileAnalyticsPanel from "../../../components/analytics/ProfileAnalyticsPanel.jsx";
+import InstagramLiveStatsPanel from "../../../components/creator/InstagramLiveStatsPanel.jsx";
 
 const productSlug = "creator-profile";
 const kind = "creator";
@@ -431,7 +433,7 @@ function CreatorMobilePreview({ profile = {}, theme = "clean", color = "#788879"
         {cover ? (
           <img
             src={apiAssetUrl(cover)}
-            alt=""
+            alt="Creator profile cover banner"
             className="h-full w-full object-cover"
           />
         ) : (
@@ -885,6 +887,23 @@ export default function CreatorDashboard() {
   }, [token]);
 
   useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const igStatus = params.get("ig");
+    if (!igStatus) return;
+    setActiveTab("instagram");
+    if (igStatus === "connected") {
+      notifySuccess("Instagram connected! Live stats synced.");
+    } else if (igStatus === "cancelled") {
+      notifyError("Instagram connection was cancelled.");
+    } else {
+      notifyError("Could not connect Instagram. Please try again.");
+    }
+    params.delete("ig");
+    const nextSearch = params.toString();
+    navigate({ pathname: location.pathname, search: nextSearch ? `?${nextSearch}` : "" }, { replace: true });
+  }, [location.pathname, location.search, navigate]);
+
+  useEffect(() => {
     if (!token) {
       navigate("/signin", {
         replace: true,
@@ -1087,6 +1106,8 @@ export default function CreatorDashboard() {
     { id: "leads", label: "Leads", icon: Inbox },
     { id: "email-signature", label: "Email Signature", icon: Mail },
     { id: "analytics", label: "Analytics", icon: BarChart3 },
+    // Hidden until Meta Business Verification is approved:
+    // { id: "instagram", label: "Instagram & Media Kit", icon: Camera },
     ...(dashboard?.canManageSubscription
       ? [{ id: "plan", label: "Plan details", icon: Receipt }]
       : []),
@@ -1594,6 +1615,10 @@ export default function CreatorDashboard() {
         {activeTab === "analytics" && (
         <ProfileAnalyticsPanel productSlug={productSlug} profileUrl={savedPublicUrl} />
       )}
+
+        {activeTab === "instagram" && (
+          <InstagramLiveStatsPanel profileUrl={savedPublicUrl} />
+        )}
 
         {activeTab === "plan" && dashboard?.canManageSubscription && (
           <PlanDetailsPanel

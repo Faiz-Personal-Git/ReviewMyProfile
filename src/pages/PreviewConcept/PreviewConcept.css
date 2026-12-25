@@ -1,0 +1,546 @@
+/* ============================================================================
+   BLINQ — Apple.com Flagship Aesthetic
+   Pure White (#ffffff) · Soft Fog (#f5f5f7) · True Black (#000000) · Crisp Sans
+   ============================================================================ */
+.ap-root {
+  --ap-white: #ffffff;
+  --ap-fog: #f5f5f7;
+  --ap-black: #000000;
+  --ap-ink: #1d1d1f;
+  --ap-muted: #6e6e73;
+  --ap-line: #d2d2d7;
+  --ap-blue: #0071e3;
+  --ap-blue-hover: #0077ed;
+  --ap-link: #0066cc;
+
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Helvetica Neue", sans-serif;
+  background: var(--ap-white);
+  color: var(--ap-ink);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ap-wrap {
+  width: min(1140px, calc(100% - 44px));
+  margin: 0 auto;
+}
+
+/* ==================== GLOBAL APPLE GLASS NAV (44px) ==================== */
+.ap-nav {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.8);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+.ap-nav__inner {
+  width: min(1024px, calc(100% - 40px));
+  height: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ap-logo {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--ap-ink);
+  text-decoration: none;
+}
+
+.ap-nav__links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.ap-nav__links a {
+  color: rgba(29, 29, 31, 0.82);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.ap-nav__links a:hover {
+  color: var(--ap-ink);
+}
+
+.ap-nav__exit {
+  color: var(--ap-ink);
+  text-decoration: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--ap-fog);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.ap-nav__exit:hover {
+  background: #e8e8ed;
+}
+
+/* ==================== BUTTONS ==================== */
+.ap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  background: var(--ap-ink);
+  color: var(--ap-white);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.ap-btn:hover {
+  background: #333336;
+}
+
+.ap-btn--light {
+  background: var(--ap-white);
+  color: var(--ap-ink);
+}
+
+.ap-btn--light:hover {
+  background: #f5f5f7;
+}
+
+.ap-btn--sm {
+  padding: 8px 16px;
+  font-size: 12.5px;
+}
+
+.ap-btn--outline {
+  background: transparent;
+  color: var(--ap-ink);
+  border: 1px solid var(--ap-ink);
+}
+
+.ap-btn--outline:hover {
+  background: var(--ap-ink);
+  color: var(--ap-white);
+}
+
+.ap-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ap-link);
+  text-decoration: none;
+}
+
+.ap-link:hover {
+  text-decoration: underline;
+}
+
+.ap-link--dark {
+  color: #2997ff;
+}
+
+/* ==================== 1. CENTERED APPLE HERO (DARK CINEMA) ==================== */
+.ap-hero {
+  background: var(--ap-black);
+  color: var(--ap-white);
+  text-align: center;
+  padding: 78px 20px 0;
+  overflow: hidden;
+}
+
+.ap-hero__eyebrow {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #f5f5f7;
+  margin: 0;
+}
+
+.ap-hero__title {
+  margin: 8px auto 12px;
+  max-width: 900px;
+  font-size: clamp(44px, 6.4vw, 76px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  background: linear-gradient(180deg, #ffffff 0%, #c8c1ae 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ap-hero__sub {
+  margin: 0 auto 26px;
+  max-width: 560px;
+  font-size: clamp(17px, 1.8vw, 21px);
+  font-weight: 400;
+  line-height: 1.42;
+  letter-spacing: -0.015em;
+  color: #a1a1a6;
+}
+
+.ap-hero__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.ap-hero__img-wrap {
+  width: min(1060px, 100%);
+  margin: 0 auto;
+  position: relative;
+}
+
+.ap-hero__img-wrap img {
+  width: 100%;
+  aspect-ratio: 16 / 9.2;
+  object-fit: cover;
+  display: block;
+  border-radius: 28px 28px 0 0;
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  will-change: transform;
+}
+
+/* ==================== 2. PURE WHITE SPLIT BANNER ==================== */
+.ap-banner-white {
+  background: var(--ap-fog);
+  text-align: center;
+  padding: 84px 20px 64px;
+}
+
+.ap-banner-white h2 {
+  margin: 0 0 8px;
+  font-size: clamp(34px, 4.4vw, 52px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+}
+
+.ap-banner-white p {
+  margin: 0 auto 22px;
+  max-width: 520px;
+  font-size: 19px;
+  color: var(--ap-muted);
+  letter-spacing: -0.015em;
+}
+
+/* ==================== 3. APPLE "GET TO KNOW" TILE GRID ==================== */
+.ap-tiles-sec {
+  background: var(--ap-white);
+  padding: 88px 0;
+}
+
+.ap-sec-title {
+  margin: 0 0 40px;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  color: var(--ap-ink);
+}
+
+.ap-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ap-tile {
+  position: relative;
+  height: 520px;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--ap-fog);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 46px 32px 0;
+}
+
+.ap-tile--dark {
+  background: #000000;
+  color: #ffffff;
+}
+
+.ap-tile h3 {
+  margin: 0 0 6px;
+  font-size: clamp(26px, 2.6vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  position: relative;
+  z-index: 2;
+}
+
+.ap-tile p {
+  margin: 0 0 14px;
+  max-width: 340px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ap-muted);
+  position: relative;
+  z-index: 2;
+}
+
+.ap-tile--dark p {
+  color: #a1a1a6;
+}
+
+.ap-tile__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  z-index: 2;
+}
+
+.ap-tile__img {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 62%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ap-tile:hover .ap-tile__img {
+  transform: scale(1.03);
+}
+
+/* ==================== 4. TRUE BLACK SPECS MOMENT ==================== */
+.ap-specs-dark {
+  background: var(--ap-black);
+  color: var(--ap-white);
+  padding: 100px 0;
+  text-align: center;
+}
+
+.ap-specs-dark h2 {
+  margin: 0 auto 14px;
+  max-width: 720px;
+  font-size: clamp(34px, 4.6vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+}
+
+.ap-specs-dark > .ap-wrap > p {
+  margin: 0 auto 56px;
+  max-width: 580px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: #a1a1a6;
+}
+
+.ap-specs-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  padding-top: 44px;
+}
+
+.ap-spec-item strong {
+  display: block;
+  font-size: clamp(38px, 4.5vw, 60px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  background: linear-gradient(180deg, #ffffff 0%, #c8c1ae 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ap-spec-item span {
+  display: block;
+  margin-top: 10px;
+  font-size: 14px;
+  color: #a1a1a6;
+}
+
+/* ==================== 5. "WHICH BLINQ IS RIGHT FOR YOU?" (FIND YOUR BLINQ) ==================== */
+.ap-lineup {
+  background: var(--ap-white);
+  padding: 96px 0;
+  text-align: center;
+}
+
+.ap-lineup-grid {
+  margin-top: 52px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.ap-model {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ap-model__media {
+  width: 100%;
+  aspect-ratio: 4 / 3.2;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--ap-fog);
+  margin-bottom: 22px;
+}
+
+.ap-model__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ap-model:hover .ap-model__media img {
+  transform: scale(1.04);
+}
+
+.ap-model h3 {
+  margin: 0 0 6px;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.ap-model__tagline {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--ap-muted);
+  line-height: 1.45;
+  min-height: 40px;
+}
+
+.ap-model__price {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ap-ink);
+  margin-bottom: 16px;
+}
+
+.ap-model__meta {
+  width: 100%;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ap-line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ap-muted);
+}
+
+/* ==================== 6. MINIMAL APPLE CONTACT ==================== */
+.ap-contact {
+  background: var(--ap-fog);
+  padding: 88px 0;
+}
+
+.ap-contact__box {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.ap-contact__box h2 {
+  margin: 0 0 10px;
+  font-size: clamp(30px, 3.8vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.ap-contact__box > p {
+  margin: 0 0 36px;
+  font-size: 17px;
+  color: var(--ap-muted);
+}
+
+.ap-form {
+  background: var(--ap-white);
+  border-radius: 26px;
+  padding: 36px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  text-align: left;
+}
+
+.ap-input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--ap-line);
+  background: var(--ap-white);
+  color: var(--ap-ink);
+  padding: 14px 16px;
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ap-input:focus {
+  border-color: var(--ap-ink);
+  box-shadow: 0 0 0 3px rgba(29, 29, 31, 0.08);
+}
+
+.ap-span-2 {
+  grid-column: span 2;
+}
+
+/* ==================== APPLE FOOTER ==================== */
+.ap-footer {
+  background: var(--ap-fog);
+  border-top: 1px solid var(--ap-line);
+  padding: 24px 0 34px;
+  font-size: 12px;
+  color: var(--ap-muted);
+}
+
+.ap-footer__inner {
+  width: min(1024px, calc(100% - 40px));
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 960px) {
+  .ap-nav__links { display: none; }
+  .ap-tile-grid { grid-template-columns: 1fr; }
+  .ap-tile { height: 430px; }
+  .ap-lineup-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ap-specs-row { grid-template-columns: 1fr; }
+  .ap-form { grid-template-columns: 1fr; padding: 24px; }
+  .ap-span-2 { grid-column: span 1; }
+}
+
+@media (max-width: 560px) {
+  .ap-lineup-grid { grid-template-columns: 1fr; }
+}

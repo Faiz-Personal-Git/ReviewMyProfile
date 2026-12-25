@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { notifyError, notifySuccess } from "../../common/notifications.js";
 import { apiRequest } from "../../api/client.js";
 import { AuthBrandPanel } from "./SignIn.jsx";
+import SEO from "../../components/common/SEO.jsx";
 import "./Auth.css";
 
 export default function ForgotPassword() {
@@ -33,6 +34,12 @@ export default function ForgotPassword() {
 
   return (
     <main className="auth-page">
+      <SEO
+        title="Forgot Password"
+        description="Reset your Blinq account password securely."
+        path="/forgot-password"
+        robots="noindex, nofollow"
+      />
       <div className="auth-layout">
         <AuthBrandPanel />
         <section className="auth-main" aria-labelledby="forgot-password-title">

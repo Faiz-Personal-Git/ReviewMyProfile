@@ -35,8 +35,10 @@ export default function Header() {
     await signOutRequest;
   };
 
+  const [failedPhoto, setFailedPhoto] = useState("");
   const firstName = session?.user?.name?.split(" ")[0] || "there";
   const profilePhoto = apiAssetUrl(session?.user?.profilePhoto);
+  const showProfilePhoto = Boolean(profilePhoto) && failedPhoto !== profilePhoto;
 
   useEffect(() => {
     if (!profileMenuOpen) return undefined;
@@ -103,7 +105,15 @@ export default function Header() {
                 aria-haspopup="menu"
               >
                 <span className="blinq-profile-menu__avatar">
-                  {profilePhoto ? <img src={profilePhoto} alt="" /> : firstName.charAt(0).toUpperCase()}
+                  {showProfilePhoto ? (
+                    <img
+                      src={profilePhoto}
+                      alt={firstName}
+                      onError={() => setFailedPhoto(profilePhoto)}
+                    />
+                  ) : (
+                    firstName.charAt(0).toUpperCase()
+                  )}
                 </span>
                 <span className="blinq-profile-menu__name">{firstName}</span>
                 <ChevronDown size={15} aria-hidden="true" />
@@ -166,7 +176,17 @@ export default function Header() {
             <>
               <div className="blinq-mobile-profile-menu">
                 <button type="button" className="blinq-mobile-profile-menu__trigger" onClick={() => setProfileMenuOpen((open) => !open)} aria-expanded={profileMenuOpen} aria-haspopup="menu">
-                  <span className="blinq-profile-menu__avatar">{profilePhoto ? <img src={profilePhoto} alt="" /> : firstName.charAt(0).toUpperCase()}</span>
+                  <span className="blinq-profile-menu__avatar">
+                    {showProfilePhoto ? (
+                      <img
+                        src={profilePhoto}
+                        alt={firstName}
+                        onError={() => setFailedPhoto(profilePhoto)}
+                      />
+                    ) : (
+                      firstName.charAt(0).toUpperCase()
+                    )}
+                  </span>
                   <span>Welcome, {firstName}</span><ChevronDown size={15} aria-hidden="true" />
                 </button>
                 {profileMenuOpen && <div className="blinq-mobile-profile-menu__dropdown" role="menu">

@@ -15,6 +15,7 @@ import {
 
 import { useCatalogProducts } from "../../common/useCatalogProducts.js";
 import Loader from "../../components/common/Loader.jsx";
+import SEO from "../../components/common/SEO.jsx";
 import RouteErrorPage from "../../components/routing/RouteErrorPage.jsx";
 import CatalogProductActions from "../../components/common/CatalogProductActions.jsx";
 import "./Products.css";
@@ -167,6 +168,11 @@ export default function Products() {
 
   return (
     <main className="products-page">
+      <SEO
+        title="Smart NFC Cards, Review Standees & Safety Tags"
+        description="Shop Blinq smart NFC business cards, Google review cards, standees, and QR safety tags for vehicles, kids, pets, and luggage. Fast pan-India delivery."
+        path="/products"
+      />
       {/* BREADCRUMB */}
       <section className="products-hero">
         <div className="products-hero__inner">

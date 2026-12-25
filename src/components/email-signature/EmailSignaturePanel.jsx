@@ -15,6 +15,7 @@ import { notifyError, notifySuccess } from "../../common/notifications.js";
 import { PageHeader, SecondaryButton } from "../dashboard-shell/index.js";
 import {
   DEFAULT_SIGNATURE_CONFIG,
+  SIGNATURE_FONTS,
   SIGNATURE_TEMPLATES,
   SIGNATURE_THEMES,
   buildThemePalette,
@@ -290,6 +291,39 @@ export default function EmailSignaturePanel({
                   Custom
                 </span>
               </label>
+            </div>
+
+            <div className="border-t border-[#f0e9d8] pt-3">
+              <span className="mb-2 block text-[12px] font-bold text-[#3c382f]">
+                Typography (Font)
+              </span>
+              <div className="grid grid-cols-1 gap-1.5">
+                {SIGNATURE_FONTS.map((font) => {
+                  const active = (config.fontId || "plus-jakarta") === font.id;
+                  return (
+                    <button
+                      key={font.id}
+                      type="button"
+                      onClick={() => setField({ fontId: font.id })}
+                      className={`flex cursor-pointer items-center justify-between rounded-xl border px-3 py-2 text-left transition ${
+                        active
+                          ? "border-[#eab308] bg-[#fef4d1]"
+                          : "border-[#ebe2cf] bg-[#fffdf8] hover:border-[#d8ccb0]"
+                      }`}
+                    >
+                      <span
+                        className="text-[13px] font-bold text-[#1e1d1a]"
+                        style={{ fontFamily: font.preview }}
+                      >
+                        {font.label}
+                      </span>
+                      <span className="text-[10.5px] font-medium text-[#7a7364]">
+                        {font.hint}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="border-t border-[#f0e9d8] pt-3">

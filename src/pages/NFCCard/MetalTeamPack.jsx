@@ -858,7 +858,7 @@ export default function MetalTeamPack({
                   onClick={() => setActiveImage(index)}
                   aria-label={`View product image ${index + 1}`}
                 >
-                  <img src={image} alt="" />
+                  <img src={image} alt="Blinq Metal NFC Team Pack card" />
                 </button>
               ))}
             </div>
@@ -919,7 +919,7 @@ export default function MetalTeamPack({
                     title={item.name}
                     aria-label={item.name}
                   >
-                    {item.image && <img src={item.image} alt="" />}
+                    {item.image && <img src={item.image} alt={item.name || "NFC team card"} />}
                     {!item.image && <span>{item.name}</span>}
                   </button>
                 ))}

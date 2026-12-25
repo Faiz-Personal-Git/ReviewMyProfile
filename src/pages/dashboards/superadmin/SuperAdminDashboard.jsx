@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 
 import {
+  Activity,
   BarChart3,
   Box,
   ExternalLink,
@@ -61,6 +62,9 @@ import ContactDataToolPanel from "./ContactDataToolPanel.jsx";
 import ProfilePanel from "./ProfilePanel.jsx";
 import UsersPanel from "./UsersPanel.jsx";
 import CustomerSegmentsPanel from "./CustomerSegmentsPanel.jsx";
+import SiteActivityPanel from "./SiteActivityPanel.jsx";
+import PromotionsPanel from "./PromotionsPanel.jsx";
+import CampaignsPanel from "./CampaignsPanel.jsx";
 
 import "./SuperAdminDashboard.css";
 
@@ -69,6 +73,7 @@ const navGroups = [
     label: "Operate",
     items: [
       { id: "dashboard", label: "Overview", icon: LayoutDashboard },
+      { id: "site-activity", label: "Site Activity", icon: Activity },
       { id: "products", label: "Products", icon: Package },
       { id: "orders", label: "Orders", icon: ShoppingBag },
       {
@@ -88,6 +93,8 @@ const navGroups = [
     label: "Commerce",
     items: [
       { id: "coupons", label: "Coupons", icon: TicketPercent },
+      { id: "promotions", label: "Promotions", icon: Sparkles },
+      { id: "campaigns", label: "Campaigns", icon: Megaphone },
       { id: "qr", label: "QR Generator", icon: QrCode },
       { id: "encryption", label: "Encrypt / Decrypt", icon: LockKeyhole },
     ],
@@ -108,6 +115,7 @@ export default function SuperAdminDashboard() {
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("dashboard");
+  const [activityUserId, setActivityUserId] = useState("");
   const [rangeDays, setRangeDays] = useState(30);
   const [summaryStats, setSummaryStats] = useState(null);
   const [accountProfile, setAccountProfile] = useState(null);
@@ -223,6 +231,10 @@ export default function SuperAdminDashboard() {
             chat?.requestOpenChatWithUser?.(userId);
             setActiveTab("chat");
           }}
+          onViewActivity={(userId) => {
+            setActivityUserId(userId);
+            setActiveTab("site-activity");
+          }}
         />
       )}
 
@@ -243,6 +255,17 @@ export default function SuperAdminDashboard() {
       {activeTab === "leads" && <ContactLeads />}
 
       {activeTab === "coupons" && <CouponsManagement />}
+
+      {activeTab === "promotions" && <PromotionsPanel onNavigateTab={setActiveTab} />}
+
+      {activeTab === "campaigns" && <CampaignsPanel onNavigateTab={setActiveTab} />}
+
+      {activeTab === "site-activity" && (
+        <SiteActivityPanel
+          initialUserId={activityUserId}
+          onClearInitialUser={() => setActivityUserId("")}
+        />
+      )}
     </DashboardShell>
   );
 }
@@ -716,5 +739,5 @@ function AdminOverview({ token, userName, rangeDays, onSummaryLoaded, onNavigate
 }
 
 function PersonAvatar({ name, image, className = "" }) {
-  return <span className={className}><span className="sa-overview__avatar-initial" aria-hidden="true">{(name || "U").trim().slice(0, 1).toUpperCase()}</span>{image && <img src={apiAssetUrl(image)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} />}</span>;
+  return <span className={className}><span className="sa-overview__avatar-initial" aria-hidden="true">{(name || "U").trim().slice(0, 1).toUpperCase()}</span>{image && <img src={apiAssetUrl(image)} alt={name ? `${name} avatar` : "User avatar"} loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} />}</span>;
 }

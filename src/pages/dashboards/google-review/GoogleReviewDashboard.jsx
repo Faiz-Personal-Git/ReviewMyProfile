@@ -180,7 +180,7 @@ function GoogleReviewMobilePreview({ business, themeColor = "#16834a" }) {
       <div className="relative h-[150px] w-full overflow-hidden">
         <img
           src={restaurantCoverImage}
-          alt=""
+          alt="Business review cover banner"
           className="h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#061f19]/65 via-transparent to-[#061f19]/20" />

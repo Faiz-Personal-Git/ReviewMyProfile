@@ -194,7 +194,7 @@ export default function Blogs({ categorySlug: propCategory = "" }) {
                     aria-label={`Read ${blog.title}`}
                   >
                     {blog.image ? (
-                      <img src={apiAssetUrl(blog.image)} alt="" loading="lazy" />
+                      <img src={apiAssetUrl(blog.image)} alt={blog.title || "Blinq blog article"} loading="lazy" />
                     ) : (
                       <span>
                         <BookOpen size={28} />

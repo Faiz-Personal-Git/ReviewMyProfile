@@ -40,6 +40,9 @@ export default function PublicFeedbackPage() {
   const [trackingId, setTrackingId] = useState("");
   const [rating, setRating] = useState(0);
   const [feedback, setFeedback] = useState("");
+  const [selectedTags, setSelectedTags] = useState([]);
+  const [draftLang, setDraftLang] = useState("en");
+  const [drafting, setDrafting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useNotificationMessage("error");
@@ -201,6 +204,35 @@ export default function PublicFeedbackPage() {
       cancelled = true;
     };
   }, [publicCode, scanSession, source]);
+
+  async function handleGenerateDraft() {
+    if (!rating) {
+      setError("Tap a star rating first so we can draft your review.");
+      return;
+    }
+    setError("");
+    setDrafting(true);
+    try {
+      const result = await apiRequest(
+        `/public/google-review/${encodeURIComponent(publicCode)}/draft`,
+        {
+          method: "POST",
+          body: { rating, highlights: selectedTags, language: draftLang },
+        }
+      );
+      if (result?.data?.draft) {
+        setFeedback(result.data.draft);
+      }
+    } catch {
+      setError("Could not generate a draft right now. Feel free to type your own!");
+    } finally {
+      setDrafting(false);
+    }
+  }
+
+  const positiveChips = ["Friendly Staff", "Fast Service", "Great Quality", "Clean Place", "Good Value", "Recommended"];
+  const improveChips = ["Wait Time", "Pricing", "Quality", "Cleanliness", "Communication", "Follow-up"];
+  const activeChips = rating >= 4 ? positiveChips : improveChips;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -481,6 +513,112 @@ return (
             Share your experience
           </label>
         </div>
+
+        {/* Gemini Customer Review Draft Assistant — Emerald & Brushed Gold Theme */}
+        {rating > 0 && (
+          <div
+            style={{
+              marginBottom: 14,
+              padding: "13px 14px",
+              borderRadius: 16,
+              background: "linear-gradient(180deg, #faf4e8 0%, #f3e9d6 100%)",
+              border: "1px solid rgba(197, 155, 71, 0.42)",
+              boxShadow: "0 6px 18px rgba(11, 53, 40, 0.06)",
+            }}
+          >
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 10 }}>
+              <span
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  color: "#0b3528",
+                }}
+              >
+                Quick highlights (optional)
+              </span>
+              <div style={{ display: "inline-flex", gap: 4, padding: 2, borderRadius: 999, background: "rgba(11, 53, 40, 0.06)", border: "1px solid rgba(197, 155, 71, 0.28)" }}>
+                {[
+                  ["en", "EN"],
+                  ["hinglish", "Hinglish"],
+                  ["hi", "हिन्दी"],
+                ].map(([code, lbl]) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => setDraftLang(code)}
+                    style={{
+                      border: 0,
+                      background: draftLang === code ? "#0b3528" : "transparent",
+                      color: draftLang === code ? "#f0d797" : "#1c4034",
+                      borderRadius: 999,
+                      padding: "3px 9px",
+                      fontSize: 10.5,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 11 }}>
+              {activeChips.map((chip) => {
+                const isOn = selectedTags.includes(chip);
+                return (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() =>
+                      setSelectedTags((prev) =>
+                        prev.includes(chip) ? prev.filter((c) => c !== chip) : [...prev, chip]
+                      )
+                    }
+                    style={{
+                      border: isOn ? "1px solid #c59b47" : "1px solid rgba(197, 155, 71, 0.4)",
+                      background: isOn ? "#0b3528" : "#fffaf0",
+                      color: isOn ? "#f5e1ab" : "#133a2d",
+                      borderRadius: 999,
+                      padding: "5px 11px",
+                      fontSize: 11.5,
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      boxShadow: isOn ? "0 3px 10px rgba(11, 53, 40, 0.18)" : "none",
+                      transition: "all 0.18s ease",
+                    }}
+                  >
+                    {isOn ? "✓ " : "+ "}
+                    {chip}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleGenerateDraft}
+              disabled={drafting}
+              style={{
+                width: "100%",
+                padding: "9px 14px",
+                borderRadius: 12,
+                border: "1px solid #c59b47",
+                background: "linear-gradient(135deg, #0b3528 0%, #124837 100%)",
+                color: "#f2dba0",
+                fontSize: 12.5,
+                fontWeight: 700,
+                letterSpacing: "0.01em",
+                cursor: drafting ? "wait" : "pointer",
+                boxShadow: "0 6px 16px rgba(11, 53, 40, 0.2)",
+              }}
+            >
+              {drafting ? "✨ Writing your draft..." : "✨ Help me write a review draft"}
+            </button>
+          </div>
+        )}
 
         <div className="emerald-textarea-wrap">
           <textarea

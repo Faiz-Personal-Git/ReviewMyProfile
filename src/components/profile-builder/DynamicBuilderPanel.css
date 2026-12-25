@@ -29,7 +29,9 @@
 
 .dbp-mode-tabs {
   display: inline-flex;
+  flex-wrap: wrap;
   align-self: flex-start;
+  max-width: 100%;
   padding: 4px;
   border-radius: 16px;
   background: rgba(246, 239, 224, 0.92);
@@ -40,15 +42,16 @@
 .dbp-mode-tabs button {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 18px;
+  gap: 6px;
+  padding: 8px 14px;
   border-radius: 12px;
   border: 1px solid transparent;
   background: transparent;
   color: #5f594c;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
   transition: 140ms ease;
 }
 

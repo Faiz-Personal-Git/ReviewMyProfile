@@ -69,12 +69,12 @@ export default function PackageCardMarketplace({ productTypes = [], productSlugs
     {error && <p className="package-card-marketplace__error" role="alert">{error}</p>}
     {loading ? <Loader variant="compact" label="Loading package cards..." /> : activeTab === "available" ? (
       offers.length ? <div className="package-card-marketplace__grid">{offers.map((offer) => <article className="package-card-marketplace__item" key={offer.slug}>
-        {offer.image ? <img src={apiAssetUrl(offer.image)} alt="" loading="lazy" /> : <span aria-hidden="true">▰</span>}
+        {offer.image ? <img src={apiAssetUrl(offer.image)} alt={offer.name || "Blinq package"} loading="lazy" /> : <span aria-hidden="true">▰</span>}
         <div><b>{offer.name}</b><small>{offer.cardQuantity > 1 ? `${offer.cardQuantity} cards · ` : ""}₹{Number(offer.price).toLocaleString("en-IN")}</small></div>
         <button type="button" onClick={() => buy(offer)} disabled={Boolean(working)}>{working === offer.slug ? "Preparing…" : "Buy card"}</button>
       </article>)}</div> : !loadFailed ? <p className="package-card-marketplace__empty">No physical cards are currently available for this package.</p> : null
     ) : purchasedCards.length ? <div className="package-card-marketplace__grid">{purchasedCards.map((card) => <article className="package-card-marketplace__item" key={card.id}>
-      {card.image ? <img src={apiAssetUrl(card.image)} alt="" loading="lazy" /> : <span aria-hidden="true">▰</span>}
+      {card.image ? <img src={apiAssetUrl(card.image)} alt={card.name || "Blinq card"} loading="lazy" /> : <span aria-hidden="true">▰</span>}
       <div><b>{card.name}</b><small>{card.variant ? `${card.variant} · ` : ""}Qty {card.quantity} · {card.orderNumber}</small></div>
       <span className="package-card-marketplace__paid">Purchased</span>
     </article>)}</div> : <p className="package-card-marketplace__empty">No purchased cards for this package yet.</p>}

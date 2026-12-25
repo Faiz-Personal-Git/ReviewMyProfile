@@ -35,9 +35,10 @@ export default function PublicProfileContactForm({ slug, profileName = "this pro
 
     setSubmitting(true);
     try {
+      const tagParam = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("tag") || "" : "";
       const result = await apiRequest(`/public/digital-profile/${encodeURIComponent(slug)}/lead`, {
         method: "POST",
-        body: { ...lead, turnstileToken: captchaToken },
+        body: { ...lead, eventTag: tagParam, turnstileToken: captchaToken },
       });
       notifySuccess(result.message || "Thanks — your message has been sent.");
       setFields(emptyFields);

@@ -977,7 +977,7 @@ export default function GoogleReviewCard({
                                     aria-label={`View image ${index + 1}`}
                                     aria-pressed={activeImage === index}
                                 >
-                                    <img src={image} alt="" />
+                                    <img src={image} alt="Blinq Google Review NFC card" />
                                 </button>
                             ))}
                         </div>
@@ -1041,7 +1041,7 @@ export default function GoogleReviewCard({
                                             aria-pressed={selected}
                                         >
                                             {image ? (
-                                                <img src={image} alt="" />
+                                                <img src={image} alt="Blinq Google Review NFC card" />
                                             ) : (
                                                 <span>{item.name}</span>
                                             )}

@@ -1,4 +1,5 @@
 export { default as DashboardShell } from "./DashboardShell.jsx";
+export { default as DashboardModal } from "./DashboardModal.jsx";
 export { useDashboardNav } from "./DashboardNavContext.js";
 export { useDashboardI18n, DASHBOARD_LANGUAGES } from "./dashboardI18n.js";
 export { default as DataTable } from "./DataTable.jsx";

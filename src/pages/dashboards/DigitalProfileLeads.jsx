@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  Camera,
   ChevronLeft,
   ChevronRight,
   Globe,
@@ -14,8 +15,10 @@ import { useAuth } from "../../auth/AuthContext.jsx";
 import { notifyError } from "../../common/notifications.js";
 import { toInternationalPhone } from "../../common/phoneCountries.js";
 import Loader from "../../components/common/Loader.jsx";
+import PaperCardScannerModal from "../../components/leads/PaperCardScannerModal.jsx";
 import {
   PageHeader,
+  PrimaryButton,
   SecondaryButton,
   StatusPill,
 } from "../../components/dashboard-shell/index.js";
@@ -38,6 +41,7 @@ export default function DigitalProfileLeads({ productSlug }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -77,6 +81,10 @@ export default function DigitalProfileLeads({ productSlug }) {
             <StatusPill tone="butter">
               {pagination.total} {pagination.total === 1 ? "lead" : "leads"}
             </StatusPill>
+            <PrimaryButton onClick={() => setScannerOpen(true)}>
+              <Camera size={15} />
+              Scan Paper Card
+            </PrimaryButton>
             <SecondaryButton
               onClick={() => setRefreshKey((k) => k + 1)}
               disabled={loading}
@@ -143,14 +151,25 @@ export default function DigitalProfileLeads({ productSlug }) {
                       </time>
                     </div>
                   </div>
-                  {lead.country && (
-                    <StatusPill tone="sky">
-                      <span className="inline-flex items-center gap-1">
-                        <Globe size={11} />
-                        {lead.country}
-                      </span>
-                    </StatusPill>
-                  )}
+                  <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                    {lead.leadType === 2 && (
+                      <StatusPill tone="butter">Scanned card</StatusPill>
+                    )}
+                    {lead.leadType === 3 && (
+                      <StatusPill tone="violet">Collab Deal</StatusPill>
+                    )}
+                    {lead.leadType === 4 && (
+                      <StatusPill tone="mint">Exchange</StatusPill>
+                    )}
+                    {lead.country && (
+                      <StatusPill tone="sky">
+                        <span className="inline-flex items-center gap-1">
+                          <Globe size={11} />
+                          {lead.country}
+                        </span>
+                      </StatusPill>
+                    )}
+                  </div>
                 </header>
 
                 <div className="flex flex-wrap gap-2">
@@ -213,6 +232,15 @@ export default function DigitalProfileLeads({ productSlug }) {
           </div>
         </nav>
       )}
+      <PaperCardScannerModal
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        productSlug={productSlug}
+        onSaved={() => {
+          setPage(1);
+          setRefreshKey((k) => k + 1);
+        }}
+      />
     </section>
   );
 }

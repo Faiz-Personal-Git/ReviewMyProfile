@@ -794,7 +794,7 @@ export default function VehicleSafetyTags({ product, onAddToCart, onBuyNow, purc
                                     aria-label={`View image ${index + 1}`}
                                     aria-pressed={activeImage === index}
                                 >
-                                    <img src={image} alt="" />
+                                    <img src={image} alt="Blinq Vehicle Safety QR sticker" />
                                 </button>
                             ))}
                         </div>
@@ -854,7 +854,7 @@ export default function VehicleSafetyTags({ product, onAddToCart, onBuyNow, purc
                                             aria-pressed={selected}
                                         >
                                             {image ? (
-                                                <img src={image} alt="" />
+                                                <img src={image} alt="Blinq Vehicle Safety QR sticker" />
                                             ) : (
                                                 <span>{item.name}</span>
                                             )}

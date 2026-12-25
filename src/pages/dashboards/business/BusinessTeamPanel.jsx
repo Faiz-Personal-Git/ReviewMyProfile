@@ -165,19 +165,38 @@ export default function BusinessTeamPanel({
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  // Team settings (Theme Lock + Leaver Redirect)
+  // Team settings (Theme Lock + Leaver Redirect + Access Control defaults)
   const [themeLocked, setThemeLocked] = useState(Boolean(company.themeLocked));
   const [leaverRedirect, setLeaverRedirect] = useState(company.leaverRedirectEnabled !== false);
+  const [memberPerms, setMemberPerms] = useState({
+    canEditDesign: company.defaultMemberPermissions?.canEditDesign !== false && !company.themeLocked,
+    canEditBio: company.defaultMemberPermissions?.canEditBio !== false,
+    canEditContact: company.defaultMemberPermissions?.canEditContact !== false,
+    canEditLinks: company.defaultMemberPermissions?.canEditLinks !== false,
+  });
   const [savingSettings, setSavingSettings] = useState(false);
 
   useEffect(() => {
     setThemeLocked(Boolean(company.themeLocked));
     setLeaverRedirect(company.leaverRedirectEnabled !== false);
-  }, [company.themeLocked, company.leaverRedirectEnabled]);
+    setMemberPerms({
+      canEditDesign: company.defaultMemberPermissions?.canEditDesign !== false && !company.themeLocked,
+      canEditBio: company.defaultMemberPermissions?.canEditBio !== false,
+      canEditContact: company.defaultMemberPermissions?.canEditContact !== false,
+      canEditLinks: company.defaultMemberPermissions?.canEditLinks !== false,
+    });
+  }, [company.themeLocked, company.leaverRedirectEnabled, company.defaultMemberPermissions]);
 
   // Add / Edit Modal
   const [modal, setModal] = useState(null);
-  const [form, setForm] = useState({ name: "", email: "", designation: "", password: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    designation: "",
+    role: "member",
+    department: "",
+    password: "",
+  });
   const [showPassword, setShowPassword] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -190,15 +209,18 @@ export default function BusinessTeamPanel({
 
   // Combined Team Analytics
   const [analyticsDays, setAnalyticsDays] = useState(30);
+  const [analyticsDept, setAnalyticsDept] = useState("");
   const [analytics, setAnalytics] = useState(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState(false);
 
   const loadAnalytics = useCallback(
-    async (days = analyticsDays) => {
+    async (days = analyticsDays, dept = analyticsDept) => {
       if (!session?.accessToken) return;
       setLoadingAnalytics(true);
       try {
-        const res = await apiRequest(`/profile-cards/business/team/analytics?days=${days}`, {
+        const qs = new URLSearchParams({ days: String(days) });
+        if (dept) qs.set("department", dept);
+        const res = await apiRequest(`/profile-cards/business/team/analytics?${qs.toString()}`, {
           token: session.accessToken,
         });
         setAnalytics(res?.data || null);
@@ -210,14 +232,14 @@ export default function BusinessTeamPanel({
         setLoadingAnalytics(false);
       }
     },
-    [session?.accessToken, analyticsDays]
+    [session?.accessToken, analyticsDays, analyticsDept]
   );
 
   useEffect(() => {
     if (subTab === "analytics") {
-      void loadAnalytics(analyticsDays);
+      void loadAnalytics(analyticsDays, analyticsDept);
     }
-  }, [subTab, analyticsDays, loadAnalytics]);
+  }, [subTab, analyticsDays, analyticsDept, loadAnalytics]);
 
   const stats = useMemo(() => {
     const total = members.length;
@@ -238,6 +260,8 @@ export default function BusinessTeamPanel({
         m.employeeUserId?.name,
         m.employeeUserId?.email,
         m.designation,
+        m.department,
+        m.role,
         m.profileId?.slug,
       ]
         .filter(Boolean)
@@ -256,6 +280,9 @@ export default function BusinessTeamPanel({
       if (res?.data) {
         setThemeLocked(Boolean(res.data.themeLocked));
         setLeaverRedirect(res.data.leaverRedirectEnabled !== false);
+        if (res.data.defaultMemberPermissions) {
+          setMemberPerms(res.data.defaultMemberPermissions);
+        }
       }
       notifySuccess(message || "Team settings updated.");
       await onReload?.();
@@ -338,7 +365,7 @@ export default function BusinessTeamPanel({
   };
 
   const openCreate = () => {
-    setForm({ name: "", email: "", designation: "", password: "" });
+    setForm({ name: "", email: "", designation: "", role: "member", department: "", password: "" });
     setShowPassword(false);
     setModal({ mode: "create", member: null });
   };
@@ -348,6 +375,8 @@ export default function BusinessTeamPanel({
       name: member.employeeUserId?.name || "",
       email: member.employeeUserId?.email || "",
       designation: member.designation || "",
+      role: member.role || "member",
+      department: member.department || "",
       password: "",
     });
     setShowPassword(false);
@@ -389,6 +418,8 @@ export default function BusinessTeamPanel({
             name: form.name.trim(),
             email: form.email.trim(),
             designation: form.designation.trim(),
+            role: form.role || "member",
+            department: form.department.trim(),
             password: form.password,
           },
         });
@@ -398,6 +429,8 @@ export default function BusinessTeamPanel({
           name: form.name.trim(),
           email: form.email.trim(),
           designation: form.designation.trim(),
+          role: form.role || "member",
+          department: form.department.trim(),
         };
         if (form.password) payload.password = form.password;
         const res = await apiRequest(
@@ -478,13 +511,34 @@ export default function BusinessTeamPanel({
     },
     {
       key: "designation",
-      label: "Designation",
-      widthClass: "flex-[1.1] min-w-[140px]",
-      render: (row) => (
-        <span className="truncate text-[12.5px] font-semibold text-[#3c382f]">
-          {row.designation || "Team member"}
-        </span>
-      ),
+      label: "Role & Dept",
+      widthClass: "flex-[1.2] min-w-[155px]",
+      render: (row) => {
+        const roleLabel = row.role === "admin" ? "Admin" : row.role === "manager" ? "Manager" : "Member";
+        const roleTone =
+          row.role === "admin"
+            ? "bg-[#fef3c7] text-[#92400e]"
+            : row.role === "manager"
+              ? "bg-[#e0f2fe] text-[#075985]"
+              : "bg-[#f3ecdc] text-[#5e5645]";
+        return (
+          <div className="min-w-0 leading-tight">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="truncate text-[12.5px] font-semibold text-[#3c382f]">
+                {row.designation || "Team member"}
+              </span>
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${roleTone}`}>
+                {roleLabel}
+              </span>
+            </div>
+            {row.department && (
+              <span className="mt-0.5 block truncate text-[11px] font-medium text-[#7a7364]">
+                {row.department}
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: "slug",
@@ -702,12 +756,12 @@ export default function BusinessTeamPanel({
         }
       />
 
-      {/* Sub-Tab Pills: Members | Team Analytics | Brand & Controls */}
+      {/* Sub-Tab Pills: Members | Team Analytics | Access Control & Controls */}
       <div className="flex flex-wrap items-center gap-2">
         {[
           { id: "members", label: "Members", icon: Users },
           { id: "analytics", label: "Team Analytics", icon: BarChart3 },
-          { id: "controls", label: "Theme Lock & Redirect", icon: ShieldCheck },
+          { id: "controls", label: "Access Control & Controls", icon: ShieldCheck },
         ].map((tab) => {
           const Icon = tab.icon;
           const active = subTab === tab.id;
@@ -847,17 +901,34 @@ export default function BusinessTeamPanel({
             <span className="text-[13px] font-semibold text-[#6f6a5f]">
               Combined taps, clicks, saves &amp; leads across owner + all team cards
             </span>
-            <select
-              value={analyticsDays}
-              onChange={(e) => setAnalyticsDays(Number(e.target.value))}
-              aria-label="Analytics range"
-              className="h-9 rounded-xl border border-[#e3dac6] bg-[#fffdf8] px-3 text-[12.5px] font-semibold text-[#1e1d1a] outline-none focus:border-[#eab308]"
-            >
-              <option value={7}>Last 7 days</option>
-              <option value={14}>Last 14 days</option>
-              <option value={30}>Last 30 days</option>
-              <option value={90}>Last 90 days</option>
-            </select>
+            <div className="flex flex-wrap items-center gap-2">
+              {(analytics?.departments || []).length > 0 && (
+                <select
+                  value={analyticsDept}
+                  onChange={(e) => setAnalyticsDept(e.target.value)}
+                  aria-label="Filter by department"
+                  className="h-9 rounded-xl border border-[#e3dac6] bg-[#fffdf8] px-3 text-[12.5px] font-semibold text-[#1e1d1a] outline-none focus:border-[#eab308]"
+                >
+                  <option value="">All departments</option>
+                  {(analytics?.departments || []).map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <select
+                value={analyticsDays}
+                onChange={(e) => setAnalyticsDays(Number(e.target.value))}
+                aria-label="Analytics range"
+                className="h-9 rounded-xl border border-[#e3dac6] bg-[#fffdf8] px-3 text-[12.5px] font-semibold text-[#1e1d1a] outline-none focus:border-[#eab308]"
+              >
+                <option value={7}>Last 7 days</option>
+                <option value={14}>Last 14 days</option>
+                <option value={30}>Last 30 days</option>
+                <option value={90}>Last 90 days</option>
+              </select>
+            </div>
           </div>
 
           {loadingAnalytics ? (
@@ -866,6 +937,82 @@ export default function BusinessTeamPanel({
             </div>
           ) : (
             <>
+              {/* Combined Team Overview Hero Strip */}
+              <div className="bq-bento flex flex-wrap items-center justify-between gap-4 p-5">
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-[#8d8576]">
+                    {analyticsDept ? `DEPARTMENT · ${analyticsDept.toUpperCase()}` : "WHOLE-TEAM OVERVIEW"}
+                  </span>
+                  <div className="flex flex-wrap items-baseline gap-2.5">
+                    <strong className="text-[28px] font-extrabold leading-none tracking-tight text-[#1e1d1a] tabular-nums">
+                      {analytics?.totals?.views || 0}
+                    </strong>
+                    <span className="text-[13px] font-semibold text-[#6f6a5f]">
+                      taps in {analyticsDays} days
+                    </span>
+                    <span className="rounded-full bg-[#e6f8ef] px-2.5 py-0.5 text-[11px] font-bold text-[#047857]">
+                      {analytics?.totals?.wonLeads || 0} won deals
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="flex -space-x-2">
+                    {(analytics?.leaderboard || []).slice(0, 5).map((m) => (
+                      <span
+                        key={m.profileId || m.userId}
+                        title={m.name}
+                        className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#fbf8f1] bg-[#f5e19e] text-[10px] font-extrabold text-[#3c3214]"
+                      >
+                        {getInitials(m.name)}
+                      </span>
+                    ))}
+                    {(analytics?.leaderboard || []).length > 5 && (
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#fbf8f1] bg-[#1e1d1a] text-[10px] font-bold text-white">
+                        +{(analytics?.leaderboard || []).length - 5}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-right leading-tight">
+                    <strong className="block text-[13px] font-extrabold text-[#1e1d1a]">
+                      {(analytics?.leaderboard || []).length} profiles
+                    </strong>
+                    <span className="text-[11px] font-medium text-[#7a7364]">
+                      {analytics?.pipeline?.new || 0} new · {analytics?.pipeline?.contacted || 0} contacted
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {(analytics?.departmentBreakdown || []).length > 1 && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {(analytics?.departmentBreakdown || []).map((d) => {
+                    const active = analyticsDept.toLowerCase() === d.department.toLowerCase();
+                    return (
+                      <button
+                        key={d.department}
+                        type="button"
+                        onClick={() => setAnalyticsDept(active ? "" : d.department)}
+                        className={`bq-bento flex cursor-pointer items-center justify-between gap-2 p-3.5 text-left transition ${
+                          active ? "ring-2 ring-[#eab308]" : "hover:brightness-[0.99]"
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <strong className="block truncate text-[13px] font-extrabold text-[#1e1d1a]">
+                            {d.department}
+                          </strong>
+                          <span className="text-[11px] font-medium text-[#7a7364]">
+                            {d.members} {d.members === 1 ? "member" : "members"}
+                          </span>
+                        </div>
+                        <span className="rounded-xl bg-[#fef4d1] px-2.5 py-1 text-[12px] font-extrabold text-[#92400e] tabular-nums">
+                          {d.views} taps
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <SummaryStatCard
                   icon={Eye}
@@ -1031,6 +1178,79 @@ export default function BusinessTeamPanel({
               <strong className={leaverRedirect ? "text-[#047857]" : "text-[#7a7364]"}>
                 {leaverRedirect ? "Auto-redirecting suspended cards to company" : "Suspended cards show unavailable"}
               </strong>
+            </div>
+          </article>
+
+          {/* Access Control Policy Card */}
+          <article className="bq-bento flex flex-col gap-4 p-5 md:col-span-2">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#e0f2fe] text-[#075985]">
+                  <ShieldCheck size={20} />
+                </span>
+                <div>
+                  <h3 className="m-0 text-[15.5px] font-extrabold text-[#1e1d1a]">
+                    Access Control — Default Member Permissions
+                  </h3>
+                  <p className="m-0 mt-1 text-[12.5px] leading-relaxed text-[#6f6a5f]">
+                    Decide what your team members are allowed to edit on their own digital business cards. Assign roles (Admin, Manager, Member) &amp; departments from the Members tab.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { key: "canEditDesign", label: "Design & Theme", hint: "Template, colors & fonts" },
+                { key: "canEditBio", label: "Bio & Tagline", hint: "About text & headline" },
+                { key: "canEditContact", label: "Phone & Email", hint: "Direct contact details" },
+                { key: "canEditLinks", label: "Social & Links", hint: "WhatsApp, social & URLs" },
+              ].map((item) => {
+                const isOn = Boolean(memberPerms[item.key]);
+                return (
+                  <div
+                    key={item.key}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-[#ece4d3] bg-[#faf6eb]/85 px-4 py-3"
+                  >
+                    <div className="min-w-0 leading-tight">
+                      <strong className="block text-[13px] font-bold text-[#1e1d1a]">
+                        {item.label}
+                      </strong>
+                      <span className="text-[11px] font-medium text-[#7a7364]">
+                        {item.hint}
+                      </span>
+                    </div>
+                    <ToggleSwitch
+                      checked={isOn}
+                      disabled={savingSettings}
+                      label={`Allow members to edit ${item.label}`}
+                      onChange={(next) => {
+                        const nextPerms = { ...memberPerms, [item.key]: next };
+                        setMemberPerms(nextPerms);
+                        void updateTeamSettings(
+                          { defaultMemberPermissions: nextPerms },
+                          `${item.label} editing ${next ? "enabled" : "restricted"} for members.`
+                        );
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 border-t border-[#ece4d3] pt-3 sm:grid-cols-3">
+              {[
+                { role: "Admin", tone: "bg-[#fef3c7] text-[#92400e]", desc: "Can manage team cards, brand lock, events & central leads." },
+                { role: "Manager", tone: "bg-[#e0f2fe] text-[#075985]", desc: "Can view department performance & manage team leads." },
+                { role: "Member", tone: "bg-[#f3ecdc] text-[#5e5645]", desc: "Edits only their own card based on the toggles above." },
+              ].map((r) => (
+                <div key={r.role} className="flex items-start gap-2.5 rounded-xl border border-[#ece4d3] bg-[#fffdf8] px-3 py-2.5">
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold ${r.tone}`}>
+                    {r.role}
+                  </span>
+                  <span className="text-[11.5px] leading-snug text-[#5e584d]">{r.desc}</span>
+                </div>
+              ))}
             </div>
           </article>
         </div>
@@ -1250,6 +1470,39 @@ export default function BusinessTeamPanel({
                   className={inputClass}
                 />
               </label>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className={labelClass}>
+                  <span>Access role</span>
+                  <select
+                    value={form.role}
+                    onChange={(e) => setForm({ ...form, role: e.target.value })}
+                    className={inputClass}
+                  >
+                    <option value="member">Member (Own card)</option>
+                    <option value="manager">Manager (Dept &amp; leads)</option>
+                    <option value="admin">Admin (Full team control)</option>
+                  </select>
+                </label>
+                <label className={labelClass}>
+                  <span>Department</span>
+                  <input
+                    type="text"
+                    list="bq-dept-presets"
+                    value={form.department}
+                    onChange={(e) => setForm({ ...form, department: e.target.value })}
+                    placeholder="e.g. Sales, Marketing"
+                    className={inputClass}
+                  />
+                  <datalist id="bq-dept-presets">
+                    <option value="Sales" />
+                    <option value="Marketing" />
+                    <option value="Support" />
+                    <option value="Operations" />
+                    <option value="Leadership" />
+                  </datalist>
+                </label>
+              </div>
 
               <div className={labelClass}>
                 <div className="flex items-center justify-between gap-2">

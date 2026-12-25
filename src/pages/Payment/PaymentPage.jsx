@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest } from "../../api/client.js";
 import Loader from "../../components/common/Loader.jsx";
+import SEO from "../../components/common/SEO.jsx";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import { useCart } from "../../cart/useCart.js";
 import { notifyError, notifySuccess } from "../../common/notifications.js";
@@ -187,6 +188,12 @@ export default function PaymentPage() {
 
   return (
     <main className="payment-page">
+      <SEO
+        title="Checkout & Payment"
+        description="Complete your Blinq smart NFC card or digital profile plan order securely."
+        path="/payment"
+        robots="noindex, nofollow"
+      />
       <section className="payment-card" aria-labelledby="payment-title">
         <p className="payment-eyebrow">Secure Blinq checkout</p>
         <h1 id="payment-title">{isCartCheckout ? "Review your cart" : purchaseToken ? product?.name || "Your Blinq purchase" : !productSlug ? "Choose your card plan" : isReactivation ? `Reactivate your ${product?.name || "card"}` : `Your ${product?.name || "card"}`}</h1>

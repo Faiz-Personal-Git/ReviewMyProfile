@@ -178,44 +178,58 @@ const inputClass =
 const labelClass =
   "flex flex-col gap-1.5 text-[12.5px] font-semibold text-[#3c382f]";
 
-function PackageCard({ product }) {
+function getOfferGroup(slug = "") {
+  const s = String(slug).toLowerCase();
+  if (s.includes("safety")) return "safety";
+  if (s.includes("review")) return "reviews";
+  return "profiles";
+}
+
+function cleanPlanTitle(title = "") {
+  return String(title || "")
+    .replace(/\s+(monthly|yearly|annual)$/i, "")
+    .trim();
+}
+
+function PackageCard({ product, single = false }) {
   const meta = getProductMeta(product.slug);
   const Icon = meta.icon;
   const targetPath =
     product.path || productPaths[product.slug] || `/dashboard/${product.slug}`;
+  const cleanName = String(product.name || "").replace(/\s+profile$/i, "");
 
   return (
     <article
-      className={`bq-bento group flex flex-col justify-between gap-4 bg-gradient-to-br ${meta.gradient} p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-16px_rgba(84,68,38,0.24)]`}
+      className={`bq-bento group flex flex-col gap-4 bg-gradient-to-r ${meta.gradient} p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-16px_rgba(84,68,38,0.22)] ${
+        single ? "sm:col-span-2" : ""
+      }`}
     >
-      <div>
-        <div className="flex items-start justify-between gap-3">
-          <span
-            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-xs transition duration-200 group-hover:scale-105 ${meta.badge}`}
-          >
-            <Icon size={22} strokeWidth={2} />
-          </span>
-          <StatusPill tone="mint">Active</StatusPill>
+      <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
+        <span
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-xs transition duration-200 group-hover:scale-105 ${meta.badge}`}
+        >
+          <Icon size={22} strokeWidth={2} />
+        </span>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="truncate text-[16.5px] font-bold tracking-tight text-[#1e1d1a]">
+              {product.name}
+            </h3>
+            <StatusPill tone="mint">Active</StatusPill>
+          </div>
+          <p className="mt-1 truncate text-[12.5px] text-[#5f5a4f] sm:max-w-lg">
+            Manage your {cleanName.toLowerCase()} profile, live links, analytics, and settings.
+          </p>
         </div>
-
-        <p className="mt-4 text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#7a7364]">
-          {meta.category}
-        </p>
-        <h3 className="mt-1 text-[17.5px] font-bold tracking-tight text-[#1e1d1a]">
-          {product.name}
-        </h3>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-[#5f5a4f]">
-          Manage your {product.name.toLowerCase()} profile, live links, analytics, and plan settings.
-        </p>
       </div>
 
       <Link
         to={targetPath}
-        className="mt-1 inline-flex w-full items-center justify-between rounded-2xl border border-[#e3dac6] bg-[#fffdf8]/95 px-4 py-2.5 text-[13px] font-bold text-[#1e1d1a] no-underline shadow-2xs transition hover:border-[#eab308] hover:bg-[#fef4d1]"
+        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#1e1d1a] bg-[#1e1d1a] px-4 py-2.5 text-[13px] font-bold text-[#fffdf8] no-underline shadow-xs transition hover:bg-[#333029]"
       >
         <span>Open dashboard</span>
         <ArrowRight
-          size={15}
+          size={14}
           className="transition duration-200 group-hover:translate-x-0.5"
         />
       </Link>
@@ -290,51 +304,40 @@ function ExplorePlanCard({ offer, onChoose }) {
   const plan = offer.selectedPlan;
   const meta = getProductMeta(offer.slug);
   const Icon = meta.icon;
+  const displayName = cleanPlanTitle(plan.planName || offer.name);
+  const intervalLabel = plan.billingInterval === "yearly" ? "yr" : "mo";
 
   return (
-    <article className="bq-bento group flex flex-col justify-between gap-4 p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-16px_rgba(84,68,38,0.22)]">
-      <div>
-        <div className="flex items-start justify-between gap-3">
-          <span
-            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-xs transition duration-200 group-hover:scale-105 ${meta.badge}`}
-          >
-            <Icon size={22} />
-          </span>
-          <div className="rounded-2xl border border-[#f2d079] bg-[#fef4d1] px-3 py-1.5 text-right leading-none">
-            <strong className="text-[15.5px] font-extrabold text-[#1e1d1a]">
-              ₹{plan.recurringPrice}
-            </strong>
-            <span className="ml-0.5 text-[10.5px] font-semibold text-[#7a6017]">
-              /{plan.billingInterval === "yearly" ? "yr" : "mo"}
-            </span>
-          </div>
-        </div>
+    <button
+      type="button"
+      onClick={() => onChoose(offer)}
+      className="bq-bento group flex w-full cursor-pointer items-center gap-3.5 rounded-[18px] border border-[#ebe2cf] bg-[#fffdf8]/95 px-4 py-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#e5bd4a] hover:bg-white hover:shadow-[0_12px_24px_-14px_rgba(84,68,38,0.2)]"
+    >
+      <span
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] transition duration-200 group-hover:scale-105 ${meta.badge}`}
+      >
+        <Icon size={18} strokeWidth={2} />
+      </span>
 
-        <p className="mt-4 text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#7a7364]">
-          {meta.category}
-        </p>
-        <h3 className="mt-1 text-[17px] font-bold tracking-tight text-[#1e1d1a]">
-          {plan.planName || offer.name}
-        </h3>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-[#5f5a4f]">
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-bold tracking-tight text-[#1e1d1a]">
+          {displayName}
+        </span>
+        <span className="mt-0.5 line-clamp-2 block text-[12.5px] leading-[1.4] text-[#6f6a5f]">
           {offer.description ||
             plan.features?.slice(0, 2).join(" · ") ||
             `Unlock the ${offer.name.toLowerCase()} workspace on your account.`}
-        </p>
-      </div>
+        </span>
+        <span className="mt-1.5 block text-[12px] font-semibold text-[#8a6d14]">
+          ₹{plan.recurringPrice}/{intervalLabel} · {meta.category}
+        </span>
+      </span>
 
-      <button
-        type="button"
-        onClick={() => onChoose(offer)}
-        className="mt-1 inline-flex w-full items-center justify-between rounded-2xl border border-[#e5bd4a] bg-gradient-to-r from-[#ffe88c] to-[#f8cf58] px-4 py-2.5 text-[13px] font-bold text-[#1e1d1a] shadow-xs transition hover:brightness-[1.03]"
-      >
-        <span>Choose package</span>
-        <ArrowRight
-          size={15}
-          className="transition duration-200 group-hover:translate-x-0.5"
-        />
-      </button>
-    </article>
+      <ArrowRight
+        size={16}
+        className="shrink-0 text-[#9c927d] transition duration-200 group-hover:translate-x-0.5 group-hover:text-[#1e1d1a]"
+      />
+    </button>
   );
 }
 
@@ -343,6 +346,7 @@ export default function MasterDashboard({ initialTab = "overview" }) {
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState(initialTab);
+  const [exploreFilter, setExploreFilter] = useState("all");
   const [products, setProducts] = useState([]);
   const [cardOrders, setCardOrders] = useState([]);
   const [catalog, setCatalog] = useState([]);
@@ -794,9 +798,13 @@ export default function MasterDashboard({ initialTab = "overview" }) {
               </div>
 
               {products.length ? (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   {products.map((product) => (
-                    <PackageCard key={product.slug} product={product} />
+                    <PackageCard
+                      key={product.slug}
+                      product={product}
+                      single={products.length === 1}
+                    />
                   ))}
                 </div>
               ) : (
@@ -866,15 +874,47 @@ export default function MasterDashboard({ initialTab = "overview" }) {
               </div>
 
               {purchasableOffers.length ? (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {purchasableOffers.map((offer) => (
-                    <ExplorePlanCard
-                      key={`${offer.slug}-${offer.selectedPlan._id}`}
-                      offer={offer}
-                      onChoose={startPurchase}
-                    />
-                  ))}
-                </div>
+                <>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: "all", label: "All plans" },
+                      { id: "profiles", label: "Digital Profiles" },
+                      { id: "safety", label: "Safety Tags" },
+                      { id: "reviews", label: "Reviews" },
+                    ].map((cat) => {
+                      const active = exploreFilter === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => setExploreFilter(cat.id)}
+                          className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-[12px] font-bold transition ${
+                            active
+                              ? "border-[#1e1d1a] bg-[#1e1d1a] text-[#fffdf8]"
+                              : "border-[#e3dac6] bg-[#fffdf8] text-[#5f5a4f] hover:border-[#eab308] hover:text-[#1e1d1a]"
+                          }`}
+                        >
+                          {cat.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+                    {purchasableOffers
+                      .filter(
+                        (offer) =>
+                          exploreFilter === "all" ||
+                          getOfferGroup(offer.slug) === exploreFilter
+                      )
+                      .map((offer) => (
+                        <ExplorePlanCard
+                          key={`${offer.slug}-${offer.selectedPlan._id}`}
+                          offer={offer}
+                          onChoose={startPurchase}
+                        />
+                      ))}
+                  </div>
+                </>
               ) : (
                 <article className="bq-bento px-6 py-10 text-center text-[13.5px] font-medium text-[#6f6a5f]">
                   {products.length
@@ -899,9 +939,13 @@ export default function MasterDashboard({ initialTab = "overview" }) {
               }
             />
             {products.length ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 {products.map((product) => (
-                  <PackageCard key={product.slug} product={product} />
+                  <PackageCard
+                    key={product.slug}
+                    product={product}
+                    single={products.length === 1}
+                  />
                 ))}
               </div>
             ) : (
@@ -977,15 +1021,47 @@ export default function MasterDashboard({ initialTab = "overview" }) {
               }
             />
             {purchasableOffers.length ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {purchasableOffers.map((offer) => (
-                  <ExplorePlanCard
-                    key={`${offer.slug}-${offer.selectedPlan._id}`}
-                    offer={offer}
-                    onChoose={startPurchase}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { id: "all", label: "All plans" },
+                    { id: "profiles", label: "Digital Profiles" },
+                    { id: "safety", label: "Safety Tags" },
+                    { id: "reviews", label: "Reviews" },
+                  ].map((cat) => {
+                    const active = exploreFilter === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setExploreFilter(cat.id)}
+                        className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-[12px] font-bold transition ${
+                          active
+                            ? "border-[#1e1d1a] bg-[#1e1d1a] text-[#fffdf8]"
+                            : "border-[#e3dac6] bg-[#fffdf8] text-[#5f5a4f] hover:border-[#eab308] hover:text-[#1e1d1a]"
+                        }`}
+                      >
+                        {cat.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+                  {purchasableOffers
+                    .filter(
+                      (offer) =>
+                        exploreFilter === "all" ||
+                        getOfferGroup(offer.slug) === exploreFilter
+                    )
+                    .map((offer) => (
+                      <ExplorePlanCard
+                        key={`${offer.slug}-${offer.selectedPlan._id}`}
+                        offer={offer}
+                        onChoose={startPurchase}
+                      />
+                    ))}
+                </div>
+              </>
             ) : (
               <article className="bq-bento flex flex-col items-center gap-3 px-6 py-16 text-center">
                 <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#dff5e8] text-[#059669]">
@@ -1220,7 +1296,7 @@ export default function MasterDashboard({ initialTab = "overview" }) {
           </section>
         )}
 
-        {/* ======================== MY PROFILE TAB ======================== */}
+        {/* ======================== MY PROFILE & SETTINGS TAB ======================== */}
         {activeTab === "profile" && <ProfilePanel showTwoFactor />}
       </DashboardShell>
     </>
